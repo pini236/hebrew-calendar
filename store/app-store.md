@@ -99,7 +99,7 @@
 
 | שדה | מה כותבים |
 |---|---|
-| Support URL | ראו למטה, "מה עוד חסר" |
+| Support URL | `https://pini236.github.io/hebrew-calendar/support.html` |
 | Marketing URL | ריק (לא חובה) |
 | Version | 1.0 |
 | Copyright | `2026 ` ואחריו השם שלך באנגלית, כמו בחשבון המפתח של אפל |
@@ -133,7 +133,3 @@ The interface follows the phone's language (Hebrew or English).
 הבדיקה לוקחת בדרך כלל 24–48 שעות. מייל יגיע כשהסטטוס ישתנה ל־"In Review" ואחר כך ל־"Ready for Distribution".
 
 ---
-
-## מה עוד חסר
-
-**Support URL:** אפל דורשת דף עם דרך ליצור קשר. צריך להחליט איזה מייל יופיע בו, ואז נפרסם דף תמיכה ב־`https://pini236.github.io/hebrew-calendar/support.html`. אפשר במקום זה להשתמש באתר של Rooftop AI Studio, אם יש בו דף יצירת קשר.

@@ -1,4 +1,4 @@
-// The picture WhatsApp, Telegram and Facebook show when the app's link is shared (public/share.png, 1200×630):
+// The picture WhatsApp, Telegram and Facebook show when the app's link is shared (public/share-v2.png, 1200×630; a new name when it changes, since WhatsApp keeps the old picture):
 // the icon, the name and a line, beside the app itself (the Today screen and the Chanukah card, from the store
 // screenshots). Run after npm run screenshots: node scripts/build-share-image.mjs
 import { readFileSync } from 'node:fs';
@@ -20,23 +20,31 @@ const html = `<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-
 @font-face{font-family:A;font-weight:400;src:url(${font('ibm-plex-sans-hebrew/files/ibm-plex-sans-hebrew-hebrew-400-normal.woff2')})}
 *{margin:0;box-sizing:border-box}
 body{width:1200px;height:630px;background:${GREEN};color:${CREAM};overflow:hidden;position:relative;font-family:A}
-.text{position:absolute;right:84px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center;gap:22px}
-.icon{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-h1{font:500 104px/1 F}
-p{font-size:34px;line-height:1.35;opacity:.86}
-.free{font-size:26px;opacity:.7}
+.text{position:absolute;right:64px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.title{display:flex;align-items:center;gap:22px}
+.icon{width:92px;height:92px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h1{font:500 92px/1 F}
+ul{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:10px}
+li{font-size:31px;line-height:1.2;display:flex;align-items:center;gap:16px}
+li::before{content:'';flex:none;width:12px;height:12px;border-radius:50%;background:#E3A73A}
+.free{font-size:27px;opacity:.72;margin-top:6px}
 .phone{position:absolute;top:60px;width:300px;height:652px;border-radius:44px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 2px rgba(0,0,0,.2)}
 .phone img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
-.a{left:300px;transform:rotate(-4deg)}
-.b{left:70px;top:96px;transform:rotate(3deg)}
+.a{left:290px;transform:rotate(-4deg)}
+.b{left:50px;top:96px;transform:rotate(3deg)}
 </style></head><body>
 <div class="phone b">${crop(shot('1-today'))}</div>
 <div class="phone a">${crop(shot('6-night'))}</div>
 <div class="text">
-  <img class="icon" src="${png('assets/icon-only.png')}">
-  <h1>לוח יהודי</h1>
-  <p>לוח עברי ולועזי, זמני היום,<br>שבת, חגים וחנוכה</p>
-  <span class="free">חינם · בלי פרסומות</span>
+  <div class="title"><img class="icon" src="${png('assets/icon-only.png')}"><h1>לוח יהודי</h1></div>
+  <ul>
+    <li>שמיים חיים לפי השעה והמקום</li>
+    <li>חנוכייה שנדלקת בשעת ההדלקה</li>
+    <li>ספירת העומר עם תזכורת</li>
+    <li>התראה לזמני היום ולשבת</li>
+    <li>יארצייט לפי ההלכה</li>
+  </ul>
+  <span class="free">חינם · בלי פרסומות · בלי הרשמה</span>
 </div>
 </body></html>`;
 
@@ -58,6 +66,6 @@ await page.evaluate(async () => {
   }
   await document.fonts.ready;
 });
-await page.screenshot({ path: 'public/share.png' });
+await page.screenshot({ path: 'public/share-v2.png' });
 await browser.close();
-console.log('public/share.png');
+console.log('public/share-v2.png');

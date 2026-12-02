@@ -28,7 +28,12 @@ import { Icon } from './Icon';
 import { SilkRibbon } from './SilkRibbon';
 import { SkyHeader, SkyScene } from './SkyScene';
 import { SeasonCards } from './seasons';
-import { agendaRows, dayName, daysBetween, inTime, nextShabbat, weekParasha, yearsWord, type ShabbatInfo } from './dayinfo';
+import { agendaRows, dayName, daysBetween, inTime, nextShabbat, splitPhone, weekParasha, yearsWord, type ShabbatInfo } from './dayinfo';
+import { usePhoneEvents } from '../lib/phonecal';
+import type { PhoneEvent } from '../lib/calsync';
+
+/** The phone calendar's events (Google Calendar) of the selected week, by day: read-only, marked with a ring */
+type Phone = { phone: Map<string, PhoneEvent[]> };
 
 type Z = ReturnType<typeof zmanim>;
 
@@ -62,6 +67,8 @@ export function TodayTab(p: Props) {
   const tonight = new HDate(addDays(selected, 1));
   const tonightDow = addDays(selected, 1).getDay();
   const tonightDay = WEEKDAYS[tonightDow];
+  const weekStart = addDays(selected, -selected.getDay());
+  const phone = usePhoneEvents(weekStart, addDays(weekStart, 6), settings);
 
   return (
     <>
@@ -80,14 +87,14 @@ export function TodayTab(p: Props) {
         </p>
       )}
 
-      <WeekStrip {...p} />
+      <WeekStrip {...p} phone={phone} />
 
       <SeasonCards day={selected} now={now} city={city} settings={settings} z={z} onSettings={p.onSettings} />
 
       <div className="today-grid">
         <div className="today-main">
           <NowHero {...p} isToday={isToday} />
-          <Agenda {...p} isToday={isToday} />
+          <Agenda {...p} isToday={isToday} phone={phone} />
         </div>
         <div className="today-side">
           <Notes date={selected} il={city.il} items={items} showLearning={settings.showLearning} />
@@ -100,7 +107,7 @@ export function TodayTab(p: Props) {
 
 /* ---------------- week strip ---------------- */
 
-function WeekStrip({ selected, now, city, settings, myEvents, onSelect, onToday }: Props) {
+function WeekStrip({ selected, now, city, settings, myEvents, phone, onSelect, onToday }: Props & Phone) {
   const start = addDays(selected, -selected.getDay());
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const map = useMemo(
@@ -156,7 +163,7 @@ function WeekStrip({ selected, now, city, settings, myEvents, onSelect, onToday 
           const h = new HDate(d);
           const its = map.get(dateKey(d)) ?? [];
           const chag = its.some((i) => i.kind === 'yomtov');
-          const has = eventsOn(myEvents, d).length > 0;
+          const has = eventsOn(myEvents, d).length > 0 || (phone.get(dateKey(d))?.length ?? 0) > 0;
           const sel = sameDay(d, selected);
           const tod = sameDay(d, now);
           return (
@@ -290,15 +297,17 @@ function NowHero({ selected, now, city, settings, fmt, z, isToday }: Props & { i
 
 /* ---------------- the day as an agenda ---------------- */
 
-function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, onAddEvent, onEditEvent, onAllZmanim }: Props & { isToday: boolean }) {
+function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, phone, onAddEvent, onEditEvent, onAllZmanim }: Props & Phone & { isToday: boolean }) {
   const alerted = settings.zmanAlerts;
-  const rows = agendaRows(z.rows, items, mine, selected, (r) => !!r.major || alerted[r.id] !== undefined, settings.candleMins ?? city.candle);
-  const allDay: { key: string; title: string; kind: string; color?: string; ev?: MyEvent; years?: number }[] = items
+  const ph = splitPhone(phone.get(dateKey(selected)) ?? [], selected);
+  const rows = agendaRows(z.rows, items, mine, selected, (r) => !!r.major || alerted[r.id] !== undefined, settings.candleMins ?? city.candle, ph.timed);
+  const allDay: { key: string; title: string; kind: string; color?: string; ev?: MyEvent; years?: number; src?: string }[] = items
     .filter((i) => DAY_KINDS.has(i.kind))
     // Hebrew: the short cell title (the parasha in full); English: the full title, which reads better in a row
     .map((i, n) => ({ key: i.kind + n, title: isHe() ? (i.kind === 'parasha' ? i.title : shortTitle(i.title)) : itemTitle(i), kind: i.kind }));
   if (selected.getDay() === 5 && !items.some((i) => i.kind === 'erev' || i.kind === 'yomtov')) allDay.unshift({ key: 'erev-shabbat', title: tr('ערב שבת קודש', 'Erev Shabbat'), kind: 'erev' });
   for (const m of mine) if (!m.ev.time) allDay.push({ key: 'ev' + m.ev.id, title: m.ev.title, kind: 'mine', color: m.ev.color, ev: m.ev, years: m.years });
+  for (const p of ph.allDay) allDay.push({ key: `ph${p.id}-${p.start}`, title: p.title, kind: 'phone', color: p.color, src: p.calendarName });
 
   const t = now.getTime();
   const nextIdx = isToday ? rows.findIndex((r) => r.time.getTime() > t) : -2;
@@ -331,6 +340,14 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, o
                   {a.ev.remind && a.ev.remind !== 'none' && <Icon name="bell" size={16} />}
                 </button>
               </li>
+            ) : a.kind === 'phone' ? (
+              <li key={a.key} className="ad-row k-phone">
+                <i className="mk" style={{ borderColor: a.color }} aria-hidden="true" />
+                <span className="ad-title">
+                  {a.title}
+                  <small> · {a.src}</small>
+                </span>
+              </li>
             ) : (
               <li key={a.key} className={`ad-row k-${a.kind}`}>
                 <i className="mk" />
@@ -361,7 +378,7 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, o
           const body = (
             <>
               <time className="tl-time">{fmt.format(r.time)}</time>
-              <i className="tl-dot" style={r.color ? { background: r.color, borderColor: r.color } : undefined} aria-hidden="true" />
+              <i className="tl-dot" style={r.kind === 'phone' ? { borderColor: r.color } : r.color ? { background: r.color, borderColor: r.color } : undefined} aria-hidden="true" />
               <span className="tl-name">
                 {r.name}
                 {r.hint && <small>{r.hint}</small>}

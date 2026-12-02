@@ -14,6 +14,10 @@
 	<string>המיקום משמש רק לחישוב זמני היום המדויקים למקום שבו אתם נמצאים. הוא לא נשלח לשום מקום.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>המיקום משמש רק לחישוב זמני היום המדויקים למקום שבו אתם נמצאים, ורק כשהאפליקציה פתוחה. הוא לא נשלח לשום מקום.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>היומן משמש רק כדי להוסיף את האירועים שלכם ליומן שבחרתם ולהציג את אירועי היומן בלוח. שום דבר לא נשלח אלינו.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>היומן משמש רק כדי להוסיף את האירועים שלכם ליומן שבחרתם ולהציג את אירועי היומן בלוח. שום דבר לא נשלח אלינו.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleDisplayName</key>

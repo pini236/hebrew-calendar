@@ -1007,6 +1007,18 @@ button.pair-cell {
 .ad-row > .ic {
   color: var(--muted);
 }
+.ad-row.k-phone {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.ad-row.k-phone .mk {
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  background: transparent;
+}
+.tl-row.k-phone .tl-name {
+  font-weight: 400;
+}
 
 .tl {
   list-style: none;
@@ -1336,6 +1348,9 @@ button.tl-body:hover {
   height: 6px;
   border-radius: 50%;
 }
+.c-dots i.ph {
+  border: 1.5px solid var(--muted);
+}
 .cell.today::after {
   content: '';
   position: absolute;
@@ -1427,6 +1442,17 @@ button.tl-body:hover {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+}
+/* the phone calendar's events (Google Calendar): a ring in the calendar's colour, never a filled dot */
+.ds-list .k-phone i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+}
+.ds-list .k-phone {
+  color: var(--ink-2);
 }
 
 @media (min-width: 960px) {
@@ -1824,6 +1850,9 @@ button.tl-body:hover {
   display: grid;
   gap: 0 32px;
 }
+.settings-cols > * {
+  min-width: 0;
+}
 .set-group {
   margin-bottom: 24px;
 }
@@ -1918,6 +1947,44 @@ button.tl-body:hover {
 }
 .toggle.big {
   font-size: 1rem;
+}
+/* settings › יומן Google: which of the phone's calendars to show */
+.cal-picks {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+.cal-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 0;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.cal-pick .swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 3px solid var(--muted);
+}
+.cal-pick .cp-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cal-pick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.form-list > .cal-note {
+  margin: 0;
+  padding: 12px 0;
 }
 .sources ul {
   margin: 0;

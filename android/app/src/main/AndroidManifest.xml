@@ -65,6 +65,10 @@
     <!-- "locate me": approximate location is enough for zmanim -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
+    <!-- Settings › Google Calendar (both optional, asked when a switch is turned on): my events are written into the
+         calendar the user picks, and that calendar's events are shown in the app. Nothing is sent anywhere. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- Friday alerts are scheduled as inexact alarms, so the exact-alarm permission is not needed -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

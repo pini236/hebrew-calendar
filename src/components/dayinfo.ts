@@ -4,6 +4,7 @@ import type { City } from '../lib/cities';
 import { isHe, locale, plural, tr } from '../lib/i18n';
 import { skyAt } from '../lib/sky';
 import type { MyEvent, Settings } from '../lib/store';
+import type { PhoneEvent } from '../lib/calsync';
 
 /** "5:41 שע׳" / "5:41 h", "15 דק׳" / "15 min" */
 export function countdown(ms: number) {
@@ -129,13 +130,13 @@ export interface AgendaRow {
   time: Date;
   name: string;
   hint?: string;
-  kind: 'zman' | 'candles' | 'havdalah' | 'fast' | 'mine';
+  kind: 'zman' | 'candles' | 'havdalah' | 'fast' | 'mine' | 'phone';
   color?: string;
   zmanId?: string;
 }
 
-/** Zmanim, candle lighting, havdalah, fasts and my timed events of one day, in time order */
-export function agendaRows(rows: ZmanRow[], items: DayItem[], mine: { ev: MyEvent; years: number }[], date: Date, show: (r: ZmanRow) => boolean, candleMins: number) {
+/** Zmanim, candle lighting, havdalah, fasts, my timed events and the phone calendar's timed events of one day, in time order */
+export function agendaRows(rows: ZmanRow[], items: DayItem[], mine: { ev: MyEvent; years: number }[], date: Date, show: (r: ZmanRow) => boolean, candleMins: number, phone: PhoneEvent[] = []) {
   const out: AgendaRow[] = [];
   for (const r of rows) if (show(r)) out.push({ key: r.id, time: roundTo(r.time, r.round), name: r.name, hint: r.hint, kind: 'zman', zmanId: r.id });
   for (const it of items) {
@@ -149,6 +150,9 @@ export function agendaRows(rows: ZmanRow[], items: DayItem[], mine: { ev: MyEven
     if (!m.ev.time) continue;
     const [h, mi] = m.ev.time.split(':').map(Number);
     out.push({ key: 'ev' + m.ev.id, time: new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, mi), name: m.ev.title, hint: m.ev.note, kind: 'mine', color: m.ev.color });
+  }
+  for (const p of phone) {
+    out.push({ key: `ph${p.id}-${p.start}`, time: new Date(p.start), name: p.title, hint: p.location ? `${p.calendarName} · ${p.location}` : p.calendarName, kind: 'phone', color: p.color });
   }
   return out.sort((a, b) => a.time.getTime() - b.time.getTime());
 }
@@ -170,6 +174,13 @@ export function upcomingEvents(list: MyEvent[], from: Date, days = 400) {
   const upcoming = [...next.values()].sort((a, b) => a.inDays - b.inDays);
   const past = list.filter((e) => !next.has(e.id)).sort((a, b) => b.date.localeCompare(a.date));
   return { upcoming, past };
+}
+
+/** The phone calendar's events of a day: those that start on it at a time (the timeline), and the rest (all day, or running on from an earlier day) */
+export function splitPhone(list: PhoneEvent[], date: Date) {
+  const k = dateKey(date);
+  const timed = list.filter((p) => !p.allDay && dateKey(new Date(p.start)) === k);
+  return { timed, allDay: list.filter((p) => !timed.includes(p)) };
 }
 
 export { daysBetween };

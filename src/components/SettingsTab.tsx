@@ -5,12 +5,15 @@ import { BrandMark, Icon } from './Icon';
 import { APP_NAME } from '../lib/brand';
 import { isNative, shareTextFile } from '../lib/native';
 import { isHe, plural, tr } from '../lib/i18n';
+import { calendarAvailable } from '../lib/phonecal';
+import { CalendarSync } from './CalendarSync';
 
 interface Props {
   settings: Settings;
   city: City;
   myEvents: MyEvent[];
-  onChange: (s: Settings) => void;
+  /** a new settings object, or a change to the latest one */
+  onChange: (s: Settings | ((cur: Settings) => Settings)) => void;
   onImport: (list: MyEvent[]) => void;
   onNotify: () => void;
   onAlerts: () => void;
@@ -100,6 +103,8 @@ export function SettingsTab({ settings, city, myEvents, onChange, onImport, onNo
               </li>
             </ul>
           </section>
+
+          {calendarAvailable() && <CalendarSync settings={settings} onUpdate={onChange} />}
 
           <section className="set-group" aria-labelledby="sg-shabbat">
             <h3 className="group-label" id="sg-shabbat">{tr('שבת וחג', 'Shabbat & holidays')}</h3>

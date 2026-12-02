@@ -24,6 +24,7 @@ import { isHe, tr } from '../lib/i18n';
 import type { MyEvent, Settings } from '../lib/store';
 import { Icon } from './Icon';
 import { dayName } from './dayinfo';
+import { usePhoneEvents } from '../lib/phonecal';
 
 interface Props {
   anchor: Date;
@@ -75,6 +76,9 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
     [dateKey(gridStart), total, city, settings.candleMins, settings.havdalah, settings.useElevation, settings.showModern],
   );
 
+  // the phone calendar's events (Google Calendar), when shown: read-only, marked with a ring
+  const phone = usePhoneEvents(gridStart, gridEnd, settings);
+
   const [dir, setDir] = useState<'f' | 'b' | ''>('');
   const move = (d: number) => {
     setDir(d > 0 ? 'f' : 'b');
@@ -105,6 +109,7 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
   // the selected day, summed up under the grid
   const sel = items.get(dateKey(selected)) ?? [];
   const selMine = eventsOn(myEvents, selected);
+  const selPhone = phone.get(dateKey(selected)) ?? [];
   const selHd = new HDate(selected);
   const labels = sel.filter((i) => SUM_KINDS.has(i.kind));
   const candles = sel.find((i) => i.kind === 'candles');
@@ -180,6 +185,7 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
               const hd = new HDate(d);
               const inMonth = d >= first && d <= last;
               const mine = eventsOn(myEvents, d);
+              const ph = phone.get(k) ?? [];
               const isSat = d.getDay() === 6;
               const chag = its.some((i) => i.kind === 'yomtov');
               const isSel = sameDay(d, selected);
@@ -204,10 +210,13 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
                     {firstOfOther ? (mode === 'greg' ? hebMonthName(hd.getMonth(), hd.getFullYear()) : tr(GREG_MONTHS[d.getMonth()], GREG_MONTHS_SHORT[d.getMonth()])) : small}
                   </span>
                   {lab && <span className={`c-label k-${lab.kind}`}>{shortItem(lab)}</span>}
-                  {mine.length > 0 && (
+                  {mine.length + ph.length > 0 && (
                     <span className="c-dots">
                       {mine.slice(0, 3).map((m) => (
                         <i key={m.ev.id} style={{ background: m.ev.color }} />
+                      ))}
+                      {ph.slice(0, Math.max(0, 3 - mine.length)).map((p) => (
+                        <i key={'ph' + p.id + p.start} className="ph" style={{ borderColor: p.color }} />
                       ))}
                     </span>
                   )}
@@ -230,7 +239,7 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
               <Icon name="next" size={16} />
             </button>
           </div>
-          {(labels.length > 0 || candles || havdalah || selMine.length > 0) && (
+          {(labels.length > 0 || candles || havdalah || selMine.length > 0 || selPhone.length > 0) && (
             <ul className="ds-list">
               {labels.map((l, i) => (
                 <li key={i} className={`k-${l.kind}`}>
@@ -252,6 +261,13 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
                   <i style={{ background: m.ev.color }} />
                   {m.ev.title}
                   {m.ev.time && <b>{m.ev.time}</b>}
+                </li>
+              ))}
+              {selPhone.map((p) => (
+                <li key={'ph' + p.id + p.start} className="k-phone" title={p.calendarName}>
+                  <i style={{ borderColor: p.color }} aria-hidden="true" />
+                  {p.title}
+                  {!p.allDay && dateKey(new Date(p.start)) === dateKey(selected) && <b>{fmt.format(new Date(p.start))}</b>}
                 </li>
               ))}
             </ul>

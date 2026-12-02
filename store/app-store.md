@@ -34,7 +34,7 @@
 2. Get Started ← "Do you or your third-party partners collect data from this app?" ← **No, we do not collect data from this app**.
 3. Publish.
 
-**הסבר למה "לא":** המיקום מעובד רק במכשיר ולא נשלח לשום מקום. אפל מגדירה "collect" כמידע שיוצא מהמכשיר.
+**הסבר למה "לא":** המיקום והיומן מעובדים רק במכשיר ולא נשלחים אלינו. אפל מגדירה "collect" כמידע שיוצא מהמכשיר.
 
 ---
 
@@ -79,6 +79,7 @@
 • חגים, צומות, ראשי חודשים ופרשת השבוע; "בתפילה היום": הלל, תחנון, יעלה ויבוא, טל ומטר
 • לימוד יומי: דף יומי, משנה יומית, נ״ך יומי, רמב״ם, חפץ חיים ותהילים
 • ימי הולדת ויארצייט לפי התאריך העברי, עם תזכורת
+• יומן Google: האירועים שלכם נכנסים ליומן, ואירועי היומן מופיעים בלוח
 • כל מקום בעולם, או מיקום לפי GPS; עברית ואנגלית
 • מצב כהה, טקסט גדול וניגודיות גבוהה; עובד גם בלי אינטרנט
 
@@ -116,6 +117,7 @@
 Hebrew/Jewish calendar with halachic times (zmanim). No account, no ads, no in-app purchases, and no data leaves the device.
 Location (optional): used only on the device to compute the day's times for where the user is; the user can instead pick a city from the list in Settings.
 Notifications (optional): local notifications only (Friday candle-lighting reminder, times the user chooses).
+Calendar (optional, Settings › Google Calendar): the user's own events from the "Mine" tab are written into the iOS calendar they pick (e.g. their Google account's calendar), and that calendar's events are shown in the app, read-only. Everything stays in the device's calendar; nothing is sent to us.
 Seasonal screens appear only in their season: Chanukah (December 4–12, 2026) shows an animated chanukiah card on the Today tab.
 The interface follows the phone's language (Hebrew or English).
 ```

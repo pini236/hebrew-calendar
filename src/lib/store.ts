@@ -44,6 +44,14 @@ export interface Settings {
   fastAlerts: boolean;
   /** each season's own preferences (src/lib/seasons.ts), by season id */
   seasons?: Record<string, Record<string, unknown>>;
+  /** native apps: write my events into a calendar on the phone (Google Calendar through the phone's calendar store) */
+  calOut: boolean;
+  /** the phone calendar my events go into */
+  calOutId: string | null;
+  /** native apps: show the phone calendar's events in the app (read-only) */
+  calIn: boolean;
+  /** which phone calendars to show; null = all but holiday calendars (src/lib/calsync.ts defaultShown) */
+  calInIds: string[] | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -70,6 +78,10 @@ export const DEFAULT_SETTINGS: Settings = {
   candleAlertMins: 30,
   havdalahAlert: false,
   fastAlerts: false,
+  calOut: false,
+  calOutId: null,
+  calIn: false,
+  calInIds: null,
 };
 
 /** 'yahrzeit': yearly by the Hebrew date with the anniversary-of-death rules (Hebcal getYahrzeit) */
@@ -147,6 +159,10 @@ export function mergeSettings(s: Partial<Settings>): Settings {
   if (!['normal', 'large', 'xlarge'].includes(m.textSize)) m.textSize = 'normal';
   if (!m.zmanAlerts || typeof m.zmanAlerts !== 'object' || Array.isArray(m.zmanAlerts)) m.zmanAlerts = {};
   if (!Number.isFinite(m.candleAlertMins)) m.candleAlertMins = DEFAULT_SETTINGS.candleAlertMins;
+  m.calOut = m.calOut === true;
+  m.calIn = m.calIn === true;
+  if (typeof m.calOutId !== 'string') m.calOutId = null;
+  m.calInIds = Array.isArray(m.calInIds) ? m.calInIds.filter((x) => typeof x === 'string') : null;
   return m;
 }
 

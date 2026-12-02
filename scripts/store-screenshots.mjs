@@ -36,7 +36,8 @@ const SHOTS = [
   { name: '3-month', time: FRIDAY, tab: 'לוח', monthMode: 'heb', h: 'לוח עברי ולועזי', sub: 'חודש שלם, עם החגים, המועדים והאירועים שלך' },
   { name: '4-friday', time: FRIDAY, notify: true, h: 'התראה בכל יום שישי', sub: 'עם שעת הדלקת הנרות ושעת צאת השבת' },
   { name: '5-mine', time: FRIDAY, tab: 'שלי', h: 'ימי הולדת ואזכרות', sub: 'לפי התאריך העברי, עם תזכורת מראש' },
-  { name: '6-night', time: '2026-12-04T19:40:00+02:00', theme: 'dark', h: 'נוח לעיניים גם בלילה', sub: 'מצב כהה, ושבת וחנוכה באותו מסך' },
+  // the fifth night of Chanukah, the candles burning (the lighting already played on this device), scrolled to the card
+  { name: '6-night', time: '2026-12-08T18:30:00+02:00', theme: 'dark', played: '2026-12-08', scroll: '.ch-card', scrollGap: 104, wait: 3000, h: 'חנוכה, בחלון שלכם', sub: 'הנרות של הערב, שעת ההדלקה והברכות' },
 ];
 
 const DEVICES = [
@@ -104,13 +105,23 @@ for (const dev of DEVICES) {
       },
       [JSON.stringify({ theme, monthMode: shot.monthMode ?? 'greg' }), JSON.stringify(EVENTS)],
     );
+    if (shot.played) await ctx.addInitScript((k) => localStorage.setItem('luach.season.chanukah.v1', JSON.stringify({ lit: {}, played: k })), shot.played);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${dev.id}/${shot.name}: ${e.message}`));
     await page.goto(base + (dev.brand ? `?brand=${dev.brand}` : ''));
     await page.waitForSelector('.tabbar');
     await page.evaluate(() => document.fonts.ready);
     if (shot.tab) await page.locator('.tabbar').getByRole('button', { name: shot.tab, exact: true }).click();
-    await page.waitForTimeout(700);
+    if (shot.scroll) {
+      await page.waitForSelector(shot.scroll);
+      await page.waitForTimeout(400);
+      // the element's top just under the collapsed sky
+      await page.evaluate(([sel, gap]) => {
+        const el = document.querySelector(sel);
+        if (el) window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - gap);
+      }, [shot.scroll, shot.scrollGap ?? 8]);
+    }
+    await page.waitForTimeout(shot.wait ?? 700);
     if (shot.notify) await page.evaluate(notification(dev, brandName));
     await page.waitForTimeout(150);
     const png = await page.screenshot();

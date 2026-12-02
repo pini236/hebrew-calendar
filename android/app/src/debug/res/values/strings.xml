@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- the test APK (debug build): its own name, so it can sit next to the store app -->
+<resources>
+    <string name="app_name">לוח · בדיקה</string>
+    <string name="title_activity_main">לוח · בדיקה</string>
+</resources>

@@ -31,6 +31,10 @@ android {
         }
     }
     buildTypes {
+        // the test APK installs beside the store app (its own id and name), so trying a build loses nothing
+        debug {
+            applicationIdSuffix ".test"
+        }
         release {
             if (System.getenv("ANDROID_KEYSTORE_FILE")) signingConfig signingConfigs.release
             minifyEnabled false

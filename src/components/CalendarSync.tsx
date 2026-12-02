@@ -156,6 +156,12 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
                 {read.error
                   ? tr(`לא הצלחנו לקרוא את היומן: ${read.error}`, `Couldn't read the calendar: ${read.error}`)
                   : tr(`נקראו ${read.events} אירועים מ־${read.calendars} יומנים`, `Read ${read.events} events from ${read.calendars} calendars`)}
+                {read.range && <span className="gcal-fail">{`${read.range} · raw ${read.raw}`}</span>}
+                {read.sample?.map((x, i) => (
+                  <span key={i} className="gcal-fail" dir="ltr">
+                    {x}
+                  </span>
+                ))}
                 {read.failed.map((f) => (
                   <span key={f.name} className="gcal-fail">
                     {tr(`לא נקרא: ${f.name} · ${f.error}`, `Not read: ${f.name} · ${f.error}`)}

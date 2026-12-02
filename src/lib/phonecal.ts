@@ -310,6 +310,10 @@ export interface ReadInfo {
   /** calendars whose events could not be read, with the reason */
   failed: { name: string; error: string }[];
   error?: string;
+  /** temporary, while the read is being checked on a phone: the range asked for and what came back */
+  range?: string;
+  raw?: number;
+  sample?: string[];
 }
 let lastRead: ReadInfo | null = null;
 const readListeners = new Set<() => void>();
@@ -358,7 +362,19 @@ async function readRange(from: Date, to: Date, chosen: string[] | null): Promise
     }
     const own = new Set(Object.values(loadState().entries).map((e) => e.id));
     const list = inboundEvents(raw, own, cals, a.platform);
-    setRead({ at: Date.now(), calendars: cals.length, events: list.length, failed });
+    const t = (ms: number) => new Date(ms).toISOString().slice(0, 16);
+    setRead({
+      at: Date.now(),
+      calendars: cals.length,
+      events: list.length,
+      failed,
+      range: `${dateKey(from)} – ${dateKey(to)}`,
+      raw: raw.length,
+      sample: raw.slice(0, 12).map((r) => {
+        const shown = list.find((x) => x.id === String(r.id));
+        return `${(r.title || '').slice(0, 24)} | cal ${r.calendarId} | ${r.isAllDay ? 'allday ' : ''}${t(r.startDate)}→${t(r.endDate)} | ${shown ? shown.days.join(',') : 'hidden'}`;
+      }),
+    });
     return list;
   } catch (e) {
     setRead({ at: Date.now(), calendars: 0, events: 0, failed: [], error: errText(e) });

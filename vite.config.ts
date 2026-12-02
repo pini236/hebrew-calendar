@@ -42,6 +42,9 @@ export default defineConfig(({ mode }) => {
             },
             workbox: {
               globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+              // the share page (app/) and its picture are for people who don't have the app yet: not part of it
+              globIgnores: ['app/**', 'share.png'],
+              navigateFallbackDenylist: [/\/app\/?$/, /\/privacy\.html$/],
               runtimeCaching: [
                 // pictures that load only when needed (the Chanukah card's scene): kept once seen, for offline
                 {

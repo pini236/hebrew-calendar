@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>לוח יהודי · זמני היום, שבת וחגים</title>
+<meta name="description" content="לוח עברי ולועזי, זמני היום, שבת, חגים וחנוכה. חינם ובלי פרסומות.">
+<!-- the picture and lines WhatsApp, Telegram and Facebook show for this link (public/share.png, scripts/build-share-image.mjs) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="לוח יהודי">
+<meta property="og:title" content="לוח יהודי · זמני היום, שבת וחגים">
+<meta property="og:description" content="לוח עברי ולועזי, זמני היום, שבת, חגים וחנוכה. חינם ובלי פרסומות.">
+<meta property="og:url" content="https://pini236.github.io/hebrew-calendar/app/">
+<meta property="og:image" content="https://pini236.github.io/hebrew-calendar/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon-192.png">
+<style>
+  :root { --bg: #f6f0e2; --fg: #1b1b18; --muted: #5d5d57; --green: #1e5a45; --on-green: #f6f0e2; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14120f; --fg: #eeebe4; --muted: #9a958b; --green: #79c9a6; --on-green: #10201a; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--fg); font: 17px/1.5 system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; display: flex; align-items: center; justify-content: center; }
+  main { width: 100%; max-width: 420px; padding: 32px 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  img.icon { width: 96px; height: 96px; border-radius: 22px; }
+  h1 { margin: 6px 0 0; font-size: 34px; }
+  p { margin: 0; color: var(--muted); }
+  .go { display: block; width: 100%; margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--green); color: var(--on-green); text-decoration: none; font-weight: 600; }
+  .alt { display: block; width: 100%; padding: 12px 16px; border-radius: 14px; border: 1.5px solid var(--green); color: var(--fg); text-decoration: none; }
+  .note { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="../icon-512.png" alt="">
+  <h1>לוח יהודי</h1>
+  <p>לוח עברי ולועזי, זמני היום, שבת, חגים וחנוכה. חינם ובלי פרסומות.</p>
+  <a class="go" id="play" href="https://play.google.com/store/apps/details?id=com.rooftopaistudio.luachyehudi">להורדה מ־Google Play</a>
+  <a class="alt" id="web" href="../">פתיחה בדפדפן</a>
+  <p class="note" id="ios" hidden>באייפון: בקרוב ב־App Store. בינתיים אפשר לפתוח בדפדפן ולהוסיף למסך הבית.</p>
+</main>
+<script>
+  // Android goes straight to Google Play; an iPhone gets the browser version until the App Store listing is live
+  var ua = navigator.userAgent;
+  if (/Android/i.test(ua)) location.replace(document.getElementById('play').href);
+  else if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+    document.getElementById('ios').hidden = false;
+    document.getElementById('play').hidden = true;
+    document.getElementById('web').className = 'go';
+  }
+</script>
+</body>
+</html>

@@ -3111,3 +3111,11 @@ button.pair-cell + button.pair-cell {
   padding: 0 0 8px;
   padding-inline-start: 32px;
 }
+/* the event editor: which phone calendar the event is also saved to */
+.ev-cal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}

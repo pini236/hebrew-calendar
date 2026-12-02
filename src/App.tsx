@@ -511,6 +511,7 @@ export default function App() {
       {screen?.name === 'jump' && <JumpScreen selected={selected} city={city} settings={settings} myEvents={myEvents} onGo={go} onClose={closeScreen} />}
       {screen?.name === 'event' && (
         <EventEditor
+          calOutId={settings.calOut ? settings.calOutId : null}
           initial={editing}
           date={selKey}
           onSave={(ev) => {

@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HDate } from '@hebcal/core';
 import { dateKey, eventHebDate, fromKey, gregDateStr, hebDateStr } from '../lib/cal';
 import { byLang, tr } from '../lib/i18n';
 import { EVENT_COLORS, REMIND_DEFAULT_TIME, newId, type MyEvent, type Remind, type Repeat } from '../lib/store';
 import { isNative, notificationPermission } from '../lib/native';
 import { Screen } from './Screen';
+import { Icon } from './Icon';
+import { listPhoneCalendars } from '../lib/phonecal';
 import { HebDatePicker, hebPartsOf, hebPartsToDate, type HebParts } from './HebDatePicker';
 
 interface Props {
@@ -13,6 +15,8 @@ interface Props {
   onSave: (e: MyEvent) => void;
   onDelete: (id: string) => void;
   onClose: () => void;
+  /** the phone calendar my events are added to (Settings › יומן), or null when that sync is off */
+  calOutId?: string | null;
 }
 
 // reads in the interface language wherever it is indexed (i18n.ts byLang)
@@ -25,7 +29,22 @@ const reminds = (): [Remind, string][] => [
   ['week', tr('שבוע לפני', 'A week')],
 ];
 
-export function EventEditor({ initial, date, onSave, onDelete, onClose }: Props) {
+export function EventEditor({ initial, date, onSave, onDelete, onClose, calOutId }: Props) {
+  // where the event is also written: one calendar, the one chosen in Settings › יומן
+  const [calLabel, setCalLabel] = useState('');
+  useEffect(() => {
+    if (!calOutId) return;
+    let live = true;
+    listPhoneCalendars()
+      .then((l) => {
+        const c = l.find((x) => x.id === calOutId);
+        if (live && c) setCalLabel(c.google && /@/.test(c.account) ? (c.primary ? c.account : `${c.title} · ${c.account}`) : c.title);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [calOutId]);
   const [title, setTitle] = useState(initial?.title ?? '');
   const [d, setD] = useState(initial?.date ?? date);
   const [afterSunset, setAfterSunset] = useState(!!initial?.afterSunset);
@@ -200,6 +219,11 @@ export function EventEditor({ initial, date, onSave, onDelete, onClose }: Props)
           <span>{tr('הערה (רשות)', 'Note (optional)')}</span>
           <textarea id="ev-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
         </label>
+        {calLabel && (
+          <p className="fine ev-cal">
+            <Icon name="today" size={14} /> {tr(`יישמר גם ביומן Google של ${calLabel}`, `Also saved to Google Calendar: ${calLabel}`)}
+          </p>
+        )}
         <div className="editor-actions">
           <button className="primary" type="submit" disabled={!valid}>
             {tr('שמירה', 'Save')}

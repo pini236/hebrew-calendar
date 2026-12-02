@@ -25,6 +25,7 @@ import type { MyEvent, Settings } from '../lib/store';
 import { Icon } from './Icon';
 import { dayName } from './dayinfo';
 import { usePhoneEvents } from '../lib/phonecal';
+import { dayHillulot, hillulaLine } from '../lib/hillulot';
 
 interface Props {
   anchor: Date;
@@ -114,6 +115,7 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
   const labels = sel.filter((i) => SUM_KINDS.has(i.kind));
   const candles = sel.find((i) => i.kind === 'candles');
   const havdalah = sel.find((i) => i.kind === 'havdalah');
+  const hillulot = dayHillulot(selected, settings);
 
   return (
     <div className="tab month-tab">
@@ -239,7 +241,7 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
               <Icon name="next" size={16} />
             </button>
           </div>
-          {(labels.length > 0 || candles || havdalah || selMine.length > 0 || selPhone.length > 0) && (
+          {(labels.length > 0 || candles || havdalah || hillulot.length > 0 || selMine.length > 0 || selPhone.length > 0) && (
             <ul className="ds-list">
               {labels.map((l, i) => (
                 <li key={i} className={`k-${l.kind}`}>
@@ -256,6 +258,14 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
                   {tr('צאת השבת / החג', 'Shabbat / Yom Tov ends')} <b>{fmt.format(havdalah.time!)}</b>
                 </li>
               )}
+              {hillulot.map((h) => (
+                <li key={h.id} className="k-hillula">
+                  <span>
+                    {tr(`הילולת ${h.he}`, `Yahrzeit: ${h.en}`)}
+                    <small>{hillulaLine(h)}</small>
+                  </span>
+                </li>
+              ))}
               {selMine.map((m) => (
                 <li key={m.ev.id} className="k-mine">
                   <i style={{ background: m.ev.color }} />

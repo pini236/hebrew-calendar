@@ -31,6 +31,7 @@ import { LocationCard } from './LocationCard';
 import { SeasonCards } from './seasons';
 import { agendaRows, dayName, daysBetween, inTime, nextShabbat, splitPhone, weekParasha, yearsWord, type ShabbatInfo } from './dayinfo';
 import { usePhoneEvents } from '../lib/phonecal';
+import { dayHillulot, hillulaLine, hillulaName, type Hillula } from '../lib/hillulot';
 import type { PhoneEvent } from '../lib/calsync';
 
 /** The phone calendar's events (Google Calendar) of the selected week, by day: read-only, marked with a ring */
@@ -100,7 +101,7 @@ export function TodayTab(p: Props) {
           <Agenda {...p} isToday={isToday} phone={phone} />
         </div>
         <div className="today-side">
-          <Notes date={selected} il={city.il} items={items} showLearning={settings.showLearning} />
+          <Notes date={selected} il={city.il} items={items} showLearning={settings.showLearning} hillulot={dayHillulot(selected, settings)} />
         </div>
       </div>
     </div>
@@ -453,7 +454,7 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
 
 /* ---------------- prayer + learning, as compact rows ---------------- */
 
-function Notes({ date, il, items, showLearning }: { date: Date; il: boolean; items: DayItem[]; showLearning: boolean }) {
+function Notes({ date, il, items, showLearning, hillulot }: { date: Date; il: boolean; items: DayItem[]; showLearning: boolean; hillulot: Hillula[] }) {
   const notes = prayerNotes(date, il, items);
   const omer = items.find((i) => i.kind === 'omer');
   const learning = showLearning ? items.filter((i) => i.kind === 'learning') : [];
@@ -475,6 +476,19 @@ function Notes({ date, il, items, showLearning }: { date: Date; il: boolean; ite
           <div>
             <dt>{tr('ספירת העומר', 'Omer count')}</dt>
             <dd>{itemTitle(omer)}</dd>
+          </div>
+        )}
+        {hillulot.length > 0 && (
+          <div className="f-hillula">
+            <dt>{tr('יום הילולא', 'Yahrzeit')}</dt>
+            <dd>
+              {hillulot.map((h) => (
+                <span key={h.id} className="hl">
+                  {hillulaName(h)}
+                  <small>{hillulaLine(h)}</small>
+                </span>
+              ))}
+            </dd>
           </div>
         )}
         {learning.map((x, i) => (

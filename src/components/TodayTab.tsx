@@ -27,6 +27,7 @@ import type { MyEvent, Settings } from '../lib/store';
 import { Icon } from './Icon';
 import { SilkRibbon } from './SilkRibbon';
 import { SkyHeader, SkyScene } from './SkyScene';
+import { LocationCard } from './LocationCard';
 import { SeasonCards } from './seasons';
 import { agendaRows, dayName, daysBetween, inTime, nextShabbat, weekParasha, yearsWord, type ShabbatInfo } from './dayinfo';
 
@@ -79,6 +80,8 @@ export function TodayTab(p: Props) {
           )}
         </p>
       )}
+
+      <LocationCard city={city} settings={settings} onSettings={p.onSettings} onLocation={p.onLocation} />
 
       <WeekStrip {...p} />
 

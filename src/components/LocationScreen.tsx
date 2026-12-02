@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CITIES, cityLabel, findCity, nearestCity, type City } from '../lib/cities';
-import { loadPlaces, nearestPlace, placeSub, placeToCity, searchPlaces, type PlaceDB } from '../lib/places';
+import { CITIES, cityLabel, type City } from '../lib/cities';
+import { loadPlaces, placeSub, placeToCity, searchPlaces, type PlaceDB } from '../lib/places';
+import { locateDevice, locateMessage } from '../lib/locate';
 import type { Settings } from '../lib/store';
-import { isNative, nativePosition } from '../lib/native';
 import { Screen } from './Screen';
 import { Icon } from './Icon';
 import { isHe, tr } from '../lib/i18n';
@@ -18,7 +18,7 @@ interface Props {
 export function choosePlace(settings: Settings, c: City): Settings {
   const recentPlaces = [c, ...settings.recentPlaces.filter((r) => r.id !== c.id)].slice(0, 5);
   const builtIn = CITIES.some((x) => x.id === c.id);
-  return builtIn ? { ...settings, cityId: c.id, gps: null, place: null, recentPlaces } : { ...settings, place: c, gps: null, recentPlaces };
+  return builtIn ? { ...settings, cityId: c.id, gps: null, place: null, recentPlaces, locAsked: true } : { ...settings, place: c, gps: null, recentPlaces, locAsked: true };
 }
 
 export function LocationScreen({ settings, city, onChange, onClose }: Props) {
@@ -44,57 +44,14 @@ export function LocationScreen({ settings, city, onChange, onClose }: Props) {
     onClose();
   };
 
-  const applyPosition = async (lat: number, lon: number, altitude: number | null | undefined) => {
-    const near = nearestCity(lat, lon);
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || near.city.tz;
-    const il = tz === 'Asia/Jerusalem';
-    // the name of the place found: a Hebrew-named city when inside it, otherwise the closest place
-    // in the worldwide list (every locality in Israel is there), otherwise "near" the closest city.
-    // The name is kept in the interface language of the moment it was found.
-    const d = db ?? (await loadPlaces().catch(() => null));
-    const p = d && nearestPlace(d, lat, lon);
-    const known = p?.place.cityId ? findCity(p.place.cityId) : undefined;
-    const pName = p ? (known && cityLabel(known)) || p.place.name : '';
-    const name =
-      near.km < 5 || (near.km < 10 && !(p && p.km < near.km))
-        ? cityLabel(near.city)
-        : p && p.km < 10
-          ? pName
-          : p && p.km < 30
-            ? tr(`ליד ${pName}`, `Near ${pName}`)
-            : tr(`ליד ${near.city.name}`, `Near ${cityLabel(near.city)}`);
-    const gps: City = {
-      id: 'gps',
-      name,
-      lat: +lat.toFixed(5),
-      lon: +lon.toFixed(5),
-      tz,
-      elev: altitude && altitude > 0 ? Math.round(altitude) : near.km < 15 ? near.city.elev : 0,
-      candle: near.km < 15 ? near.city.candle : il ? 20 : 18,
-      il,
-    };
-    onChange({ ...settings, gps });
-    setGpsMsg(''); // the card above now shows the place found
-  };
-  const denied = tr('לא התקבלה הרשאה למיקום. אפשר לאשר מיקום בהגדרות, או לחפש עיר.', 'No location permission. Allow location in Settings, or search for a city.');
-
   const locate = () => {
     setGpsMsg(tr('מאתר מיקום…', 'Finding your location…'));
-    if (isNative()) {
-      nativePosition()
-        .then((c) => applyPosition(c.latitude, c.longitude, c.altitude))
-        .catch(() => setGpsMsg(denied));
-      return;
-    }
-    if (!('geolocation' in navigator)) {
-      setGpsMsg(tr('המכשיר לא תומך באיתור מיקום. חפשו עיר ברשימה.', "This device can't find its location. Search for a city."));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => applyPosition(pos.coords.latitude, pos.coords.longitude, pos.coords.altitude),
-      () => setGpsMsg(denied),
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
-    );
+    locateDevice(db)
+      .then((gps) => {
+        onChange({ ...settings, gps, locAsked: true });
+        setGpsMsg(''); // the card above now shows the place found
+      })
+      .catch((e) => setGpsMsg(locateMessage(e)));
   };
 
   const current = (c: City) => c.id === city.id && !settings.gps;

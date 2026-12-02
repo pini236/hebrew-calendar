@@ -1,6 +1,6 @@
-// The picture WhatsApp, Telegram and Facebook show when the app's link is shared (public/share-v3.png, 1200×630; a new name when it changes, since WhatsApp keeps the old picture):
-// the icon, the name and a line, beside the app itself (the month from the store screenshots, and the Omer
-// widget from its design preview). Run after npm run screenshots: node scripts/build-share-image.mjs
+// The picture WhatsApp, Telegram and Facebook show when the app's link is shared (public/share-v4.png, 1200×630; a new name when it changes, since WhatsApp keeps the old picture):
+// the icon, the name and a line, beside two phones: the month (from the store screenshots) and a home screen with
+// the Omer widgets (from their design preview). Run after npm run screenshots: node scripts/build-share-image.mjs
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -25,13 +25,13 @@ body{width:1200px;height:630px;background:${GREEN};color:${CREAM};overflow:hidde
 h1{font:500 104px/1 F}
 p{font-size:34px;line-height:1.35;opacity:.86}
 .free{font-size:28px;opacity:.75}
-.phone{position:absolute;left:150px;top:40px;width:300px;height:652px;border-radius:44px;overflow:hidden;transform:rotate(-3deg);box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 2px rgba(0,0,0,.2)}
+.phone{position:absolute;top:60px;width:300px;height:652px;border-radius:44px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 2px rgba(0,0,0,.2)}
 .phone img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
-.widget{position:absolute;left:36px;top:404px;width:340px;border-radius:26px;overflow:hidden;transform:rotate(2deg);box-shadow:0 18px 44px rgba(0,0,0,.4)}
-.widget img{width:100%;display:block}
+.a{left:330px;transform:rotate(-3deg)}
+.b{left:36px;top:84px;transform:rotate(3deg)}
 </style></head><body>
-<div class="phone">${crop(shot('3-month'))}</div>
-<div class="widget"><img src="${png('design/omer/widget-v2-counted-light-plain.png')}" data-crop="272,95,734,482"></div>
+<div class="phone b"><img src="${png('design/omer/widget-v2-counted-light-busy.png')}"></div>
+<div class="phone a">${crop(shot('3-month'))}</div>
 <div class="text">
   <img class="icon" src="${png('assets/icon-only.png')}">
   <h1>לוח יהודי</h1>
@@ -56,20 +56,9 @@ await page.evaluate(async () => {
     img.src = cv.toDataURL();
     await img.decode();
   }
-  // the Omer widget, cut out of its preview (x, y, w, h)
-  for (const img of document.querySelectorAll('img[data-crop]')) {
-    await img.decode();
-    const [x, y, w, h] = img.dataset.crop.split(',').map(Number);
-    const cv = document.createElement('canvas');
-    cv.width = w;
-    cv.height = h;
-    cv.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h);
-    img.removeAttribute('data-crop');
-    img.src = cv.toDataURL();
-    await img.decode();
-  }
+  for (const img of document.querySelectorAll('img')) await img.decode();
   await document.fonts.ready;
 });
-await page.screenshot({ path: 'public/share-v3.png' });
+await page.screenshot({ path: 'public/share-v4.png' });
 await browser.close();
-console.log('public/share-v3.png');
+console.log('public/share-v4.png');

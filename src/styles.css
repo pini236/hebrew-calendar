@@ -3051,43 +3051,12 @@ button.pair-cell + button.pair-cell {
   overflow-wrap: anywhere;
 }
 
-/* היום › סדר היום: a day-long event of mine or of the phone's calendar, as a soft card in its colour
-   (the calendar's colour, or the event's), above the timeline */
-.allday:has(.ad-chip) {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-.ad-chip {
-  --c: var(--accent);
-  align-items: center;
-  min-height: 48px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  border-inline-start: 4px solid var(--c);
-  background: color-mix(in srgb, var(--c) 13%, var(--surface));
-  color: var(--ink);
-  text-align: start;
-}
-.ad-chip .ad-title {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.ad-chip .ad-name {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+/* היום › סדר היום: events that take the whole day sit at the top of the timeline, under "כל היום" */
+.tl-allday {
+  display: block;
+  max-width: 48px;
+  font-size: 0.75rem;
   font-weight: 500;
-  line-height: 1.35;
-}
-.ad-chip small {
-  font-size: 0.8125rem;
-}
-.ad-row.ad-chip.k-phone {
-  font-weight: 500;
-  color: var(--ink);
+  line-height: 1.15;
+  color: var(--muted);
 }

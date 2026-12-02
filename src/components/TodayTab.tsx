@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { HDate } from '@hebcal/core';
 import {
   WEEKDAYS,
@@ -304,13 +304,20 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
   const alerted = settings.zmanAlerts;
   const ph = splitPhone(phone.get(dateKey(selected)) ?? [], selected);
   const rows = agendaRows(z.rows, items, mine, selected, (r) => !!r.major || alerted[r.id] !== undefined, settings.candleMins ?? city.candle, ph.timed);
-  const allDay: { key: string; title: string; kind: string; color?: string; ev?: MyEvent; years?: number; src?: string }[] = items
+  const allDay: { key: string; title: string; kind: string }[] = items
     .filter((i) => DAY_KINDS.has(i.kind))
     // Hebrew: the short cell title (the parasha in full); English: the full title, which reads better in a row
     .map((i, n) => ({ key: i.kind + n, title: isHe() ? (i.kind === 'parasha' ? i.title : shortTitle(i.title)) : itemTitle(i), kind: i.kind }));
   if (selected.getDay() === 5 && !items.some((i) => i.kind === 'erev' || i.kind === 'yomtov')) allDay.unshift({ key: 'erev-shabbat', title: tr('ערב שבת קודש', 'Erev Shabbat'), kind: 'erev' });
-  for (const m of mine) if (!m.ev.time) allDay.push({ key: 'ev' + m.ev.id, title: m.ev.title, kind: 'mine', color: m.ev.color, ev: m.ev, years: m.years });
-  for (const p of ph.allDay) allDay.push({ key: `ph${p.id}-${p.start}`, title: p.title, kind: 'phone', color: p.color, src: p.calendarName });
+  // events that take the whole day (mine without a time, and the phone calendar's): on the timeline itself, at its
+  // top under "כל היום", in the same rows as the timed ones; more than three fold into one line
+  const dayRows: { key: string; title: string; sub?: string; color?: string; ev?: MyEvent; phone?: boolean }[] = [
+    ...mine.filter((m) => !m.ev.time).map((m) => ({ key: 'ev' + m.ev.id, title: m.ev.title, sub: m.ev.repeat !== 'none' && m.years > 0 ? yearsWord(m.years) : undefined, color: m.ev.color, ev: m.ev })),
+    ...ph.allDay.map((p) => ({ key: `ph${p.id}-${p.start}`, title: p.title, sub: p.calendarName, color: p.color, phone: true })),
+  ];
+  const [showDay, setShowDay] = useState(false);
+  const dayFold = dayRows.length > 3 && !showDay;
+  const dayShown = dayFold ? dayRows.slice(0, 2) : dayRows;
 
   const t = now.getTime();
   const nextIdx = isToday ? rows.findIndex((r) => r.time.getTime() > t) : -2;
@@ -331,40 +338,49 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
 
       {allDay.length > 0 && (
         <ul className="allday">
-          {allDay.map((a) =>
-            a.ev ? (
-              <li key={a.key}>
-                <button className="ad-row ad-chip k-mine" style={{ '--c': a.color } as CSSProperties} onClick={() => onEditEvent(a.ev!)}>
-                  <span className="ad-title">
-                    <span className="ad-name">{a.title}</span>
-                    <small>
-                      {tr('כל היום', 'All day')}
-                      {a.ev.repeat !== 'none' && a.years! > 0 && <> · {yearsWord(a.years!)}</>}
-                    </small>
-                  </span>
-                  {a.ev.remind && a.ev.remind !== 'none' && <Icon name="bell" size={16} />}
-                </button>
-              </li>
-            ) : a.kind === 'phone' ? (
-              <li key={a.key} className="ad-row ad-chip k-phone" style={{ '--c': a.color } as CSSProperties}>
-                <span className="ad-title">
-                  <span className="ad-name">{a.title}</span>
-                  <small>
-                    {tr('כל היום', 'All day')} · {a.src}
-                  </small>
-                </span>
-              </li>
-            ) : (
-              <li key={a.key} className={`ad-row k-${a.kind}`}>
-                <i className="mk" />
-                <span className="ad-title">{a.title}</span>
-              </li>
-            ),
-          )}
+          {allDay.map((a) => (
+            <li key={a.key} className={`ad-row k-${a.kind}`}>
+              <i className="mk" />
+              <span className="ad-title">{a.title}</span>
+            </li>
+          ))}
         </ul>
       )}
 
       <ol className="tl">
+        {dayShown.map((d, i) => {
+          const body = (
+            <>
+              <span className="tl-time tl-allday">{i === 0 ? tr('כל היום', 'All day') : ''}</span>
+              <i className="tl-dot" style={d.phone ? { borderColor: d.color } : d.color ? { background: d.color, borderColor: d.color } : undefined} aria-hidden="true" />
+              <span className="tl-name">
+                {d.title}
+                {d.sub && <small>{d.sub}</small>}
+              </span>
+            </>
+          );
+          return (
+            <li key={d.key} className={`tl-row k-day ${d.phone ? 'k-phone' : 'k-mine'}`}>
+              {d.ev ? (
+                <button className="tl-body" onClick={() => onEditEvent(d.ev!)}>
+                  {body}
+                </button>
+              ) : (
+                <div className="tl-body">{body}</div>
+              )}
+            </li>
+          );
+        })}
+        {dayFold && (
+          <li className="tl-row folded k-day">
+            <button className="tl-body" onClick={() => setShowDay(true)}>
+              <span className="tl-time" />
+              <i className="tl-dot" aria-hidden="true" />
+              <span className="tl-name">{tr(`עוד ${dayRows.length - 2} לכל היום`, `${dayRows.length - 2} more all-day`)}</span>
+              <Icon name="down" size={16} />
+            </button>
+          </li>
+        )}
         {fold && (
           <li className="tl-row folded">
             <button className="tl-body" onClick={() => setShowPast(true)}>

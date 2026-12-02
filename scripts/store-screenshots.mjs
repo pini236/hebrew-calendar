@@ -103,7 +103,7 @@ for (const dev of DEVICES) {
         localStorage.setItem('luach.settings.v1', settings);
         localStorage.setItem('luach.events.v1', events);
       },
-      [JSON.stringify({ theme, monthMode: shot.monthMode ?? 'greg' }), JSON.stringify(EVENTS)],
+      [JSON.stringify({ theme, monthMode: shot.monthMode ?? 'greg', locAsked: true }), JSON.stringify(EVENTS)],
     );
     if (shot.played) await ctx.addInitScript((k) => localStorage.setItem('luach.season.chanukah.v1', JSON.stringify({ lit: {}, played: k })), shot.played);
     const page = await ctx.newPage();

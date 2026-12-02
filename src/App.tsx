@@ -1,3 +1,4 @@
+import { kmBetween, locateDevice, locationAllowed } from './lib/locate';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_CITY, cityLabel, findCity } from './lib/cities';
 import { isHe, resolveLang, setLang, tr } from './lib/i18n';
@@ -152,6 +153,28 @@ export default function App() {
     window.addEventListener('luachi:resume', onResume);
     return () => window.removeEventListener('luachi:resume', onResume);
   }, []);
+
+  // a GPS location follows the user: on open and on resume (at most every 15 minutes), when the location
+  // permission is already granted, the place is found again quietly; it changes only after a move of 3 km
+  const hasGps = !!settings.gps;
+  useEffect(() => {
+    if (!hasGps) return;
+    let last = 0;
+    const run = async () => {
+      if (Date.now() - last < 15 * 60000) return;
+      last = Date.now();
+      if (!(await locationAllowed())) return;
+      const found = await locateDevice().catch(() => null);
+      if (!found) return;
+      setSettings((prev) => (prev.gps && kmBetween(prev.gps, found) >= 3 ? { ...prev, gps: found } : prev));
+    };
+    const t = setTimeout(run, 1500);
+    window.addEventListener('luachi:resume', run);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('luachi:resume', run);
+    };
+  }, [hasGps]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // native apps: replace the pending notifications (Friday alerts, zmanim, candle lighting, fasts, my events)
   // on every open / resume and whenever the location, the settings or the events change

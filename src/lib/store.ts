@@ -42,6 +42,8 @@ export interface Settings {
   havdalahAlert: boolean;
   /** native apps: notifications for the start and the end of fasts */
   fastAlerts: boolean;
+  /** the user answered the first-open location card (located, picked a place, or kept the default) */
+  locAsked?: boolean;
   /** each season's own preferences (src/lib/seasons.ts), by season id */
   seasons?: Record<string, Record<string, unknown>>;
   /** native apps: write my events into a calendar on the phone (Google Calendar through the phone's calendar store) */

@@ -1,6 +1,6 @@
-// The picture WhatsApp, Telegram and Facebook show when the app's link is shared (public/share-v4.png, 1200×630; a new name when it changes, since WhatsApp keeps the old picture):
-// the icon, the name and a line, beside two phones: the month (from the store screenshots) and a home screen with
-// the Omer widgets (from their design preview). Run after npm run screenshots: node scripts/build-share-image.mjs
+// The picture WhatsApp, Telegram and Facebook show when the app's link is shared (public/share-v5.png, 1200×630; a new name when it changes, since WhatsApp keeps the old picture):
+// the icon, the name and a line, beside two phones: the month in light (from the store screenshots) and a dark home
+// screen with the Omer widget on it (from its design preview). Run after npm run screenshots: node scripts/build-share-image.mjs
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -27,10 +27,22 @@ p{font-size:34px;line-height:1.35;opacity:.86}
 .free{font-size:28px;opacity:.75}
 .phone{position:absolute;top:60px;width:300px;height:652px;border-radius:44px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 2px rgba(0,0,0,.2)}
 .phone img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
-.a{left:330px;transform:rotate(-3deg)}
+.home{background:radial-gradient(120% 60% at 70% 8%,#3a4d7a 0%,rgba(58,77,122,0) 60%),radial-gradient(90% 50% at 10% 95%,#3b2a4d 0%,rgba(59,42,77,0) 70%),linear-gradient(180deg,#18223d 0%,#0c1224 100%);display:flex;flex-direction:column;align-items:center;font-family:A;color:#eef1f8}
+.home .clock{margin-top:72px;font-family:Roboto,'DejaVu Sans',system-ui,sans-serif;font-size:62px;font-weight:300;letter-spacing:1px;line-height:1}
+.home .date{margin-top:8px;font-size:15px;opacity:.85}
+.home .w{margin-top:40px;width:256px;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.home .w img{width:100%;height:auto;display:block}
+.home .app{margin-top:28px;align-self:flex-end;margin-inline-start:26px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px}
+.home .app img{width:52px;height:52px;border-radius:14px;object-fit:cover}
+.a{left:350px;transform:rotate(-3deg)}
 .b{left:36px;top:84px;transform:rotate(3deg)}
 </style></head><body>
-<div class="phone b"><img src="${png('design/omer/widget-v2-counted-light-busy.png')}"></div>
+<div class="phone b home">
+  <span class="clock">20:41</span>
+  <span class="date">יום שני, 24 במאי</span>
+  <div class="w"><img src="${png('design/omer/widget-v2-counted-dark-plain.png')}" data-crop="268,91,742,490"></div>
+  <div class="app"><img src="${png('assets/icon-only.png')}"><span>לוח יהודי</span></div>
+</div>
 <div class="phone a">${crop(shot('3-month'))}</div>
 <div class="text">
   <img class="icon" src="${png('assets/icon-only.png')}">
@@ -56,9 +68,20 @@ await page.evaluate(async () => {
     img.src = cv.toDataURL();
     await img.decode();
   }
+  // the Omer widget, cut out of its preview (x, y, w, h)
+  for (const img of document.querySelectorAll('img[data-crop]')) {
+    await img.decode();
+    const [x, y, w, h] = img.dataset.crop.split(',').map(Number);
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    cv.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h);
+    img.removeAttribute('data-crop');
+    img.src = cv.toDataURL();
+  }
   for (const img of document.querySelectorAll('img')) await img.decode();
   await document.fonts.ready;
 });
-await page.screenshot({ path: 'public/share-v4.png' });
+await page.screenshot({ path: 'public/share-v5.png' });
 await browser.close();
-console.log('public/share-v4.png');
+console.log('public/share-v5.png');

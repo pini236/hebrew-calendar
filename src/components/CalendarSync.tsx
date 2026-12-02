@@ -102,7 +102,7 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
         <Switch
           id="set-cal-out"
           label={tr('הוספת האירועים שלי ליומן', 'Add my events to the calendar')}
-          sub={tr('ימי הולדת, יארצייט ואירועים, עם התזכורת', 'Birthdays, yahrzeits and events, with their reminder')}
+          sub={tr('ימי הולדת, יארצייט ואירועים', 'Birthdays, yahrzeits and events')}
           on={settings.calOut}
           disabled={busy}
           onChange={(v) => (v ? turnOn('out') : onUpdate((s) => ({ ...s, calOut: false })))}

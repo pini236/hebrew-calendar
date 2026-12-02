@@ -7,7 +7,6 @@ import { HDate } from '@hebcal/core';
 import { addDays, dateKey, eventOccursOn, fromKey } from '../src/lib/cal';
 import {
   EMPTY_SYNC,
-  alarmMinutes,
   byDay,
   defaultCalendar,
   emptyPlan,
@@ -20,7 +19,6 @@ import {
   occurrenceDates,
   ownLine,
   planSync,
-  remindedByCalendar,
   shownCalendars,
   syncWindow,
   type Occurrence,
@@ -85,17 +83,6 @@ const yz = occurrenceDates(EVENTS[13], from, to).map(dateKey);
 eq(yz[0], '2026-02-10', 'a yahrzeit in the year of death: the day itself');
 ok(yz.length >= 11, 'then every year');
 
-/* ---------------- reminders ---------------- */
-eq(alarmMinutes({ remind: 'day' }), -480, 'all-day, on the day at 08:00: 8 h after midnight');
-eq(alarmMinutes({ remind: 'eve' }), 240, 'all-day, the evening before at 20:00: 4 h before');
-eq(alarmMinutes({ remind: 'week' }), 7 * 1440 - 480, 'all-day, a week before at 08:00');
-eq(alarmMinutes({ remind: 'day', remindTime: '06:30' }), -390, 'a chosen time');
-eq(alarmMinutes({ remind: 'day', time: '19:00' }), 660, 'timed, on the day at 08:00: 11 h before 19:00');
-eq(alarmMinutes({ remind: 'day', time: '07:00' }), 0, 'timed, reminder after the event: at its start');
-eq(alarmMinutes({ remind: 'eve', time: '19:00' }), 1440 + 1140 - 1200, 'timed, the evening before at 20:00');
-eq(alarmMinutes({ remind: 'none' }), null, 'no reminder');
-eq(alarmMinutes({}), null, 'no reminder (unset)');
-
 /* ---------------- what is written ---------------- */
 const mine: MyEvent[] = [
   ev('a', '1961-12-04', 'heb-yearly', { title: 'יום הולדת לאבא', remind: 'eve', note: 'להתקשר' }),
@@ -109,11 +96,9 @@ ok(hasOwnLine('x\n— לוח עברי') && hasOwnLine('— לוח יהודי  ')
 const a1 = occ.find((o) => o.eventId === 'a' && o.date >= '2027-01-01')!;
 ok(a1.allDay && a1.end === a1.start && new Date(a1.start).getHours() === 0, 'all-day: local midnight, one day');
 ok(a1.notes.split('\n')[0].includes('שנה') && a1.notes.includes('להתקשר'), 'notes: the Hebrew date with the years, and the note');
-eq(a1.alarm, 240, 'its reminder');
 const b1 = occ.find((o) => o.eventId === 'b')!;
 ok(!b1.allDay && new Date(b1.start).getHours() === 9 && new Date(b1.start).getMinutes() === 30 && b1.end - b1.start === 3600000, 'timed: at its time, an hour long');
 ok(!b1.notes.includes('שנה'), 'a one-time event: no years');
-eq(occ.find((o) => o.eventId === 'c')!.alarm, null, 'no reminder, no alarm');
 
 /* ---------------- the plan ---------------- */
 const live = (list: MyEvent[]) => new Set(list.map((e) => e.id));
@@ -171,10 +156,6 @@ st = apply(st, p, 'g1');
 ok(emptyPlan(planSync(occ2, st, 'g1', next.from, live(mine))), 'then nothing more to do');
 p = planSync(expandOccurrences(less, next.from, next.to, APP), st, 'g1', next.from, live(less));
 ok(p.deletes.some((d) => d.entry.date < '2027-01-01' && d.entry.ev === 'a'), 'last year’s copies go when their event is deleted');
-
-/* ---------------- notifications: the calendar carries the reminder ---------------- */
-eq([...remindedByCalendar(mine, st)].sort(), ['a', 'b'], 'events with a reminder and copies in the calendar');
-eq(remindedByCalendar(mine, EMPTY_SYNC).size, 0, 'nothing synced: the app keeps its own notifications');
 
 /* ---------------- calendars ---------------- */
 const androidCals: RawCalendar[] = [

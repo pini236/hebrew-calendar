@@ -6,6 +6,8 @@
  *  out: the user's own events ("שלי") are written into the calendar they chose, one calendar event per
  *       occurrence. A Hebrew-date yearly event has no RRULE, so every event is expanded over a rolling
  *       window (this year and the next ten), with the same rules the app shows (eventOccursOn).
+ *       The copies carry no alarm: the app's own notifications stay the one source of reminders,
+ *       so the phone never rings twice for the same event.
  *  in:  the phone calendar's events are shown in the app, read-only; the app's own copies are left out.
  *
  * Pure functions (no Capacitor), so the plan can be unit-tested: scripts/test-calsync.ts (npm test).
@@ -14,7 +16,7 @@
 import { HDate, HebrewCalendar } from '@hebcal/core';
 import { addDays, dateKey, daysBetween, eventHebDate, eventOccursOn, fromKey, hebDateStr, noon } from './cal';
 import { plural, tr } from './i18n';
-import { REMIND_DEFAULT_TIME, type MyEvent } from './store';
+import type { MyEvent } from './store';
 
 export type Platform = 'android' | 'ios';
 
@@ -92,8 +94,6 @@ export interface Occurrence {
   /** ms; all-day: local midnight of the day (the end is the same day: inclusive) */
   start: number;
   end: number;
-  /** minutes before the start; negative = after it (an all-day event's "on the day at 08:00"); null = none */
-  alarm: number | null;
   notes: string;
   /** what the calendar copy holds: a different hash means the copy needs an update */
   hash: string;
@@ -105,27 +105,11 @@ const hm = (s: string | undefined) => {
   return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : null;
 };
 
-/**
- * The event's reminder as minutes before the occurrence starts, on the wall clock: the reminder
- * comes "on the day / the evening before / a week before at HH:MM", like the app's own notification.
- * An all-day event starts at midnight, so "on the day at 08:00" is 480 minutes after its start (-480).
- * A timed event's reminder never comes after the event: at the latest, at its start.
- */
-export function alarmMinutes(e: Pick<MyEvent, 'remind' | 'remindTime' | 'time'>): number | null {
-  if (!e.remind || e.remind === 'none') return null;
-  const at = hm(e.remindTime) ?? hm(REMIND_DEFAULT_TIME[e.remind])!;
-  const daysBefore = e.remind === 'day' ? 0 : e.remind === 'eve' ? 1 : 7;
-  const start = hm(e.time);
-  const m = daysBefore * 1440 + (start ?? 0) - at;
-  return start === null ? m : Math.max(0, m);
-}
-
 /** One calendar event per occurrence of every event, inside the window */
 export function expandOccurrences(events: MyEvent[], from: Date, to: Date, appName: string): Occurrence[] {
   const out: Occurrence[] = [];
   for (const e of events) {
     if (!e || typeof e.title !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) continue;
-    const alarm = alarmMinutes(e);
     const t = hm(e.time);
     for (const d of occurrenceDates(e, from, to)) {
       const years = eventOccursOn(e, d, new HDate(d)) ?? 0;
@@ -145,9 +129,8 @@ export function expandOccurrences(events: MyEvent[], from: Date, to: Date, appNa
         allDay,
         start,
         end,
-        alarm,
         notes,
-        hash: JSON.stringify([title, allDay, start, end, alarm, notes]),
+        hash: JSON.stringify([title, allDay, start, end, notes]),
       });
     }
   }
@@ -416,10 +399,4 @@ export function byDay(list: PhoneEvent[], from: Date, to: Date): Map<string, Pho
 /** One of the app's own copies already in the calendar on that day, not yet claimed (after a lost id or a restored backup) */
 export function findOwnCopy(list: RawEvent[], occ: Occurrence, claimed: Set<string>, platform: Platform): RawEvent | undefined {
   return list.find((r) => !claimed.has(String(r.id)) && hasOwnLine(r.description) && (r.title || '').trim() === occ.title && eventDays(r, platform)[0] === occ.date);
-}
-
-/** Events whose reminder the calendar now carries: the app doesn't send its own notification for them too */
-export function remindedByCalendar(events: MyEvent[], state: SyncState): Set<string> {
-  const synced = new Set(Object.values(state.entries).map((e) => e.ev));
-  return new Set(events.filter((e) => e.remind && e.remind !== 'none' && synced.has(e.id)).map((e) => e.id));
 }

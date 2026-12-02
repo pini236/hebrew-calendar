@@ -22,8 +22,7 @@ import { loadOmer } from './lib/seasons/omer';
 import { buildWidgetData } from './lib/widget';
 import { APP_NAME } from './lib/brand';
 import { planNotifications } from './lib/alerts';
-import { calendarAvailable, refreshPhoneEvents, syncOut, syncState, useSyncStatus } from './lib/phonecal';
-import { remindedByCalendar } from './lib/calsync';
+import { calendarAvailable, refreshPhoneEvents, syncOut } from './lib/phonecal';
 
 /** The five destinations, in thumb order (right to left) */
 type Tab = 'today' | 'month' | 'zmanim' | 'mine' | 'settings';
@@ -137,7 +136,6 @@ export default function App() {
 
   // native apps: my events into the phone's calendar (Google Calendar), after every change and on open / resume;
   // and the calendar's own events read again on resume (they may have changed in the meantime)
-  const calStatus = useSyncStatus();
   useEffect(() => {
     if (!calendarAvailable()) return;
     const run = () => syncOut(myEvents, settings, APP_NAME).catch(() => {});
@@ -154,18 +152,13 @@ export default function App() {
     window.addEventListener('luachi:resume', onResume);
     return () => window.removeEventListener('luachi:resume', onResume);
   }, []);
-  // an event whose reminder the calendar now carries gets no second notification from the app
-  const calOk = settings.calOut && (calStatus.phase === 'done' || calStatus.phase === 'running');
 
   // native apps: replace the pending notifications (Friday alerts, zmanim, candle lighting, fasts, my events)
   // on every open / resume and whenever the location, the settings or the events change
   useEffect(() => {
     if (!isNative()) return;
     const run = () => {
-      const st = syncState();
-      const viaCalendar = calOk && st.ok ? remindedByCalendar(myEvents, st) : new Set<string>();
-      const events = viaCalendar.size ? myEvents.map((e) => (viaCalendar.has(e.id) ? { ...e, remind: 'none' as const } : e)) : myEvents;
-      const plan = planNotifications({ now: new Date(), city, settings, events });
+      const plan = planNotifications({ now: new Date(), city, settings, events: myEvents });
       syncNotifications(plan.list).catch(() => {});
     };
     const t = setTimeout(run, 600);
@@ -199,7 +192,6 @@ export default function App() {
     settings.havdalahAlert,
     settings.fastAlerts,
     settings.seasons,
-    calOk,
   ]); // eslint-disable-line react-hooks/exhaustive-deps
   // native apps: refresh the home-screen widget's data (about two months ahead)
   useEffect(() => {

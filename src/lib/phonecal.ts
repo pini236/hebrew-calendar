@@ -76,8 +76,8 @@ async function nativeApi(): Promise<CalApi> {
     endDate: o.end,
     isAllDay: o.allDay,
     description: o.notes,
-    // the plugin counts alerts from the start: negative is before it
-    alerts: o.alarm === null ? [] : [-o.alarm],
+    // no alarm: the app's own notifications are the reminders (an empty list also clears any on an update)
+    alerts: [] as number[],
   });
   return {
     platform,
@@ -148,7 +148,6 @@ function saveState(s: SyncState) {
     /* storage unavailable */
   }
 }
-export const syncState = loadState;
 
 /* ---------------- status, for the settings screen ---------------- */
 

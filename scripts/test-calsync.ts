@@ -165,11 +165,11 @@ const androidCals: RawCalendar[] = [
   { id: '1', title: 'yael@gmail.com', color: '#039be5', allowsContentModifications: true, accountName: 'yael@gmail.com', ownerAccount: 'yael@gmail.com' },
 ];
 const ac = normalizeCalendars([...androidCals, { id: '8', title: 'לא מסונכרן', color: '#000', allowsContentModifications: true, accountName: 'yael@gmail.com', ownerAccount: 'x@group.calendar.google.com', visible: false }], 'android');
-ok(!ac.some((c) => c.id === '8'), 'a calendar hidden on the phone is left out');
+ok(ac.some((c) => c.id === '8'), 'a calendar marked not visible on the phone is still listed (Google Calendar keeps its own list)');
 eq(defaultCalendar(ac)?.id, '1', 'Android: the Google account’s own calendar by default');
 eq(ac[0].id, '1', 'and it is listed first');
 ok(!ac.find((c) => c.id === '3')!.writable, 'a holiday calendar is read-only');
-eq(shownCalendars(ac, null).map((c) => c.id).sort(), ['1', '2', '7'], 'shown by default: all but holidays');
+eq(shownCalendars(ac, null).map((c) => c.id).sort(), ['1', '2', '7', '8'], 'shown by default: all but holidays');
 eq(shownCalendars(ac, ['3']).map((c) => c.id), ['3'], 'or the chosen ones');
 eq(defaultCalendar(normalizeCalendars([androidCals[0]], 'android'))?.id, '7', 'no Google account: the first writable');
 const iosCals: RawCalendar[] = [

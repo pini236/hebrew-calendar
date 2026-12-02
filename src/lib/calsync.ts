@@ -243,8 +243,9 @@ const GMAIL = /@(gmail|googlemail)\.com$/i;
 const HOLIDAY = /holiday|חגים|חג/i;
 
 export function normalizeCalendars(raw: RawCalendar[], platform: Platform): PhoneCalendar[] {
-  // Android: a calendar switched off in the phone's calendar app is neither shown nor synced
-  const out = raw.filter((c) => c.visible !== false).map((c): PhoneCalendar => {
+  // Android: every calendar, also one marked not visible: the Google Calendar app keeps its own list of
+  // shown calendars, so the phone's "visible" flag can be off on the very calendars the user looks at
+  const out = raw.map((c): PhoneCalendar => {
     const title = (c.title ?? '').trim();
     if (platform === 'android') {
       const account = (c.accountName ?? '').trim();

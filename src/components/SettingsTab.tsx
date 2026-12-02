@@ -144,6 +144,30 @@ export function SettingsTab({ settings, city, myEvents, onChange, onImport, onNo
                 label={tr('לימוד יומי', 'Daily learning')}
                 on={settings.showLearning} onChange={(v) => set({ showLearning: v })} />
               <Toggle id="set-modern" label={tr('ימי זיכרון ומועדים ממלכתיים', 'Israeli national days')} on={settings.showModern} onChange={(v) => set({ showModern: v })} />
+              <Toggle
+                id="set-hillulot"
+                label={tr('ימי הילולא', 'Yahrzeits of tzaddikim')}
+                sub={tr('של צדיקים וגדולי ישראל, ביום שבו הם חלים', 'Of tzaddikim and great rabbis, on the day')}
+                on={settings.hillulot} onChange={(v) => set({ hillulot: v })} />
+              {settings.hillulot && (
+                <div className="field stack">
+                  <span id="lbl-hillulot">{tr('של אילו עדות', 'Which communities')}</span>
+                  <div className="seg" role="group" aria-labelledby="lbl-hillulot">
+                    {(
+                      [
+                        ['all', tr('כל העדות', 'All')],
+                        ['sephardi', tr('ספרדים', 'Sephardi')],
+                        ['ashkenazi', tr('אשכנזים', 'Ashkenazi')],
+                        ['chassidut', tr('חסידות', 'Chassidic')],
+                      ] as const
+                    ).map(([k, l]) => (
+                      <button key={k} className={settings.hillulotFilter === k ? 'on' : ''} aria-pressed={settings.hillulotFilter === k} onClick={() => set({ hillulotFilter: k })}>
+                        {l}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         </div>

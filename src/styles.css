@@ -1195,6 +1195,18 @@ button.tl-body:hover {
 .facts dd span {
   display: block;
 }
+/* the day's hillulot: the name, and under it who they were */
+.facts dd .hl + .hl {
+  margin-top: 8px;
+}
+.facts dd .hl small,
+.ds-list .k-hillula small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
 .source-line {
   padding: 0 4px;
 }
@@ -1452,6 +1464,10 @@ button.tl-body:hover {
   border: 2px solid var(--muted);
 }
 .ds-list .k-phone {
+  color: var(--ink-2);
+}
+.ds-list .k-hillula {
+  align-items: flex-start;
   color: var(--ink-2);
 }
 

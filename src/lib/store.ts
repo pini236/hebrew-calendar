@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { City } from './cities';
 import type { LangPref } from './i18n';
+import type { HillulaFilter } from './hillulot';
 
 export type HavdalahOpinion = 'deg8.5' | 'min42' | 'min50' | 'min72';
 export type Theme = 'auto' | 'light' | 'dark';
@@ -16,6 +17,10 @@ export interface Settings {
   useElevation: boolean;
   showLearning: boolean;
   showModern: boolean;
+  /** ימי הילולא of tzaddikim on the day (src/lib/hillulot.ts) */
+  hillulot: boolean;
+  /** whose hillulot: all communities, or the whole of Israel's figures plus one community */
+  hillulotFilter: HillulaFilter;
   theme: Theme;
   /** interface language: 'auto' follows the phone */
   lang: LangPref;
@@ -64,6 +69,8 @@ export const DEFAULT_SETTINGS: Settings = {
   useElevation: false,
   showLearning: true,
   showModern: true,
+  hillulot: true,
+  hillulotFilter: 'all',
   theme: 'light',
   lang: 'auto',
   themeV: 2,
@@ -159,6 +166,8 @@ export function mergeSettings(s: Partial<Settings>): Settings {
   if (!isCity(m.place)) m.place = null;
   m.recentPlaces = Array.isArray(m.recentPlaces) ? m.recentPlaces.filter(isCity).slice(0, 5) : [];
   if (!['normal', 'large', 'xlarge'].includes(m.textSize)) m.textSize = 'normal';
+  m.hillulot = m.hillulot !== false;
+  if (!['all', 'sephardi', 'ashkenazi', 'chassidut'].includes(m.hillulotFilter)) m.hillulotFilter = 'all';
   if (!m.zmanAlerts || typeof m.zmanAlerts !== 'object' || Array.isArray(m.zmanAlerts)) m.zmanAlerts = {};
   if (!Number.isFinite(m.candleAlertMins)) m.candleAlertMins = DEFAULT_SETTINGS.candleAlertMins;
   m.calOut = m.calOut === true;

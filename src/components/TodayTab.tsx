@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { HDate } from '@hebcal/core';
 import {
   WEEKDAYS,
@@ -334,21 +334,24 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
           {allDay.map((a) =>
             a.ev ? (
               <li key={a.key}>
-                <button className="ad-row" onClick={() => onEditEvent(a.ev!)}>
-                  <i className="mk" style={{ background: a.color }} />
+                <button className="ad-row ad-chip k-mine" style={{ '--c': a.color } as CSSProperties} onClick={() => onEditEvent(a.ev!)}>
                   <span className="ad-title">
-                    {a.title}
-                    {a.ev.repeat !== 'none' && a.years! > 0 && <small> · {yearsWord(a.years!)}</small>}
+                    <span className="ad-name">{a.title}</span>
+                    <small>
+                      {tr('כל היום', 'All day')}
+                      {a.ev.repeat !== 'none' && a.years! > 0 && <> · {yearsWord(a.years!)}</>}
+                    </small>
                   </span>
                   {a.ev.remind && a.ev.remind !== 'none' && <Icon name="bell" size={16} />}
                 </button>
               </li>
             ) : a.kind === 'phone' ? (
-              <li key={a.key} className="ad-row k-phone">
-                <i className="mk" style={{ borderColor: a.color }} aria-hidden="true" />
+              <li key={a.key} className="ad-row ad-chip k-phone" style={{ '--c': a.color } as CSSProperties}>
                 <span className="ad-title">
-                  {a.title}
-                  <small> · {a.src}</small>
+                  <span className="ad-name">{a.title}</span>
+                  <small>
+                    {tr('כל היום', 'All day')} · {a.src}
+                  </small>
                 </span>
               </li>
             ) : (

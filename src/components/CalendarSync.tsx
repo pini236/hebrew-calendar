@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { defaultCalendar, shownCalendars, SYNC_YEARS, type PhoneCalendar } from '../lib/calsync';
+import { defaultCalendar, shownCalendars, type PhoneCalendar } from '../lib/calsync';
 import { tr } from '../lib/i18n';
 import { calendarPermission, calendarPlatform, listPhoneCalendars, refreshPhoneEvents, useSyncStatus } from '../lib/phonecal';
 import type { Settings } from '../lib/store';
+import { Icon } from './Icon';
 
 type Update = (f: (s: Settings) => Settings) => void;
 
@@ -34,8 +35,8 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
     };
   }, [settings.calOut, settings.calIn]);
 
-  /** permission is asked at the moment a switch is turned on */
-  const turnOn = async (which: 'out' | 'in') => {
+  /** one switch: permission is asked at the moment it is turned on; both directions start together */
+  const turnOn = async () => {
     setBusy(true);
     setMsg('');
     try {
@@ -45,23 +46,22 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
       }
       const list = await listPhoneCalendars();
       setCals(list);
-      if (which === 'out') {
-        const def = defaultCalendar(list);
-        if (!def) {
-          setMsg(tr('לא נמצא בטלפון יומן שאפשר להוסיף אליו אירועים.', 'No calendar on the phone can take new events.'));
-          return;
-        }
-        onUpdate((s) => ({ ...s, calOut: true, calOutId: s.calOutId && list.some((c) => c.id === s.calOutId && c.writable) ? s.calOutId : def.id }));
-      } else {
-        onUpdate((s) => ({ ...s, calIn: true }));
-        refreshPhoneEvents();
-      }
+      const def = defaultCalendar(list);
+      if (!def) setMsg(tr('לא נמצא בטלפון יומן שאפשר להוסיף אליו אירועים.', 'No calendar on the phone can take new events.'));
+      onUpdate((s) => ({
+        ...s,
+        calIn: true,
+        calOut: !!def,
+        calOutId: def ? (s.calOutId && list.some((c) => c.id === s.calOutId && c.writable) ? s.calOutId : def.id) : s.calOutId,
+      }));
+      refreshPhoneEvents();
     } catch {
       setMsg(denied);
     } finally {
       setBusy(false);
     }
   };
+  const on = settings.calOut || settings.calIn;
 
   const writable = (cals ?? []).filter((c) => c.writable || c.id === settings.calOutId);
   const target = writable.find((c) => c.id === settings.calOutId);
@@ -77,7 +77,6 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
     refreshPhoneEvents();
   };
 
-  const until = new Date().getFullYear() + SYNC_YEARS;
   const status =
     !settings.calOut || busy
       ? ''
@@ -85,106 +84,85 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
         ? tr('מעדכן את היומן…', 'Updating the calendar…')
         : st.phase === 'done'
           ? st.count
-            ? tr(`${st.count} אירועים ביומן, עד ${until}. כיבוי יסיר אותם.`, `${st.count} events in the calendar, through ${until}. Turning this off removes them.`)
-            : tr('אין עדיין אירועים בלשונית שלי.', 'No events in Mine yet.')
+            ? tr(`${st.count} אירועים ביומן`, `${st.count} events in the calendar`)
+            : ''
           : st.phase === 'denied'
             ? denied
             : st.phase === 'error'
               ? tr('חלק מהאירועים לא נכתבו. ננסה שוב בפתיחה הבאה.', 'Some events were not written. The app will try again next time.')
               : '';
 
+  const account = target ? accountOf(target) : '';
   return (
     <section className="set-group" aria-labelledby="sg-gcal">
       <h3 className="group-label" id="sg-gcal">
-        {tr('יומן Google', 'Google Calendar')}
+        {tr('יומן', 'Calendar')}
       </h3>
       <div className="card-list form-list">
-        <Switch
-          id="set-cal-out"
-          label={tr('הוספת האירועים שלי ליומן', 'Add my events to the calendar')}
-          sub={tr('ימי הולדת, יארצייט ואירועים', 'Birthdays, yahrzeits and events')}
-          on={settings.calOut}
-          disabled={busy}
-          onChange={(v) => (v ? turnOn('out') : onUpdate((s) => ({ ...s, calOut: false })))}
-        />
-        {settings.calOut && writable.length > 0 && (
-          <label className="field">
-            <span>
-              {tr('יומן', 'Calendar')}
-              {target && accountOf(target) && (
-                <small className="sub">
-                  {accountOf(target)}
-                </small>
-              )}
-            </span>
-            <select id="set-cal-out-id" value={target?.id ?? ''} onChange={(e) => e.target.value && onUpdate((s) => ({ ...s, calOutId: e.target.value }))}>
-              {/* the chosen calendar is gone (its account was removed from the phone) */}
-              {!target && <option value="">{tr('בחרו יומן', 'Choose a calendar')}</option>}
-              {writable.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {twice(c) && accountOf(c) ? `${c.name} · ${c.account}` : c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {status && (
+        <label className="toggle gcal-main" htmlFor="set-cal">
+          <span className="gcal-icon" aria-hidden="true">
+            <Icon name="today" size={20} />
+          </span>
+          <span className="gcal-text">
+            {tr('סנכרון עם יומן Google', 'Sync with Google Calendar')}
+            <small className="sub">{tr('האירועים שלך ביומן, ואירועי היומן בלוח', 'Your events in the calendar, and its events in the app')}</small>
+          </span>
+          <input id="set-cal" type="checkbox" checked={on} disabled={busy} onChange={(e) => (e.target.checked ? turnOn() : onUpdate((s) => ({ ...s, calOut: false, calIn: false })))} />
+          <i aria-hidden="true" />
+        </label>
+        {on && (status || account) && (
           <p className={`fine cal-note ${st.phase === 'denied' || st.phase === 'error' ? 'warn' : ''}`} role="status">
-            {status}
+            {[account && tr(`מחובר ל־${account}`, `Connected to ${account}`), status].filter(Boolean).join(' · ')}
           </p>
         )}
-        <Switch
-          id="set-cal-in"
-          label={tr('הצגת אירועי היומן בלוח', 'Show calendar events in the app')}
-          sub={tr('לקריאה בלבד, מסומנים בעיגול', 'Read-only, marked with a ring')}
-          on={settings.calIn}
-          disabled={busy}
-          onChange={(v) => (v ? turnOn('in') : onUpdate((s) => ({ ...s, calIn: false })))}
-        />
-        {settings.calIn && cals && cals.length > 0 && (
-          <ul className="cal-picks" aria-label={tr('אילו יומנים להציג', 'Which calendars to show')}>
-            {cals.map((c) => (
-              <li key={c.id}>
-                <label className="cal-pick" htmlFor={`cal-in-${c.id}`}>
-                  <span className="swatch" style={{ borderColor: c.color }} aria-hidden="true" />
-                  <span className="cp-name">
-                    {c.name}
-                    {accountOf(c) && (
-                      <small className="sub">
-                        {accountOf(c)}
-                      </small>
-                    )}
-                  </span>
-                  <input id={`cal-in-${c.id}`} type="checkbox" checked={shown.has(c.id)} onChange={(e) => toggleShown(c.id, e.target.checked)} />
-                </label>
-              </li>
-            ))}
-          </ul>
+        {on && cals && cals.length > 0 && (
+          <details className="gcal-more">
+            <summary>
+              {tr('אפשרויות', 'Options')}
+              <Icon name="down" size={16} />
+            </summary>
+            {settings.calOut && writable.length > 0 && (
+              <label className="field">
+                <span>{tr('היומן לאירועים שלי', 'Calendar for my events')}</span>
+                <select id="set-cal-out-id" value={target?.id ?? ''} onChange={(e) => e.target.value && onUpdate((s) => ({ ...s, calOutId: e.target.value }))}>
+                  {/* the chosen calendar is gone (its account was removed from the phone) */}
+                  {!target && <option value="">{tr('בחרו יומן', 'Choose a calendar')}</option>}
+                  {writable.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {twice(c) && accountOf(c) ? `${c.name} · ${c.account}` : c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <p className="gcal-sub">{tr('יומנים שמופיעים בלוח', 'Calendars shown in the app')}</p>
+            <ul className="cal-picks" aria-label={tr('אילו יומנים להציג', 'Which calendars to show')}>
+              {cals.map((c) => (
+                <li key={c.id}>
+                  <label className="cal-pick" htmlFor={`cal-in-${c.id}`}>
+                    <span className="swatch" style={{ borderColor: c.color }} aria-hidden="true" />
+                    <span className="cp-name">
+                      {c.name}
+                      {accountOf(c) && <small className="sub">{accountOf(c)}</small>}
+                    </span>
+                    <input id={`cal-in-${c.id}`} type="checkbox" checked={shown.has(c.id)} onChange={(e) => toggleShown(c.id, e.target.checked)} />
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
         {msg && (
           <p className="fine cal-note warn" role="alert">
             {msg}
           </p>
         )}
-        {ios && (
+        {ios && !on && (
           <p className="fine cal-note">
-            {tr('כדי שיומן Google יופיע כאן, הוסיפו את חשבון Google בהגדרות האייפון › יומן.', 'For Google Calendar to show up here, add your Google account in iPhone Settings › Calendar.')}
+            {tr('באייפון: חשבון Google צריך להיות מחובר בהגדרות › יומן.', 'On iPhone: your Google account needs to be added in Settings › Calendar.')}
           </p>
         )}
       </div>
     </section>
-  );
-}
-
-function Switch({ id, label, sub, on, disabled, onChange }: { id: string; label: string; sub?: string; on: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="toggle" htmlFor={id}>
-      <span>
-        {label}
-        {sub && <small className="sub">{sub}</small>}
-      </span>
-      <input id={id} type="checkbox" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
-      <i aria-hidden="true" />
-    </label>
   );
 }

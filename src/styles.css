@@ -2994,3 +2994,51 @@ button.pair-cell + button.pair-cell {
   color: var(--muted);
   font-weight: 500;
 }
+/* settings › יומן Google: one switch, its options folded away */
+.gcal-main {
+  justify-content: flex-start;
+}
+.gcal-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.gcal-text {
+  flex: 1;
+  min-width: 0;
+}
+.gcal-more {
+  padding: 4px 0 8px;
+}
+.gcal-more summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--accent-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gcal-sub {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.gcal-more summary {
+  gap: 4px;
+  list-style: none;
+}
+.gcal-more summary::-webkit-details-marker {
+  display: none;
+}
+.gcal-more summary svg {
+  transition: transform 180ms var(--ease);
+}
+.gcal-more[open] summary svg {
+  transform: rotate(180deg);
+}

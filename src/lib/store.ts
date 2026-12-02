@@ -164,6 +164,8 @@ export function mergeSettings(s: Partial<Settings>): Settings {
   m.calOut = m.calOut === true;
   m.calIn = m.calIn === true;
   if (typeof m.calOutId !== 'string') m.calOutId = null;
+  // one switch since version 60: syncing my events out also shows the calendar's events in the app
+  if (m.calOut) m.calIn = true;
   m.calInIds = Array.isArray(m.calInIds) ? m.calInIds.filter((x) => typeof x === 'string') : null;
   return m;
 }

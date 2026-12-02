@@ -3042,3 +3042,11 @@ button.pair-cell + button.pair-cell {
 .gcal-more[open] summary svg {
   transform: rotate(180deg);
 }
+.gcal-sub.warn {
+  color: var(--chag);
+}
+.gcal-fail {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { defaultCalendar, shownCalendars, type PhoneCalendar } from '../lib/calsync';
 import { tr } from '../lib/i18n';
-import { calendarPermission, calendarPlatform, listPhoneCalendars, refreshPhoneEvents, useSyncStatus } from '../lib/phonecal';
+import { calendarPermission, calendarPlatform, listPhoneCalendars, refreshPhoneEvents, useLastRead, useSyncStatus } from '../lib/phonecal';
 import type { Settings } from '../lib/store';
 import { Icon } from './Icon';
 
@@ -19,6 +19,7 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const st = useSyncStatus();
+  const read = useLastRead();
   const ios = calendarPlatform() === 'ios';
   const denied = tr('אין גישה ליומן. אפשר לאשר אותה בהגדרות הטלפון.', 'No calendar access. You can allow it in the phone’s settings.');
 
@@ -150,6 +151,18 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
                 </li>
               ))}
             </ul>
+            {read && (
+              <p className={`gcal-sub ${read.error || read.failed.length ? 'warn' : ''}`} role="status">
+                {read.error
+                  ? tr(`לא הצלחנו לקרוא את היומן: ${read.error}`, `Couldn't read the calendar: ${read.error}`)
+                  : tr(`נקראו ${read.events} אירועים מ־${read.calendars} יומנים`, `Read ${read.events} events from ${read.calendars} calendars`)}
+                {read.failed.map((f) => (
+                  <span key={f.name} className="gcal-fail">
+                    {tr(`לא נקרא: ${f.name} · ${f.error}`, `Not read: ${f.name} · ${f.error}`)}
+                  </span>
+                ))}
+              </p>
+            )}
           </details>
         )}
         {msg && (

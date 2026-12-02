@@ -302,17 +302,68 @@ export function refreshPhoneEvents() {
   changed();
 }
 
+/** The last read of the calendar's events, for a line under the settings' options (what was read, or why not) */
+export interface ReadInfo {
+  at: number;
+  calendars: number;
+  events: number;
+  /** calendars whose events could not be read, with the reason */
+  failed: { name: string; error: string }[];
+  error?: string;
+}
+let lastRead: ReadInfo | null = null;
+const readListeners = new Set<() => void>();
+function setRead(r: ReadInfo) {
+  lastRead = r;
+  readListeners.forEach((l) => l());
+}
+export function useLastRead() {
+  return useSyncExternalStore(
+    (l) => {
+      readListeners.add(l);
+      return () => readListeners.delete(l);
+    },
+    () => lastRead,
+  );
+}
+const errText = (e: unknown) => String((e as { message?: string })?.message ?? e ?? '').slice(0, 120) || 'error';
+
 async function readRange(from: Date, to: Date, chosen: string[] | null): Promise<PhoneEvent[]> {
-  if ((await calendarPermission(false)) !== 'granted') return [];
-  const a = await api();
-  if (!calCache) calCache = a.calendars().then((r) => normalizeCalendars(r, a.platform));
-  calCache.catch(() => (calCache = null));
-  const cals = shownCalendars(await calCache, chosen);
-  if (!cals.length) return [];
-  // a day either side: Android keeps all-day events at UTC midnights
-  const raw = await a.events(addDays(from, -1).getTime(), addDays(to, 2).getTime(), cals.map((c) => c.id));
-  const own = new Set(Object.values(loadState().entries).map((e) => e.id));
-  return inboundEvents(raw, own, cals, a.platform);
+  try {
+    if ((await calendarPermission(false)) !== 'granted') {
+      setRead({ at: Date.now(), calendars: 0, events: 0, failed: [], error: 'no permission' });
+      return [];
+    }
+    const a = await api();
+    if (!calCache) calCache = a.calendars().then((r) => normalizeCalendars(r, a.platform));
+    calCache.catch(() => (calCache = null));
+    const cals = shownCalendars(await calCache, chosen);
+    if (!cals.length) {
+      setRead({ at: Date.now(), calendars: 0, events: 0, failed: [] });
+      return [];
+    }
+    // a day either side: Android keeps all-day events at UTC midnights
+    const lo = addDays(from, -1).getTime();
+    const hi = addDays(to, 2).getTime();
+    // one calendar at a time: a calendar the plugin can't read (a contacts' birthdays calendar, an account
+    // being removed) must not hide the others
+    const raw: RawEvent[] = [];
+    const failed: ReadInfo['failed'] = [];
+    for (const c of cals) {
+      try {
+        raw.push(...(await a.events(lo, hi, [c.id])));
+      } catch (e) {
+        failed.push({ name: c.account ? `${c.name} (${c.account})` : c.name, error: errText(e) });
+      }
+    }
+    const own = new Set(Object.values(loadState().entries).map((e) => e.id));
+    const list = inboundEvents(raw, own, cals, a.platform);
+    setRead({ at: Date.now(), calendars: cals.length, events: list.length, failed });
+    return list;
+  } catch (e) {
+    setRead({ at: Date.now(), calendars: 0, events: 0, failed: [], error: errText(e) });
+    throw e;
+  }
 }
 
 const EMPTY = new Map<string, PhoneEvent[]>();

@@ -3060,3 +3060,54 @@ button.pair-cell + button.pair-cell {
   line-height: 1.15;
   color: var(--muted);
 }
+/* settings › יומן › אפשרויות: the calendars grouped by account, each account folding open */
+.cal-groups {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+.cal-group + .cal-group {
+  border-top: 1px solid var(--line);
+}
+.cal-acc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+}
+.cal-acc input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.cal-acc-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  text-align: start;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.cal-acc-btn .cp-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cal-acc-btn svg {
+  flex: none;
+  color: var(--muted);
+  transition: transform 180ms var(--ease);
+}
+.cal-acc-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.cal-group .cal-picks {
+  padding: 0 0 8px;
+  padding-inline-start: 32px;
+}

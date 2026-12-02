@@ -69,6 +69,38 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
   // two calendars with the same name (two Google accounts): the option names its account
   const twice = (c: PhoneCalendar) => writable.filter((x) => x.name === c.name).length > 1;
   const shown = cals ? new Set(shownCalendars(cals, settings.calInIds).map((c) => c.id)) : new Set<string>();
+  /** the calendars by account (a Google mailbox, or the phone itself): the account where my events go first */
+  const groups = (() => {
+    const map = new Map<string, { key: string; label: string; cals: PhoneCalendar[] }>();
+    for (const c of cals ?? []) {
+      const email = /@/.test(c.account) ? c.account : '';
+      const key = email.toLowerCase() || 'phone';
+      if (!map.has(key)) map.set(key, { key, label: email || tr('בטלפון', 'On the phone'), cals: [] });
+      map.get(key)!.cals.push(c);
+    }
+    const mine = target && /@/.test(target.account) ? target.account.toLowerCase() : '';
+    return [...map.values()].sort((a, b) => Number(b.key === mine) - Number(a.key === mine) || Number(a.key === 'phone') - Number(b.key === 'phone'));
+  })();
+  /** a calendar's name inside its account: the account's own calendar is "the main calendar" */
+  const inGroupName = (c: PhoneCalendar) => (c.primary || c.title.toLowerCase() === c.account.toLowerCase() ? tr('היומן הראשי', 'Main calendar') : c.title);
+  const [openAcc, setOpenAcc] = useState<Set<string>>(new Set());
+  const toggleOpen = (k: string) =>
+    setOpenAcc((prev) => {
+      const n = new Set(prev);
+      if (n.has(k)) n.delete(k);
+      else n.add(k);
+      return n;
+    });
+  const toggleMany = (ids: string[], on: boolean) => {
+    if (!cals) return;
+    const next = new Set(shown);
+    for (const id of ids) {
+      if (on) next.add(id);
+      else next.delete(id);
+    }
+    onUpdate((s) => ({ ...s, calInIds: cals.filter((c) => next.has(c.id)).map((c) => c.id) }));
+    refreshPhoneEvents();
+  };
   const toggleShown = (id: string, on: boolean) => {
     if (!cals) return;
     const next = new Set(shown);
@@ -137,20 +169,51 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
               </label>
             )}
             <p className="gcal-sub">{tr('יומנים שמופיעים בלוח', 'Calendars shown in the app')}</p>
-            <ul className="cal-picks" aria-label={tr('אילו יומנים להציג', 'Which calendars to show')}>
-              {cals.map((c) => (
-                <li key={c.id}>
-                  <label className="cal-pick" htmlFor={`cal-in-${c.id}`}>
-                    <span className="swatch" style={{ borderColor: c.color }} aria-hidden="true" />
-                    <span className="cp-name">
-                      {c.name}
-                      {accountOf(c) && <small className="sub">{accountOf(c)}</small>}
-                    </span>
-                    <input id={`cal-in-${c.id}`} type="checkbox" checked={shown.has(c.id)} onChange={(e) => toggleShown(c.id, e.target.checked)} />
-                  </label>
-                </li>
-              ))}
-            </ul>
+            <div className="cal-groups">
+              {groups.map((g) => {
+                const on = g.cals.filter((c) => shown.has(c.id)).length;
+                const open = openAcc.has(g.key);
+                return (
+                  <div key={g.key} className="cal-group">
+                    <div className="cal-acc">
+                      <input
+                        id={`cal-acc-${g.key}`}
+                        type="checkbox"
+                        checked={on === g.cals.length}
+                        ref={(el) => {
+                          if (el) el.indeterminate = on > 0 && on < g.cals.length;
+                        }}
+                        onChange={(e) => toggleMany(g.cals.map((c) => c.id), e.target.checked)}
+                        aria-label={g.label}
+                      />
+                      <button className="cal-acc-btn" aria-expanded={open} onClick={() => toggleOpen(g.key)}>
+                        <span className="cp-name">
+                          <bdi>{g.label}</bdi>
+                          <small className="sub">
+                            {g.cals.length === 1 ? tr('יומן אחד', '1 calendar') : tr(`${g.cals.length} יומנים`, `${g.cals.length} calendars`)}
+                            {on > 0 && on < g.cals.length && tr(` · ${on} מוצגים`, ` · ${on} shown`)}
+                          </small>
+                        </span>
+                        <Icon name="down" size={16} />
+                      </button>
+                    </div>
+                    {open && (
+                      <ul className="cal-picks">
+                        {g.cals.map((c) => (
+                          <li key={c.id}>
+                            <label className="cal-pick" htmlFor={`cal-in-${c.id}`}>
+                              <input id={`cal-in-${c.id}`} type="checkbox" checked={shown.has(c.id)} onChange={(e) => toggleShown(c.id, e.target.checked)} />
+                              <span className="swatch" style={{ borderColor: c.color }} aria-hidden="true" />
+                              <span className="cp-name">{inGroupName(c)}</span>
+                            </label>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
             {read && (read.error || read.failed.length > 0) && (
               <p className="gcal-sub warn" role="status">
                 {read.error && tr(`לא הצלחנו לקרוא את היומן: ${read.error}`, `Couldn't read the calendar: ${read.error}`)}

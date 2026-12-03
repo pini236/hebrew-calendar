@@ -41,22 +41,15 @@
 ## 3. Pricing and Availability (מחיר וזמינות)
 
 - Price: **Free** (0).
-- Availability: All countries or regions.
+- Availability: All countries or regions, **בלי China mainland** (בסין נדרשים אישורי רגולציה מיוחדים, ובלעדיהם אי אפשר להגיש).
 
 ---
 
 ## 4. iOS App ← גרסה 1.0 (Prepare for Submission)
 
-### צילומי מסך: iPhone 6.9" Display
+### צילומי מסך: iPhone with Dynamic Island (medium display)
 
-גוררים את 6 הקבצים לפי הסדר, מ־`store/screenshots`:
-
-1. `ios-1-today.png`
-2. `ios-2-zmanim.png`
-3. `ios-3-month.png`
-4. `ios-4-friday.png`
-5. `ios-5-mine.png`
-6. `ios-6-night.png`
+גוררים את 6 הקבצים `store/screenshots/iphone-1…6-*.png` (1206×2622) לפי הסדר. App Store Connect מקבל בחלון הזה רק את הגדלים של 6.1" ו־6.3" (1179×2556 או 1206×2622); הקבצים `ios-*.png` (1320×2868) נדחו שם.
 
 הגודל: 1320×2868. צילומים ל־6.5" לא חובה, כי אפל מקטינה לבד. אייפד: האפליקציה לאייפון בלבד, ולכן לא צריך.
 

@@ -9,9 +9,10 @@
  *   - Motzei Shabbat: after havdalah (Hebcal's havdalah, by the user's own opinion)
  *   - the earliest lighting with a blessing: plag hamincha (KosherJava, GRA)
  *
- * How long the candles burn in the app (the sky and the card): from lighting until the next sunrise.
- * Real Chanukah candles burn for 30–60 minutes and oil for longer; the app keeps them lit through the night,
- * so whoever opens it at any hour of the evening or the night sees tonight's lights and how many there are.
+ * How long the candles burn in the app (the sky and the card): from lighting until the next evening's lighting,
+ * and after the eighth candle until nightfall of the eighth day. Real Chanukah candles burn for 30–60 minutes and
+ * oil for longer; the app keeps the last lights burning all the time, so whoever opens it at any hour sees them
+ * and how many there are.
  * When the user taps "הדלקתי" the candles burn from that moment (also before the time, from plag, or late).
  */
 import { HDate, HebrewCalendar, flags } from '@hebcal/core';
@@ -110,7 +111,7 @@ export interface ChanukahNight {
 
 const nightCache = new Map<string, ChanukahNight | null>();
 
-/** Lit at `from`: burning until `end` (the next sunrise), and at least an hour */
+/** Lit at `from`: burning until `end` (the next evening's lighting), and at least an hour */
 export function burnEnd(end: Date, from: Date) {
   return new Date(Math.max(end.getTime(), from.getTime() + BURN_MIN_MS));
 }
@@ -157,9 +158,10 @@ export function chanukahNight(day: Date, city: City, settings: Settings, prefs: 
       }
     }
   }
-  // they burn through the night, until the next morning's sunrise
-  const morning = zmanim(addDays(d, 1), city, settings).sunrise;
-  const night: ChanukahNight = { day: d, candles, rule, at, earliest: new Date(Math.min(earliest.getTime(), at.getTime())), until: burnEnd(morning, at), shabbat };
+  // they burn until the next evening's lighting; the eighth candle until nightfall of the eighth day
+  const next = chanukahNight(addDays(d, 1), city, settings, prefs);
+  const end = next ? next.at : zmanim(addDays(d, 1), city, settings).rows.find((r) => r.id === 'tzeit')?.time ?? zmanim(addDays(d, 1), city, settings).sunset;
+  const night: ChanukahNight = { day: d, candles, rule, at, earliest: new Date(Math.min(earliest.getTime(), at.getTime())), until: burnEnd(end, at), shabbat };
   if (nightCache.size > 200) nightCache.clear();
   nightCache.set(key, night);
   return night;

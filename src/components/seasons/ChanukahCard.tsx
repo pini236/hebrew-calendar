@@ -9,7 +9,7 @@
  * until the next sunrise (see src/lib/seasons/chanukah.ts). With reduced motion they are lit at once and still.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { dateKey, roundTo, sameDay, timeFmt } from '../../lib/cal';
+import { addDays, dateKey, roundTo, sameDay, timeFmt } from '../../lib/cal';
 import { isHe, tr } from '../../lib/i18n';
 import { isNative, notificationPermission } from '../../lib/native';
 import { loadSeasonState, saveSeasonState, seasonContext } from '../../lib/seasons';
@@ -68,6 +68,11 @@ export default function ChanukahCard({ day, now, city, settings, z, setPrefs }: 
   const from = night ? litAt(night, state).getTime() : 0;
   const to = night ? litUntil(night, state).getTime() : 0;
 
+  // the evening before: its lights still burn until tonight's lighting (and on the eighth day, all day)
+  const prev = useMemo(() => chanukahNight(addDays(day, -1), city, settings, prefs), [dateKey(day), city, settings.candleMins, settings.havdalah, settings.useElevation, prefs.basis]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pFrom = prev ? litAt(prev, state).getTime() : 0;
+  const pTo = prev ? litUntil(prev, state).getTime() : 0;
+
   let phase: Phase;
   if (!night) phase = 'eighth';
   else if (!isToday) phase = day.getTime() < now.getTime() ? 'past' : 'future';
@@ -82,7 +87,11 @@ export default function ChanukahCard({ day, now, city, settings, z, setPrefs }: 
     const sky = rgbOf(skyAt(skyMin * 60000, z).background) as [RGB, RGB, RGB];
     const m = sky[1];
     const lum = (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255;
-    const burnt = phase === 'lit' ? clamp01((skyMin * 60000 - from) / Math.max(1, to - from)) : phase === 'after' || phase === 'past' || phase === 'eighth' ? 1 : 0;
+    // what burns in the window: tonight's lights once lit; before that (and on the eighth day) last night's
+    const carry = (phase === 'before' || phase === 'eighth') && !!prev && skyMin * 60000 >= pFrom && skyMin * 60000 < pTo;
+    const burning = phase === 'lit' || phase === 'past' || phase === 'future' || carry;
+    const [a, b] = carry ? [pFrom, pTo] : [from, to];
+    const burnt = phase === 'lit' || carry ? clamp01((skyMin * 60000 - a) / Math.max(1, b - a)) : phase === 'past' || phase === 'future' ? 0.3 : phase === 'after' || phase === 'eighth' ? 1 : 0;
     // the window across the alley: lit from a while after sunset (a little later each evening of the week,
     // as people come home) until 23:00
     const set = z.sunset.getTime();
@@ -91,13 +100,13 @@ export default function ChanukahCard({ day, now, city, settings, z, setPrefs }: 
     const at = skyMin * 60000;
     return {
       sky,
-      placed: night ? night.candles : 8,
-      lit: phase === 'lit',
+      placed: carry ? prev!.candles : night ? night.candles : 8,
+      lit: burning,
       burnt: Math.round(burnt * 200) / 200,
       night: 1 - Math.min(1, Math.max(0, (lum - 0.08) / 0.32)),
       window: at >= on && at < off ? 1 : 0,
     };
-  }, [skyMin, z, phase, night, from, to, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [skyMin, z, phase, night, prev, from, to, pFrom, pTo, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------------- the canvases and their loop ---------------- */
 

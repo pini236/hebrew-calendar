@@ -95,9 +95,9 @@ for (const city of [jlm, ny]) {
   const tueS = chanukahNight(day(2026, 12, 8), city, DEFAULT_SETTINGS, { basis: 'sunset', remind: true, fridayMins: 20 })!;
   check(tueS.rule === 'sunset' && tueS.at.getTime() === row('sunset').getTime(), `${city.id} Tue: at sunset by preference ${hm(row('sunset'))}`);
   check(tue.candles === 5, `${city.id} Tue 8 Dec: the fifth candle`);
-  // they burn (in the app) through the night, until the next sunrise, and at least an hour
-  const rise = zmanim(day(2026, 12, 9), city, DEFAULT_SETTINGS).sunrise.getTime();
-  check(tue.until.getTime() === Math.max(rise, tue.at.getTime() + BURN_MIN_MS), `${city.id} Tue: lit until the next sunrise, and at least an hour (${hm(tue.until)})`);
+  // they burn (in the app) until the next evening's lighting, and at least an hour
+  const wed = chanukahNight(day(2026, 12, 9), city, DEFAULT_SETTINGS)!;
+  check(tue.until.getTime() === Math.max(wed.at.getTime(), tue.at.getTime() + BURN_MIN_MS), `${city.id} Tue: lit until Wednesday's lighting (${hm(tue.until)})`);
 }
 {
   const p = prefsOf(seasonContext('chanukah', jlm, withPrefs({ basis: 'sunset' })));
@@ -111,12 +111,13 @@ for (const city of [jlm, ny]) {
   const at = (iso: string) => skyDecor(new Date(iso), jlm, DEFAULT_SETTINGS).chanukahCandles;
   check(at('2026-12-04T15:00:00+02:00') === undefined, 'Fri 15:00: not yet lit');
   check(at('2026-12-04T19:00:00+02:00') === 1, 'Fri 19:00: the first candle, with Shabbat');
-  check(at('2026-12-05T12:00:00+02:00') === undefined, 'Shabbat noon: none');
+  check(at('2026-12-05T12:00:00+02:00') === 1, "Shabbat noon: Friday's candle still burns");
   check(at('2026-12-05T17:30:00+02:00') === 2, 'Motzei Shabbat 17:30: two');
   check(at('2026-12-08T18:30:00+02:00') === 5, 'Tue 18:30: five');
   check(at('2026-12-08T22:30:00+02:00') === 5, 'Tue 22:30: still five (they burn through the night)');
   check(at('2026-12-09T03:00:00+02:00') === 5, 'Wed 03:00: still five');
-  check(at('2026-12-09T09:00:00+02:00') === undefined, 'Wed 09:00: out (after sunrise)');
+  check(at('2026-12-09T09:00:00+02:00') === 5, 'Wed 09:00: still five, until the evening');
+  check(at('2026-12-09T18:30:00+02:00') === 6, 'Wed 18:30: six');
   check(at('2026-12-11T18:00:00+02:00') === 8, 'Fri 11 Dec 18:00: eight');
   check(at('2026-12-12T19:00:00+02:00') === undefined, 'the eighth day, evening: none');
   // "הדלקתי" earlier (from plag) or later than the time
@@ -125,7 +126,7 @@ for (const city of [jlm, ny]) {
   const late = burningAt(new Date('2026-12-08T23:10:00+02:00'), jlm, DEFAULT_SETTINGS, undefined, { lit: { '2026-12-08': new Date('2026-12-08T22:50:00+02:00').getTime() } });
   check(late?.candles === 5, 'lit late at 22:50: still burning at 23:10');
   const after = burningAt(new Date('2026-12-09T08:00:00+02:00'), jlm, DEFAULT_SETTINGS, undefined, { lit: { '2026-12-08': new Date('2026-12-08T22:50:00+02:00').getTime() } });
-  check(after === null, 'lit at 22:50: out in the morning');
+  check(after?.candles === 5, 'lit at 22:50: still burning the next morning');
 }
 
 /* ---- 5. reminders ---- */

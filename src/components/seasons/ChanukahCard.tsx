@@ -6,7 +6,7 @@
  * Before the lighting time tonight's cups hold oil (as many as tonight, from the right) and wait, with a live
  * countdown. At the lighting time, or when "הדלקתי" is tapped, the shamash catches, is lifted, and lights them
  * one by one, the newest first; once an evening on each device, then they simply burn, the oil going down
- * until 22:00 (see src/lib/seasons/chanukah.ts). With reduced motion they are lit at once and still.
+ * until the next sunrise (see src/lib/seasons/chanukah.ts). With reduced motion they are lit at once and still.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { dateKey, roundTo, sameDay, timeFmt } from '../../lib/cal';

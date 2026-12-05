@@ -9,9 +9,9 @@
  *   - Motzei Shabbat: after havdalah (Hebcal's havdalah, by the user's own opinion)
  *   - the earliest lighting with a blessing: plag hamincha (KosherJava, GRA)
  *
- * How long the candles burn in the app (the sky and the card): from lighting until 22:00, and at least an hour.
- * Real Chanukah candles burn for 30–60 minutes and oil for longer; the app keeps them lit through the evening,
- * so whoever opens it after dinner still sees tonight's lights, then lets them go out before night.
+ * How long the candles burn in the app (the sky and the card): from lighting until the next sunrise.
+ * Real Chanukah candles burn for 30–60 minutes and oil for longer; the app keeps them lit through the night,
+ * so whoever opens it at any hour of the evening or the night sees tonight's lights and how many there are.
  * When the user taps "הדלקתי" the candles burn from that moment (also before the time, from plag, or late).
  */
 import { HDate, HebrewCalendar, flags } from '@hebcal/core';
@@ -42,7 +42,6 @@ export interface ChanukahState {
 export const CHANUKAH_STATE: ChanukahState = { lit: {} };
 
 /** Lit in the app until this hour of the evening, and at least this long */
-export const BURN_UNTIL_HOUR = 22;
 export const BURN_MIN_MS = 60 * 60000;
 
 export function prefsOf(ctx: Pick<SeasonContext, 'prefs'>): ChanukahPrefs {
@@ -111,12 +110,9 @@ export interface ChanukahNight {
 
 const nightCache = new Map<string, ChanukahNight | null>();
 
-function lateHour(day: Date) {
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), BURN_UNTIL_HOUR, 0);
-}
-/** Lit at `from`: burning until 22:00, and at least an hour */
-export function burnEnd(day: Date, from: Date) {
-  return new Date(Math.max(lateHour(day).getTime(), from.getTime() + BURN_MIN_MS));
+/** Lit at `from`: burning until `end` (the next sunrise), and at least an hour */
+export function burnEnd(end: Date, from: Date) {
+  return new Date(Math.max(end.getTime(), from.getTime() + BURN_MIN_MS));
 }
 
 /** The evening of `day`: its candles and when to light them (null when no candles are lit that evening) */
@@ -161,7 +157,9 @@ export function chanukahNight(day: Date, city: City, settings: Settings, prefs: 
       }
     }
   }
-  const night: ChanukahNight = { day: d, candles, rule, at, earliest: new Date(Math.min(earliest.getTime(), at.getTime())), until: burnEnd(d, at), shabbat };
+  // they burn through the night, until the next morning's sunrise
+  const morning = zmanim(addDays(d, 1), city, settings).sunrise;
+  const night: ChanukahNight = { day: d, candles, rule, at, earliest: new Date(Math.min(earliest.getTime(), at.getTime())), until: burnEnd(morning, at), shabbat };
   if (nightCache.size > 200) nightCache.clear();
   nightCache.set(key, night);
   return night;

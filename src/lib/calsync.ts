@@ -79,7 +79,8 @@ function yearsText(n: number) {
 
 /** The line that closes every event the app writes: how the app (and the user) recognise its copies */
 export const ownLine = (appName: string) => `— ${appName}`;
-const OWN_RE = /—\s*לוח (יהודי|עברי)\s*$/;
+// the app's line in either of its names (and the one it had before: "לוח יהודי")
+const OWN_RE = /—\s*לוח (יהודי|עברי|עברי לועזי)\s*$/;
 /** A calendar event's notes end with the app's line: it is one of the app's own copies */
 export const hasOwnLine = (notes: string | null | undefined) => !!notes && OWN_RE.test(notes.trim());
 

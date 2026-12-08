@@ -1,4 +1,4 @@
-# פרסום לוח יהודי ב־Google Play וב־App Store
+# פרסום לוח עברי לועזי ב־Google Play וב־App Store
 
 הקוד בנוי כך שהשרתים של GitHub בונים את שתי האפליקציות. אין צורך להתקין Android Studio או Xcode.
 צריך רק להגדיר פעם אחת כמה "סודות" (Secrets) במאגר, ואז ללחוץ על כפתור.
@@ -34,7 +34,7 @@ Google Play מקבל רק קובץ ‎.aab חתום. קיבלת ממני קוב�
 מעכשיו כל ריצה של **Android app** מייצרת גם את `play-bundle`, כלומר את הקובץ `app-release.aab`.
 
 ### 3. יצירת האפליקציה ב־Play Console
-1. **Create app**. שם: **לוח יהודי**. שפת ברירת מחדל: עברית. סוג: App. מחיר: חינם.
+1. **Create app**. שם: **לוח עברי לועזי**. שפת ברירת מחדל: עברית. סוג: App. מחיר: חינם.
 2. **App content**:
    - Privacy policy: `https://pini236.github.io/hebrew-calendar/privacy.html`
    - Ads: לא.

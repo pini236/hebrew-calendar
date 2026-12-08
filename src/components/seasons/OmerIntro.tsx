@@ -124,12 +124,12 @@ export default function OmerIntro({ now, city, settings, onSettings, onClose }: 
                   </button>
                   {pinned !== null && (
                     <p className="fine oi-note">
-                      {pinned ? tr('אשרו במסך הבית שנפתח', 'Confirm on the home screen') : tr('המסך הזה לא מאפשר הוספה מהאפליקציה. לחיצה ארוכה על מסך הבית ← ווידג׳טים ← לוח יהודי', "This launcher can't add it from the app. Long-press the home screen → Widgets → Luach")}
+                      {pinned ? tr('אשרו במסך הבית שנפתח', 'Confirm on the home screen') : tr('המסך הזה לא מאפשר הוספה מהאפליקציה. לחיצה ארוכה על מסך הבית ← ווידג׳טים ← לוח עברי לועזי', "This launcher can't add it from the app. Long-press the home screen → Widgets → Luach")}
                     </p>
                   )}
                 </>
               ) : (
-                <p className="fine oi-note">{tr('לחיצה ארוכה על מקום ריק במסך הבית ← ווידג׳טים ← לוח יהודי ← ספירת העומר', 'Long-press the home screen → Widgets → Luach → Sefirat HaOmer')}</p>
+                <p className="fine oi-note">{tr('לחיצה ארוכה על מקום ריק במסך הבית ← ווידג׳טים ← לוח עברי לועזי ← ספירת העומר', 'Long-press the home screen → Widgets → Luach → Sefirat HaOmer')}</p>
               )
             ) : (
               <p className="fine oi-note">{tr('הווידג׳ט נמצא באפליקציה לאנדרואיד', 'The widget comes with the Android app')}</p>

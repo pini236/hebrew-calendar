@@ -25,8 +25,8 @@ export default defineConfig(({ mode }) => {
             registerType: 'autoUpdate',
             includeAssets: ['icon.svg'],
             manifest: {
-              name: 'לוח יהודי',
-              short_name: 'לוח יהודי',
+              name: 'לוח עברי לועזי',
+              short_name: 'לוח עברי לועזי',
               description: 'יומן עברי-לועזי עם זמני היום, חגים ואירועים אישיים',
               lang: 'he',
               dir: 'rtl',

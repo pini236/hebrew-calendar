@@ -1,5 +1,6 @@
 import { WEEKDAYS_SHORT, addDays, dateKey, itemTitle, rangeItems, timeFmt, type DayItem } from './cal';
 import { tr } from './i18n';
+import { APP_NAME } from './brand';
 import type { City } from './cities';
 import type { Settings } from './store';
 
@@ -62,8 +63,8 @@ export function alertText(a: ShabbatAlert, city: City) {
       `🕯️ ${a.title} · Candle lighting ${f.format(a.candles)} · Havdalah ${f.format(a.havdalah)}${late}`,
     ),
     body: tr(
-      `${a.title} ב${city.name}\nהדלקת נרות: ${f.format(a.candles)}\nצאת השבת: ${f.format(a.havdalah)}${late}\n\nנשלח מלוח יהודי`,
-      `${a.title} in ${city.name}\nCandle lighting: ${f.format(a.candles)}\nHavdalah: ${f.format(a.havdalah)}${late}\n\nSent from לוח יהודי`,
+      `${a.title} ב${city.name}\nהדלקת נרות: ${f.format(a.candles)}\nצאת השבת: ${f.format(a.havdalah)}${late}\n\nנשלח מ${APP_NAME}`,
+      `${a.title} in ${city.name}\nCandle lighting: ${f.format(a.candles)}\nHavdalah: ${f.format(a.havdalah)}${late}\n\nSent from ${APP_NAME}`,
     ),
   };
 }
@@ -125,7 +126,7 @@ const utc = (d: Date) =>
 export function buildShabbatIcs(alerts: ShabbatAlert[], city: City, time: string) {
   const [hh, mm] = time.split(':').map(Number);
   const stamp = utc(new Date());
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LuachIvri//Shabbat alerts//HE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${tr('זמני שבת — לוח יהודי', 'Shabbat times — לוח יהודי')}`];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LuachIvri//Shabbat alerts//HE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${tr(`זמני שבת — ${APP_NAME}`, `Shabbat times — ${APP_NAME}`)}`];
   for (const a of alerts) {
     const { summary, body } = alertText(a, city);
     const start = local(a.friday, hh, mm);

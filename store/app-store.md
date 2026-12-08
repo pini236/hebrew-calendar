@@ -10,7 +10,7 @@
 | שדה | מה כותבים |
 |---|---|
 | Name | `לוח עברי` |
-| Subtitle | `לוח יהודי` |
+| Subtitle | `יום הולדת עברי, שבת ויארצייט` (בגרסה 1.0: "לוח יהודי"; משתנה רק עם גרסה חדשה) |
 | Primary Language | Hebrew |
 | Category › Primary | Reference |
 | Category › Secondary | Lifestyle |

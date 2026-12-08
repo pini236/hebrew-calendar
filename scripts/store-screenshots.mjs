@@ -86,7 +86,7 @@ const errors = [];
 for (const dev of DEVICES) {
   const vw = 390;
   const vh = Math.round((vw * (dev.H - dev.top - dev.bottom)) / (dev.W - dev.side * 2));
-  const brandName = dev.id === 'ios' ? 'לוח עברי' : 'לוח יהודי';
+  const brandName = dev.id === 'ios' ? 'לוח עברי' : 'לוח עברי לועזי';
   for (const shot of SHOTS) {
     const theme = shot.theme ?? 'light';
     const ctx = await browser.newContext({
@@ -145,7 +145,7 @@ for (const dev of DEVICES) {
   *{margin:0}body{width:1024px;height:500px;background:${GREEN};color:${CREAM};display:flex;align-items:center;justify-content:center;gap:88px;overflow:hidden}
   h1{font:500 112px/1 F}p{font:400 36px/1.35 A;opacity:.85;margin-top:22px}
   img{width:260px;height:260px;border-radius:58px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
-  </style></head><body><div><h1>לוח יהודי</h1><p>זמני היום, שבת וחגים<br>בלי פרסומות</p></div><img src="${ICON}"></body></html>`);
+  </style></head><body><div><h1>לוח עברי לועזי</h1><p>זמני היום, שבת וחגים<br>בלי פרסומות</p></div><img src="${ICON}"></body></html>`);
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: `${OUT}/play-feature-graphic.png` });
   await ctx.close();

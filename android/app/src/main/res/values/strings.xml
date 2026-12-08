@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">לוח יהודי</string>
-    <string name="title_activity_main">לוח יהודי</string>
+    <string name="app_name">לוח עברי לועזי</string>
+    <string name="title_activity_main">לוח עברי לועזי</string>
     <string name="package_name">com.rooftopaistudio.luachyehudi</string>
     <string name="custom_url_scheme">com.rooftopaistudio.luachyehudi</string>
     <string name="widget_desc">התאריך העברי, הזמן הבא עם ספירה לאחור, ושעות כניסת השבת ויציאתה</string>

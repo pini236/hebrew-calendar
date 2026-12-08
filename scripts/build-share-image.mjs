@@ -1,4 +1,4 @@
-// The picture WhatsApp, Telegram and Facebook show when the app's link is shared (public/share-v6.png, 1200×630; a new name when it changes, since WhatsApp keeps the old picture):
+// The picture WhatsApp, Telegram and Facebook show when the app's link is shared (public/share-v7.png, 1200×630; a new name when it changes, since WhatsApp keeps the old picture):
 // the icon, the name and a line, beside two phones: the month in light (from the store screenshots) and a dark home
 // screen with the Omer widget on it (from its design preview). Run after npm run screenshots: node scripts/build-share-image.mjs
 import { readFileSync } from 'node:fs';
@@ -22,7 +22,7 @@ const html = `<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-
 body{width:1200px;height:630px;background:${GREEN};color:${CREAM};overflow:hidden;position:relative;font-family:A}
 .text{position:absolute;right:84px;top:0;bottom:0;width:500px;display:flex;flex-direction:column;justify-content:center;gap:22px}
 .icon{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-h1{font:500 104px/1 F}
+h1{font:500 84px/1.05 F}
 p{font-size:34px;line-height:1.35;opacity:.86}
 .free{font-size:28px;opacity:.75}
 .phone{position:absolute;top:60px;width:300px;height:652px;border-radius:44px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 2px rgba(0,0,0,.2)}
@@ -58,15 +58,15 @@ p{font-size:34px;line-height:1.35;opacity:.86}
   <div class="status"><span>20:41</span><span class="sys"><svg width="14" height="11" viewBox="0 0 14 11"><path d="M1 4a9 9 0 0 1 12 0L7 10.5z" fill="#eef1f8"/></svg><svg width="12" height="11" viewBox="0 0 12 11"><path d="M11 0v11H0z" fill="#eef1f8"/></svg><svg width="20" height="11" viewBox="0 0 20 11"><rect x=".6" y=".6" width="16.5" height="9.8" rx="2.5" fill="none" stroke="#eef1f8" stroke-width="1.2"/><rect x="2.3" y="2.3" width="11" height="6.4" rx="1.2" fill="#eef1f8"/><rect x="17.8" y="3.6" width="1.6" height="3.8" rx=".8" fill="#eef1f8"/></svg></span></div>
   <div class="glance">יום שני, 24 במאי<small>הערב: ספירת העומר, יום ל״ג</small></div>
   <div class="w"><img src="${png('design/omer/widget-v2-counted-dark-plain.png')}" data-crop="268,91,742,490"></div>
-  <div class="row grid"><span class="ic"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i>שעון</span><span class="ic"><img src="${png('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png')}">לוח יהודי</span><span class="ic"><i><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="m6.5 16 4-4.5 3 3 2-2 2.5 3.5"/><circle cx="15.5" cy="9" r="1.3"/></svg></i>גלריה</span><span class="ic"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></svg></i>הגדרות</span></div>
+  <div class="row grid"><span class="ic"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i>שעון</span><span class="ic"><img src="${png('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png')}">לוח עברי לועזי</span><span class="ic"><i><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="m6.5 16 4-4.5 3 3 2-2 2.5 3.5"/><circle cx="15.5" cy="9" r="1.3"/></svg></i>גלריה</span><span class="ic"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></svg></i>הגדרות</span></div>
   <div class="row dock"><span class="ic"><i><svg viewBox="0 0 24 24"><path d="M7.2 4.5h2.4l1.3 3.6-1.7 1.1a9.5 9.5 0 0 0 5.6 5.6l1.1-1.7 3.6 1.3v2.4a2 2 0 0 1-2.2 2A15 15 0 0 1 5.2 6.7a2 2 0 0 1 2-2.2z"/></svg></i></span><span class="ic"><i><svg viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16h-.5A.5.5 0 0 1 5 15.5z"/></svg></i></span><span class="ic"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/></svg></i></span><span class="ic"><i><svg viewBox="0 0 24 24"><path d="M4.5 8.5A2 2 0 0 1 6.5 6.5h1.8L9.7 4.5h4.6l1.4 2h1.8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.2"/></svg></i></span></div>
   <div class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></svg>חיפוש</div>
 </div>
 <div class="phone a">${crop(shot('3-month'))}</div>
 <div class="text">
   <img class="icon" src="${png('assets/icon-only.png')}">
-  <h1>לוח יהודי</h1>
-  <p>לוח עברי ולועזי, זמני היום,<br>שבת, חגים וספירת העומר</p>
+  <h1>לוח עברי לועזי</h1>
+  <p>זמני היום, שבת וחגים,<br>יארצייט וספירת העומר</p>
   <span class="free">חינם · בלי פרסומות</span>
 </div>
 </body></html>`;
@@ -101,6 +101,6 @@ await page.evaluate(async () => {
   for (const img of document.querySelectorAll('img')) await img.decode();
   await document.fonts.ready;
 });
-await page.screenshot({ path: 'public/share-v6.png' });
+await page.screenshot({ path: 'public/share-v7.png' });
 await browser.close();
-console.log('public/share-v6.png');
+console.log('public/share-v7.png');

@@ -3,7 +3,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   // The store identifier. It cannot be changed after the first upload to Google Play / App Store.
   appId: 'com.luachyehudi.app',
-  appName: 'לוח יהודי',
+  appName: 'לוח עברי לועזי',
   webDir: 'dist-native',
   backgroundColor: '#1E5A45',
   android: {

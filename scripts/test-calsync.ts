@@ -92,7 +92,7 @@ const mine: MyEvent[] = [
 const occ = expandOccurrences(mine, from, to, APP);
 ok(new Set(occ.map((o) => o.key)).size === occ.length, 'every occurrence has its own key');
 ok(occ.every((o) => hasOwnLine(o.notes) && o.notes.endsWith(ownLine(APP))), 'every copy ends with the app line');
-ok(hasOwnLine('x\n— לוח עברי') && hasOwnLine('— לוח יהודי  ') && !hasOwnLine('לוח יהודי') && !hasOwnLine(null), 'the app line, in either name');
+ok(hasOwnLine('x\n— לוח עברי') && hasOwnLine('— לוח עברי לועזי') && hasOwnLine('— לוח יהודי  ') && !hasOwnLine('לוח יהודי') && !hasOwnLine(null), 'the app line, in either name');
 const a1 = occ.find((o) => o.eventId === 'a' && o.date >= '2027-01-01')!;
 ok(a1.allDay && a1.end === a1.start && new Date(a1.start).getHours() === 0, 'all-day: local midnight, one day');
 ok(a1.notes.split('\n')[0].includes('שנה') && a1.notes.includes('להתקשר'), 'notes: the Hebrew date with the years, and the note');

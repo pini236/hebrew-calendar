@@ -45,7 +45,7 @@
   <a class="go store" id="play" data-store="play" href="https://play.google.com/store/apps/details?id=com.rooftopaistudio.luachyehudi">להורדה מ־Google Play</a>
   <a class="go store" id="appstore" data-store="appstore" href="https://apps.apple.com/app/id6835057431" hidden>להורדה מ־App Store</a>
   <a class="alt store" id="web" data-store="web" href="../">פתיחה בדפדפן</a>
-  <p class="note" id="ios" hidden>באייפון: בקרוב ב־App Store. בינתיים אפשר לפתוח בדפדפן ולהוסיף למסך הבית.</p>
+  <p class="note" id="going" hidden>פותח את החנות… אם היא לא נפתחה, לחצו על הכפתור.</p>
   <ul>
     <li><b>חינם, בלי פרסומות ובלי הרשמה</b><span>שום מידע לא יוצא מהטלפון, והכול עובד גם בלי אינטרנט.</span></li>
     <li><b>חנוכייה שנדלקת בזמן</b><span>בכל ערב חנוכה הנרות נדלקים בחלון בשעת ההדלקה, עם הברכות ומעוז צור.</span></li>
@@ -63,12 +63,13 @@
 </main>
 <script>
   /*
-   * Where people come from and where they go. The campaign is in the link (?c=hapargod, or utm_* tags), and
-   * is passed on to the stores, so their own reports count the installs:
+   * One link for every phone: Android goes straight to Google Play, iPhone straight to the App Store; a computer
+   * (or ?stay) sees this page. The campaign is in the link (?c=hapargod, or utm_* tags) and is passed on to the
+   * stores, so their own reports count the installs:
    *   Google Play: the install referrer (Play Console › Statistics, by UTM campaign)
    *   App Store: the campaign token ct (App Store Connect › Analytics › Sources › Campaigns), with the provider id pt
-   * On this page only, PostHog counts the visits and the taps on each store button (no cookies, nothing stored on
-   * the phone, nothing about the person). The app itself has no analytics at all.
+   * Before leaving, the visit is counted in PostHog with one beacon: the device, the source and where it was sent.
+   * No cookies, nothing stored on the phone, no person profile. The app itself has no analytics at all.
    */
   (function () {
     var q = new URLSearchParams(location.search);
@@ -79,6 +80,7 @@
     var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var android = /Android/i.test(ua);
     var device = ios ? 'ios' : android ? 'android' : 'desktop';
+    var stay = q.has('stay');
 
     // the stores' own campaign links
     var ref = encodeURIComponent('utm_source=' + source + '&utm_medium=' + medium + '&utm_campaign=' + campaign);
@@ -90,47 +92,53 @@
     var studio = document.getElementById('studio');
     studio.href = 'https://rooftop-ai-studio.vercel.app/?utm_source=luach&utm_medium=app_page&utm_campaign=' + encodeURIComponent(source);
 
+    // one event to PostHog, sent so it survives leaving the page (sendBeacon)
+    var id = 'v-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    function track(event, props) {
+      var body = JSON.stringify({
+        api_key: 'phc_qkJg7Fr5ZfWUvypqj7nPjXzHjHCQbodQuLGkJjx83KbM',
+        event: event,
+        distinct_id: id,
+        properties: Object.assign({
+          $process_person_profile: false,
+          $current_url: location.href,
+          $referrer: document.referrer || '$direct',
+          device: device,
+          campaign_source: source,
+          campaign_medium: medium,
+          campaign_name: campaign,
+          utm_source: source,
+          utm_medium: medium,
+          utm_campaign: campaign,
+        }, props || {}),
+      });
+      // form-encoded "data=", as PostHog's own script sends a beacon (a CORS-safe type, so no preflight)
+      var form = 'data=' + encodeURIComponent(body);
+      var url = 'https://eu.i.posthog.com/e/';
+      try {
+        var sent = navigator.sendBeacon && navigator.sendBeacon(url, new Blob([form], { type: 'application/x-www-form-urlencoded' }));
+        if (!sent) fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
+      } catch (e) {}
+    }
+
     function show(id, on) { document.getElementById(id).hidden = !on; }
     if (ios) {
       show('play', false); show('play2', false);
-      show('ios', true);
-      document.getElementById('web').className = 'go store';
+      show('appstore', true); show('appstore2', true);
     }
-    // the App Store button appears by itself once the app is live there
-    window.__appstore = function (r) {
-      if (!r || !r.resultCount || !ios) return;
-      show('appstore', true); show('appstore2', true); show('ios', false);
-      document.getElementById('web').className = 'alt store';
-      if (window.posthog) posthog.register({ appstore_live: true });
-    };
-    var s = document.createElement('script');
-    s.src = 'https://itunes.apple.com/lookup?id=6835057431&country=il&callback=__appstore';
-    s.async = true;
-    document.head.appendChild(s);
 
-    // PostHog: visits and taps only, kept in memory (no cookies or local storage)
-    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset get_distinct_id".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-    posthog.init('phc_qkJg7Fr5ZfWUvypqj7nPjXzHjHCQbodQuLGkJjx83KbM', {
-      api_host: 'https://eu.i.posthog.com',
-      persistence: 'memory',
-      person_profiles: 'never',
-      autocapture: false,
-      capture_pageview: false,
-      capture_pageleave: false,
-      disable_session_recording: true,
-      disable_surveys: true,
-    });
-    posthog.register({ campaign_source: source, campaign_medium: medium, campaign_name: campaign, device: device });
-    posthog.capture('$pageview', { utm_source: source, utm_medium: medium, utm_campaign: campaign });
+    // a phone goes straight to its store; this page stays as the fallback if the store doesn't open
+    var to = stay ? null : android ? play : ios ? apple : null;
+    track('$pageview', { redirect: to ? (android ? 'play' : 'appstore') : 'none' });
+    if (to) {
+      document.getElementById('going').hidden = false;
+      setTimeout(function () { location.replace(to); }, 150);
+    }
 
     document.querySelectorAll('a.store').forEach(function (a) {
-      a.addEventListener('click', function () {
-        posthog.capture('store_click', { store: a.dataset.store, button: a.id }, { send_instantly: true, transport: 'sendBeacon' });
-      });
+      a.addEventListener('click', function () { track('store_click', { store: a.dataset.store, button: a.id }); });
     });
-    studio.addEventListener('click', function () {
-      posthog.capture('studio_click', {}, { send_instantly: true, transport: 'sendBeacon' });
-    });
+    studio.addEventListener('click', function () { track('studio_click'); });
   })();
 </script>
 </body>

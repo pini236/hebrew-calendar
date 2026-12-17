@@ -10,7 +10,12 @@ export default defineConfig(({ mode }) => {
   const native = mode === 'native'; // web assets bundled into the Android / iOS apps
   return {
     base: process.env.BASE_PATH || './',
-    define: { __SINGLE__: JSON.stringify(single), __PWA__: JSON.stringify(!single && !native) },
+    define: {
+      __SINGLE__: JSON.stringify(single),
+      __PWA__: JSON.stringify(!single && !native),
+      // the usage statistics' app_version off the phone (dev); the apps send their store version (App.getInfo)
+      __APP_VERSION__: JSON.stringify(process.env.npm_package_version || 'dev'),
+    },
     build: {
       outDir: single ? 'dist-single' : native ? 'dist-native' : 'dist',
       assetsInlineLimit: single ? 100_000_000 : 4096,

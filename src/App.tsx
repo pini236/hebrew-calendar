@@ -24,6 +24,7 @@ import { buildWidgetData } from './lib/widget';
 import { APP_NAME } from './lib/brand';
 import { planNotifications } from './lib/alerts';
 import { calendarAvailable, refreshPhoneEvents, syncOut } from './lib/phonecal';
+import { setAnalytics, setOpenSnapshot, setTelemetryContext, track, trackScreen, type Value } from './lib/telemetry';
 
 /** The five destinations, in thumb order (right to left) */
 type Tab = 'today' | 'month' | 'zmanim' | 'mine' | 'settings';
@@ -68,6 +69,25 @@ const tabLabel = (t: Tab) =>
     mine: tr('שלי', 'Mine'),
     settings: tr('הגדרות', 'Settings'),
   })[t];
+
+/* ---------- usage statistics (lib/telemetry.ts): what is sent about the settings, and never more ---------- */
+/** settings whose changes are counted (setting_changed): choices only, nothing personal */
+const COUNTED_SETTINGS = ['lang', 'theme', 'textSize', 'highContrast', 'monthMode', 'havdalah', 'candleMins', 'showLearning', 'showModern', 'hillulot', 'hillulotFilter', 'useElevation'] as const;
+/** the kind of place the times are for; a listed city's id, never a GPS or searched place */
+function placeKind(s: Settings): { city_kind: string; city_id: string | null } {
+  if (s.gps) return { city_kind: 'gps', city_id: null };
+  if (s.place) return { city_kind: 'search', city_id: null };
+  const listed = findCity(s.cityId) ? s.cityId : DEFAULT_CITY.id;
+  return { city_kind: !s.locAsked && listed === DEFAULT_CITY.id ? 'default-jerusalem' : 'listed', city_id: listed };
+}
+const notifyState = (s: Settings) => ({
+  friday: s.nativeAlerts,
+  zman_alerts_count: Object.keys(s.zmanAlerts).length,
+  candle: s.candleAlert,
+  havdalah: s.havdalahAlert,
+  fast: s.fastAlerts,
+});
+const calState = (s: Settings) => ({ on: s.calOut || s.calIn, shown_count: s.calInIds ? s.calInIds.length : null });
 
 /** Screens pushed over the tabs */
 type ScreenState = null | { name: 'jump' } | { name: 'event' } | { name: 'notify' } | { name: 'alerts'; focus?: string } | { name: 'location' } | { name: 'season'; id: string };
@@ -135,6 +155,50 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseCity, language]);
 
+  // usage statistics: the properties sent with every event, and the app_open snapshot
+  const kind = placeKind(settings);
+  const cityIl = !!baseCity.il;
+  useEffect(() => {
+    setTelemetryContext({ lang: language, theme: settings.theme, text_size: settings.textSize, city_kind: kind.city_kind, city_id: kind.city_id, il: cityIl });
+  }, [language, settings.theme, settings.textSize, kind.city_kind, kind.city_id, cityIl]);
+  const snapRef = useRef({ settings, myEvents });
+  snapRef.current = { settings, myEvents };
+  useEffect(() => {
+    setOpenSnapshot(() => {
+      const { settings: s, myEvents: ev } = snapRef.current;
+      return { my_events: ev.length, friday_alert: s.nativeAlerts, zman_alerts_count: Object.keys(s.zmanAlerts).length, cal_sync: s.calOut || s.calIn };
+    });
+  }, []);
+  // what changed in the settings: the counted choices at once, alerts and calendar sync once they settle
+  const prevSettings = useRef(settings);
+  useEffect(() => {
+    const prev = prevSettings.current;
+    prevSettings.current = settings;
+    if (prev === settings) return;
+    if (prev.analytics !== settings.analytics) setAnalytics(settings.analytics);
+    for (const k of COUNTED_SETTINGS) if (prev[k] !== settings[k]) track('setting_changed', { key: k, value: (settings[k] ?? 'city') as Value });
+  }, [settings]);
+  const notify = JSON.stringify(notifyState(settings));
+  const firstNotify = useRef(notify);
+  useEffect(() => {
+    if (notify === firstNotify.current) return;
+    const t = setTimeout(() => {
+      firstNotify.current = notify;
+      track('notifications_set', JSON.parse(notify));
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [notify]);
+  const cal = JSON.stringify(calState(settings));
+  const firstCal = useRef(cal);
+  useEffect(() => {
+    if (cal === firstCal.current) return;
+    const t = setTimeout(() => {
+      firstCal.current = cal;
+      track('calendar_sync', JSON.parse(cal));
+    }, 2000);
+    return () => clearTimeout(t);
+  }, [cal]);
+
   // native apps: my events into the phone's calendar (Google Calendar), after every change and on open / resume;
   // and the calendar's own events read again on resume (they may have changed in the meantime)
   useEffect(() => {
@@ -157,6 +221,8 @@ export default function App() {
   // a GPS location follows the user: on open and on resume (at most every 15 minutes), when the location
   // permission is already granted, the place is found again quietly; it changes only after a move of 3 km
   const hasGps = !!settings.gps;
+  const gpsNow = useRef(settings.gps);
+  gpsNow.current = settings.gps;
   useEffect(() => {
     if (!hasGps) return;
     let last = 0;
@@ -166,6 +232,7 @@ export default function App() {
       if (!(await locationAllowed())) return;
       const found = await locateDevice().catch(() => null);
       if (!found) return;
+      if (gpsNow.current && kmBetween(gpsNow.current, found) >= 3) track('location_set', { method: 'gps', from: 'auto_refresh' });
       setSettings((prev) => (prev.gps && kmBetween(prev.gps, found) >= 3 ? { ...prev, gps: found } : prev));
     };
     const t = setTimeout(run, 1500);
@@ -277,6 +344,17 @@ export default function App() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+
+  // usage statistics: the tab or the pushed screen in view (a season's screen also says which season)
+  useEffect(() => {
+    if (!screen) trackScreen(tab);
+  }, [tab, screen]);
+  const screenName = screen ? (screen.name === 'season' ? screen.id : screen.name) : null;
+  useEffect(() => {
+    if (!screenName) return;
+    trackScreen(screenName);
+    if (SEASON_SCREENS[screenName]) track('season_screen', { season: screenName.split('-')[0], screen: screenName });
+  }, [screenName]);
 
   // a tapped notification (or a season card) asks for a screen: a season's own screen, or Today
   useEffect(() => {
@@ -508,17 +586,31 @@ export default function App() {
       )}
       {screen?.name === 'location' && <LocationScreen city={city} settings={settings} onChange={setSettings} onClose={closeScreen} />}
       {screen?.name === 'season' && <SeasonScreen id={screen.id} now={now} city={city} settings={settings} onSettings={setSettings} onClose={closeScreen} />}
-      {screen?.name === 'jump' && <JumpScreen selected={selected} city={city} settings={settings} myEvents={myEvents} onGo={go} onClose={closeScreen} />}
+      {screen?.name === 'jump' && (
+        <JumpScreen
+          selected={selected}
+          city={city}
+          settings={settings}
+          myEvents={myEvents}
+          onGo={(d) => {
+            track('date_jump');
+            go(d);
+          }}
+          onClose={closeScreen}
+        />
+      )}
       {screen?.name === 'event' && (
         <EventEditor
           calOutId={settings.calOut ? settings.calOutId : null}
           initial={editing}
           date={selKey}
           onSave={(ev) => {
+            track('event_saved', { is_new: !myEvents.some((x) => x.id === ev.id), repeat: ev.repeat, has_time: !!ev.time, remind: ev.remind ?? 'none' });
             setMyEvents((cur) => (cur.some((x) => x.id === ev.id) ? cur.map((x) => (x.id === ev.id ? ev : x)) : [...cur, ev]));
             closeScreen();
           }}
           onDelete={(id) => {
+            track('event_deleted', { repeat: myEvents.find((x) => x.id === id)?.repeat ?? null });
             setMyEvents((cur) => cur.filter((x) => x.id !== id));
             closeScreen();
           }}

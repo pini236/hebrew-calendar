@@ -7,6 +7,9 @@ import { isNative, shareTextFile } from '../lib/native';
 import { isHe, plural, tr } from '../lib/i18n';
 import { calendarAvailable } from '../lib/phonecal';
 import { CalendarSync } from './CalendarSync';
+import { telemetryActive, track } from '../lib/telemetry';
+
+const PRIVACY_URL = 'https://pini236.github.io/hebrew-calendar/privacy.html';
 
 interface Props {
   settings: Settings;
@@ -31,6 +34,7 @@ export function SettingsTab({ settings, city, myEvents, onChange, onImport, onNo
     if (isNative()) {
       try {
         await shareTextFile('luach-ivri-backup.json', data, tr('גיבוי האירועים שלי', 'My events backup'));
+        track('backup_export');
         setIoMsg(tr(`נשמרו ${myEvents.length} אירועים. שמרו את הקובץ בדרייב, במייל או בוואטסאפ.`, `Saved ${nEvents(myEvents.length)}. Keep the file in Drive, email or WhatsApp.`));
       } catch {
         setIoMsg(tr('הייצוא בוטל.', 'Export canceled.'));
@@ -57,6 +61,7 @@ export function SettingsTab({ settings, city, myEvents, onChange, onImport, onNo
       if (!Array.isArray(evs)) throw new Error();
       const ok = evs.filter((e) => e && typeof e.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date));
       onImport(ok);
+      track('backup_import');
       setIoMsg(tr(`יובאו ${ok.length} אירועים.`, `Imported ${nEvents(ok.length)}.`));
     } catch {
       setIoMsg(tr('הקובץ לא נקרא. בחרו קובץ גיבוי שנוצר בייצוא מהאפליקציה.', "Couldn't read the file. Choose a backup file exported from the app."));
@@ -267,6 +272,25 @@ export function SettingsTab({ settings, city, myEvents, onChange, onImport, onNo
               )}
             </div>
           </section>
+
+          {telemetryActive() && (
+            <section className="set-group" aria-labelledby="sg-privacy">
+              <h3 className="group-label" id="sg-privacy">{tr('פרטיות', 'Privacy')}</h3>
+              <div className="card-list form-list">
+                <Toggle
+                  id="set-analytics"
+                  label={tr('שיתוף נתוני שימוש אנונימיים', 'Share anonymous usage data')}
+                  sub={tr('כמה משתמשים ובאילו אפשרויות, בלי שמות, בלי מיקום ובלי תוכן האירועים', 'How many people use which options. No names, no location, no event details')}
+                  on={settings.analytics}
+                  onChange={(v) => set({ analytics: v })}
+                />
+                <a className="privacy-link" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
+                  {tr('מדיניות הפרטיות', 'Privacy policy')}
+                  <Icon name="next" size={16} />
+                </a>
+              </div>
+            </section>
+          )}
 
           <div className="about">
             <BrandMark size={40} />

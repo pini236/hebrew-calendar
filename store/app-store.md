@@ -30,11 +30,25 @@
 
 ## 2. App Privacy (פרטיות האפליקציה)
 
-1. Privacy Policy URL: `https://pini236.github.io/hebrew-calendar/privacy.html`
-2. Get Started ← "Do you or your third-party partners collect data from this app?" ← **No, we do not collect data from this app**.
-3. Publish.
+מאז גרסת דצמבר 2026 האפליקציה שולחת סטטיסטיקת שימוש אנונימית (`src/lib/telemetry.ts`), ולכן התשובה כבר לא "Data Not Collected". אם כבר פורסם "No", לוחצים Edit ומשנים לפני הגשת הגרסה הזאת.
 
-**הסבר למה "לא":** המיקום והיומן מעובדים רק במכשיר ולא נשלחים אלינו. אפל מגדירה "collect" כמידע שיוצא מהמכשיר.
+1. Privacy Policy URL: `https://pini236.github.io/hebrew-calendar/privacy.html`
+2. Get Started (או Edit) ← "Do you or your third-party partners collect data from this app?" ← **Yes, we collect data from this app**.
+3. מסמנים רק את סוגי המידע האלה:
+   - **Usage Data › Product Interaction**
+   - **Diagnostics › Other Diagnostic Data**
+   - **Identifiers › Device ID** (המזהה האקראי של ההתקנה. הוא לא מזהה הפרסום של אפל ולא קשור לאדם, אבל עדיף להצהיר עליו)
+
+   לא מסמנים: Contact Info, Health, Financial, Location, Sensitive Info, Contacts, User Content, Browsing History, Search History, Purchases, Crash Data, Other Data.
+4. לכל אחד משלושת הסוגים, אותן תשובות:
+   - Purposes: **Analytics** בלבד.
+   - "Is this data linked to the user's identity?" ← **No** (Not Linked to You).
+   - "Do you or your third-party partners use this data for tracking purposes?" ← **No** (Not used for Tracking).
+5. Publish.
+
+התוצאה בדף האפליקציה: **Data Not Linked to You**: Usage Data, Diagnostics, Identifiers. בלי "Data Used to Track You".
+
+**למה כך:** המיקום, האירועים והיומן מעובדים רק במכשיר ולא נשלחים. נשלחים רק נתוני שימוש כלליים (פתיחות, מסכים, אפשרויות) והודעות שגיאה מנוקות, עם מזהה אקראי, ל־PostHog בשרתים באיחוד האירופי. אפשר לכבות בהגדרות ← פרטיות.
 
 ---
 
@@ -78,7 +92,7 @@
 
 דיוק: זמני היום מחושבים בספריית KosherJava, וכל זמן נבדק מול ספריית Hebcal, בכל עיר ובכל יום בשנה.
 
-פרטיות: שום מידע לא יוצא מהמכשיר. אין פרסומות ואין מעקב.
+פרטיות: בלי פרסומות, בלי הרשמה ובלי מידע אישי. האפליקציה שולחת סטטיסטיקת שימוש אנונימית בלבד, ואפשר לכבות אותה בהגדרות.
 ```
 (בלי שורת הווידג'טים: באייפון עוד אין ווידג'ט, ואפל דוחה תיאור שמבטיח משהו שלא קיים.)
 
@@ -107,7 +121,8 @@
 - Contact Information: השם, הטלפון והמייל שלך.
 - Notes, להעתיק כמו שזה:
 ```
-Hebrew/Jewish calendar with halachic times (zmanim). No account, no ads, no in-app purchases, and no data leaves the device.
+Hebrew/Jewish calendar with halachic times (zmanim). No account, no ads, no in-app purchases.
+Anonymous usage statistics (app opens, screens and features used, scrubbed error messages, with a random install ID; no personal data, no location, no calendar or event content) are sent to PostHog (EU servers). They can be turned off in Settings › Privacy ("שיתוף נתוני שימוש אנונימיים"). No tracking, no advertising ID.
 Location (optional): used only on the device to compute the day's times for where the user is; the user can instead pick a city from the list in Settings.
 Notifications (optional): local notifications only (Friday candle-lighting reminder, times the user chooses).
 Calendar (optional, Settings › Google Calendar): the user's own events from the "Mine" tab are written into the iOS calendar they pick (e.g. their Google account's calendar), and that calendar's events are shown in the app, read-only. Everything stays in the device's calendar; nothing is sent to us.

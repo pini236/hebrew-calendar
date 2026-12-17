@@ -1958,6 +1958,21 @@ button.tl-body:hover {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* Settings › פרטיות: the privacy policy, a quiet link under the switch */
+.privacy-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--accent-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.privacy-link > .ic {
+  color: var(--muted);
+}
 .toggle input:disabled + i {
   opacity: 0.5;
 }

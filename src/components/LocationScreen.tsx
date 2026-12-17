@@ -6,6 +6,7 @@ import type { Settings } from '../lib/store';
 import { Screen } from './Screen';
 import { Icon } from './Icon';
 import { isHe, tr } from '../lib/i18n';
+import { track } from '../lib/telemetry';
 
 interface Props {
   settings: Settings;
@@ -40,6 +41,7 @@ export function LocationScreen({ settings, city, onChange, onClose }: Props) {
 
   const hits = useMemo(() => searchPlaces(db, q), [db, q]);
   const pick = (c: City) => {
+    track('location_set', { method: CITIES.some((x) => x.id === c.id) ? 'city' : 'search', from: 'location_screen' });
     onChange(choosePlace(settings, c));
     onClose();
   };
@@ -48,6 +50,7 @@ export function LocationScreen({ settings, city, onChange, onClose }: Props) {
     setGpsMsg(tr('מאתר מיקום…', 'Finding your location…'));
     locateDevice(db)
       .then((gps) => {
+        track('location_set', { method: 'gps', from: 'location_screen' });
         onChange({ ...settings, gps, locAsked: true });
         setGpsMsg(''); // the card above now shows the place found
       })

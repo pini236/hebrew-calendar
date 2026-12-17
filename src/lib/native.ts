@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { CHANNELS, IOS_LIMIT, groupOf, type Group, type PlannedNotification } from './alerts';
+import { noteNotificationOpen, setLaunchProbe, track } from './telemetry';
 
 export const isNative = () => Capacitor.isNativePlatform();
 
@@ -10,6 +11,7 @@ export async function initNative() {
   try {
     const { App } = await import('@capacitor/app');
     App.addListener('resume', () => window.dispatchEvent(new Event('luachi:resume')));
+    App.addListener('pause', () => window.dispatchEvent(new Event('luachi:pause')));
   } catch {
     /* ignore */
   }
@@ -17,12 +19,15 @@ export async function initNative() {
   try {
     const { LocalNotifications } = await import('@capacitor/local-notifications');
     LocalNotifications.addListener('localNotificationActionPerformed', (a) => {
+      noteNotificationOpen(groupOf(a.notification.id));
       const screen = (a.notification.extra as { screen?: unknown } | undefined)?.screen;
       if (typeof screen === 'string') requestOpen(screen);
     });
   } catch {
     /* notifications plugin unavailable */
   }
+  // the usage statistics ask whether a launch came from a home-screen widget (Android)
+  setLaunchProbe(launchSource);
 }
 
 /* ---------------- opening a screen from outside (a tapped notification, a season card) ---------------- */
@@ -56,7 +61,10 @@ export async function setStatusBar(dark: boolean) {
 export async function notificationPermission(request: boolean): Promise<'granted' | 'denied' | 'prompt'> {
   const { LocalNotifications } = await import('@capacitor/local-notifications');
   let p = await LocalNotifications.checkPermissions();
-  if (p.display !== 'granted' && request) p = await LocalNotifications.requestPermissions();
+  if (p.display !== 'granted' && request) {
+    p = await LocalNotifications.requestPermissions();
+    track('notification_permission', { result: p.display === 'granted' ? 'granted' : p.display === 'denied' ? 'denied' : 'prompt' });
+  }
   return p.display === 'granted' ? 'granted' : p.display === 'denied' ? 'denied' : 'prompt';
 }
 
@@ -144,6 +152,8 @@ interface LuachWidgetPlugin {
   canPin(): Promise<{ value: boolean }>;
   /** ask the launcher to add the Omer widget; resolves once the request is shown */
   pinOmer(): Promise<{ value: boolean }>;
+  /** where the last launch or return came from, once: 'widget' (with which one) or '' */
+  takeLaunchSource(): Promise<{ source: string; widget?: string }>;
 }
 let widgetPlugin: LuachWidgetPlugin | null = null;
 
@@ -171,5 +181,16 @@ export async function pinOmerWidget(): Promise<boolean> {
     return (await widgetBridge().pinOmer()).value;
   } catch {
     return false;
+  }
+}
+
+/** Android: the app was opened from a home-screen widget (its tap carries a marker; read once) */
+async function launchSource(): Promise<{ source: 'widget'; widget?: string } | null> {
+  if (Capacitor.getPlatform() !== 'android') return null;
+  try {
+    const r = await widgetBridge().takeLaunchSource();
+    return r.source === 'widget' ? { source: 'widget', ...(r.widget ? { widget: r.widget } : {}) } : null;
+  } catch {
+    return null; // an app build from before the marker
   }
 }

@@ -8,6 +8,7 @@ import { Screen } from './Screen';
 import { Icon } from './Icon';
 import { cancelGroups, isNative, notificationPermission } from '../lib/native';
 import { isHe, tr } from '../lib/i18n';
+import { track } from '../lib/telemetry';
 
 interface Props {
   city: City;
@@ -141,6 +142,7 @@ function WebNotify({ city, settings, onChange, onClose }: Props) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       setDone(true);
+      track('shabbat_shared', { how: 'file' });
       setMsg(tr(`נוצר קובץ עם ${alerts.length} התראות שבת.`, `Created a file with ${alerts.length} Shabbat ${alerts.length === 1 ? 'alert' : 'alerts'}.`));
     } catch {
       setMsg(tr('לא הצלחנו ליצור את הקובץ במכשיר הזה. נסו "שיתוף הקובץ".', 'Couldn\'t create the file on this device. Try "Share file".'));
@@ -159,6 +161,7 @@ function WebNotify({ city, settings, onChange, onClose }: Props) {
     try {
       await navigator.share({ files: [makeFile()], title: tr(`זמני שבת — ${APP_NAME}`, `Shabbat times — ${APP_NAME}`) });
       setDone(true);
+      track('shabbat_shared', { how: 'share' });
       setMsg(tr('שותף. בחרו באפליקציית היומן כדי להוסיף את ההתראות.', 'Shared. Choose your calendar app to add the alerts.'));
     } catch (e) {
       if ((e as DOMException)?.name !== 'AbortError') setMsg(tr('השיתוף לא הצליח במכשיר הזה. נסו "הוספה ליומן".', 'Sharing didn\'t work on this device. Try "Add to calendar".'));

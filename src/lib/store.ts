@@ -59,6 +59,8 @@ export interface Settings {
   calIn: boolean;
   /** which phone calendars to show; null = all but holiday calendars (src/lib/calsync.ts defaultShown) */
   calInIds: string[] | null;
+  /** native apps: anonymous usage statistics (src/lib/telemetry.ts); on unless switched off in Settings › פרטיות */
+  analytics: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -91,6 +93,7 @@ export const DEFAULT_SETTINGS: Settings = {
   calOutId: null,
   calIn: false,
   calInIds: null,
+  analytics: true,
 };
 
 /** 'yahrzeit': yearly by the Hebrew date with the anniversary-of-death rules (Hebcal getYahrzeit) */
@@ -176,6 +179,8 @@ export function mergeSettings(s: Partial<Settings>): Settings {
   // one switch since version 60: syncing my events out also shows the calendar's events in the app
   if (m.calOut) m.calIn = true;
   m.calInIds = Array.isArray(m.calInIds) ? m.calInIds.filter((x) => typeof x === 'string') : null;
+  // added in December 2026, on by default: only an explicit "off" keeps it off
+  m.analytics = m.analytics !== false;
   return m;
 }
 

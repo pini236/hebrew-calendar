@@ -12,6 +12,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { addDays, dateKey, roundTo, sameDay, timeFmt } from '../../lib/cal';
 import { isHe, tr } from '../../lib/i18n';
 import { isNative, notificationPermission } from '../../lib/native';
+import { track } from '../../lib/telemetry';
 import { loadSeasonState, saveSeasonState, seasonContext } from '../../lib/seasons';
 import {
   CHANUKAH_STATE,
@@ -197,7 +198,13 @@ export default function ChanukahCard({ day, now, city, settings, z, setPrefs }: 
             <h2 className="hero-title">{title}</h2>
           </div>
           {canLight && (
-            <button className="primary ch-lit" onClick={() => saveState({ lit: { ...state.lit, [key]: Date.now() } })}>
+            <button
+              className="primary ch-lit"
+              onClick={() => {
+                track('chanukah_lit_tap');
+                saveState({ lit: { ...state.lit, [key]: Date.now() } });
+              }}
+            >
               {tr('הדלקתי', 'I lit them')}
             </button>
           )}

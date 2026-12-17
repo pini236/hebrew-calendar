@@ -161,6 +161,8 @@ public class OmerWidgetProvider extends AppWidgetProvider {
 
         Intent open = new Intent(ctx, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        // tells the app's usage statistics that this open came from the widget (WidgetBridgePlugin.noteLaunch)
+        open.putExtra(WidgetBridgePlugin.EXTRA_SOURCE, "omer");
         v.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(ctx, 2, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
 
         if (m == null) {

@@ -38,7 +38,7 @@ Google Play מקבל רק קובץ ‎.aab חתום. קיבלת ממני קוב�
 2. **App content**:
    - Privacy policy: `https://pini236.github.io/hebrew-calendar/privacy.html`
    - Ads: לא.
-   - Data safety: לא נאסף ולא משותף מידע.
+   - Data safety: סטטיסטיקת שימוש אנונימית. התשובות המדויקות ב־`store/listing.md` ("הצהרות בחנויות").
    - Content rating: לענות על השאלון, והתוצאה תהיה "לכל הגילים".
    - Target audience: ‎13+‎.
 3. **Store listing**: הטקסטים נמצאים ב־`store/listing.md`, צילומי המסך ב־`store/screenshots/android-*.png`, תמונת הנושא ב־`store/screenshots/play-feature-graphic.png`, והאייקון בגודל 512×512 ב־`store/play-icon-512.png`.
@@ -87,7 +87,7 @@ Google Play מקבל רק קובץ ‎.aab חתום. קיבלת ממני קוב�
 
 ### 4. הגשה לחנות
 באפליקציה ב־App Store Connect:
-- **App Privacy**: Data Not Collected.
+- **App Privacy**: סטטיסטיקת שימוש אנונימית. התשובות המדויקות ב־`store/app-store.md` (סעיף 2).
 - **Privacy Policy URL**: `https://pini236.github.io/hebrew-calendar/privacy.html`
 - צילומי מסך: `store/screenshots/ios-*.png`, בגודל 1320×2868 (iPhone 6.9").
 - טקסטים: `store/listing.md`.

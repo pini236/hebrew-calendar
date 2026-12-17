@@ -4,6 +4,7 @@ import type { Settings } from '../lib/store';
 import { locateDevice, locateMessage } from '../lib/locate';
 import { Icon } from './Icon';
 import { tr } from '../lib/i18n';
+import { track } from '../lib/telemetry';
 
 /**
  * On היום until the user answers it: the zmanim start out for Jerusalem, so the first thing offered is the
@@ -19,7 +20,10 @@ export function LocationCard({ city, settings, onSettings, onLocation }: { city:
     setBusy(true);
     setMsg('');
     locateDevice()
-      .then((gps) => onSettings({ ...settings, gps, locAsked: true }))
+      .then((gps) => {
+        track('location_set', { method: 'gps', from: 'first_card' });
+        onSettings({ ...settings, gps, locAsked: true });
+      })
       .catch((e) => {
         setBusy(false);
         setMsg(locateMessage(e));
@@ -48,7 +52,13 @@ export function LocationCard({ city, settings, onSettings, onLocation }: { city:
           {msg}
         </p>
       )}
-      <button className="text-btn loc-card-keep" onClick={() => onSettings({ ...settings, locAsked: true })}>
+      <button
+        className="text-btn loc-card-keep"
+        onClick={() => {
+          track('location_set', { method: 'keep_default', from: 'first_card' });
+          onSettings({ ...settings, locAsked: true });
+        }}
+      >
         {tr(`להשאיר ${city.name}`, `Keep ${city.name}`)}
       </button>
     </section>

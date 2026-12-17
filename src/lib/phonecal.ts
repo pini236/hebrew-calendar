@@ -2,13 +2,15 @@
  * The phone's calendar (Google Calendar on the phone), through @ebarooni/capacitor-calendar:
  * CalendarContract on Android, EventKit on iOS. The plan itself is in calsync.ts (pure, tested).
  *
- * Nothing leaves the phone from here: the app only reads and writes the phone's own calendar store,
- * and the phone's Google account syncs that calendar with Google by itself.
+ * No calendar content leaves the phone from here: the app only reads and writes the phone's own calendar
+ * store, and the phone's Google account syncs that calendar with Google by itself. (A failed sync is counted
+ * in the anonymous usage statistics, as a phase and a number only: lib/telemetry.ts.)
  *
  * Development only: `?mockcal=android` or `?mockcal=ios` in the URL stands in a fake calendar
  * (phonecal-mock.ts), so the screens can be seen in a browser. Production builds never include it.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { trackOnce } from './telemetry';
 import { Capacitor } from '@capacitor/core';
 import { dateKey, addDays } from './cal';
 import {
@@ -204,6 +206,7 @@ async function doSync(events: MyEvent[], s: Pick<Settings, 'calOut' | 'calOutId'
   if ((await a.permission(false)) !== 'granted') {
     saveState({ ...state, ok: false });
     setStatus({ phase: calendarId ? 'denied' : 'idle', count: 0 });
+    if (calendarId) trackOnce('cal:permission', 'calendar_sync_error', { phase: 'permission' });
     return;
   }
   const now = new Date();
@@ -285,6 +288,7 @@ async function doSync(events: MyEvent[], s: Pick<Settings, 'calOut' | 'calOutId'
   state.at = Date.now();
   saveState(state);
   setStatus({ phase: !calendarId ? 'idle' : failed ? 'error' : 'done', count: count() });
+  if (calendarId && failed) trackOnce('cal:write', 'calendar_sync_error', { phase: 'write', failed });
   changed();
 }
 
@@ -359,9 +363,11 @@ async function readRange(from: Date, to: Date, chosen: string[] | null): Promise
     const own = new Set(Object.values(loadState().entries).map((e) => e.id));
     const list = inboundEvents(raw, own, cals, a.platform);
     setRead({ at: Date.now(), calendars: cals.length, events: list.length, failed });
+    if (failed.length) trackOnce('cal:read_calendar', 'calendar_sync_error', { phase: 'read_calendar', calendars: cals.length, failed: failed.length });
     return list;
   } catch (e) {
     setRead({ at: Date.now(), calendars: 0, events: 0, failed: [], error: errText(e) });
+    trackOnce('cal:read', 'calendar_sync_error', { phase: 'read' });
     throw e;
   }
 }

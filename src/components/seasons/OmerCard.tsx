@@ -26,6 +26,7 @@ import {
   type OmerState,
 } from '../../lib/seasons/omer';
 import { isNative, notificationPermission } from '../../lib/native';
+import { track } from '../../lib/telemetry';
 import { countdown } from '../dayinfo';
 import { Icon } from '../Icon';
 import type { SeasonCardProps } from './index';
@@ -81,6 +82,7 @@ export default function OmerCard({ day, now, city, settings, setPrefs }: SeasonC
   const count = () => {
     if (real.n < 1 || real.n > 49) return;
     save(mark(st, real.year, real.n, real.phase, Date.now()));
+    track('omer_counted', { how: real.phase });
     setJust(Date.now());
     // a phone with reminders on and no answer yet about notifications: ask, once, at the moment it makes sense
     if (isNative() && prefs.remind)

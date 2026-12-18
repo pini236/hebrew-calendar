@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { APP_NAME } from '../lib/brand';
-import { CANDLE_OFFSETS, ZMAN_ALERTS, ZMAN_OFFSETS, planNotifications, type PlannedNotification } from '../lib/alerts';
+import { CANDLE_OFFSETS, TEFILLIN_FOLLOW_MINS, ZMAN_ALERTS, ZMAN_OFFSETS, planNotifications, tefillinOnCholHamoed, type PlannedNotification } from '../lib/alerts';
 import { WEEKDAYS_SHORT, roundTo, timeFmt, today, zmanim } from '../lib/cal';
 import type { City } from '../lib/cities';
 import type { MyEvent, Settings } from '../lib/store';
@@ -73,6 +73,12 @@ export function AlertsScreen({ city, settings, myEvents, onChange, onFriday, onC
     [native, plan, city, settings],
   );
 
+  const zt = (id: string) => {
+    const r = todayRows.find((x) => x.id === id);
+    return r ? fmt.format(roundTo(r.time, r.round)) : '—';
+  };
+  const tef = settings.tefillinAlert;
+
   const setZman = (id: string, mins: number | null) => {
     const next = { ...settings.zmanAlerts };
     if (mins === null) delete next[id];
@@ -143,6 +149,53 @@ export function AlertsScreen({ city, settings, myEvents, onChange, onFriday, onC
       </section>
 
       <section className="set-sec">
+        <h3>{tr('תפילין', 'Tefillin')}</h3>
+        <fieldset className="plain" disabled={!native}>
+          <Switch
+            id="al-tefillin"
+            label={tr('תזכורת להנחת תפילין', 'Tefillin reminder')}
+            hint={tr('רק בימים שמניחים, לא בשבת ובחג', 'Only on days tefillin are worn, not on Shabbat or Yom Tov')}
+            on={tef}
+            onChange={(v) => (v ? enable(() => set({ tefillinAlert: true })) : set({ tefillinAlert: false }))}
+          />
+          <label className="field" htmlFor="al-tefillin-at">
+            <span>{tr('מתי', 'When')}</span>
+            <select id="al-tefillin-at" value={settings.tefillinAt} disabled={!tef} onChange={(e) => set({ tefillinAt: e.target.value as Settings['tefillinAt'] })}>
+              <option value="misheyakir">{tr(`במשיכיר · ${zt('misheyakir')}`, `At Misheyakir · ${zt('misheyakir')}`)}</option>
+              <option value="sunrise">{tr(`בהנץ החמה · ${zt('sunrise')}`, `At sunrise · ${zt('sunrise')}`)}</option>
+              <option value="fixed">{tr('בשעה קבועה', 'At a fixed time')}</option>
+            </select>
+          </label>
+          {settings.tefillinAt === 'fixed' && (
+            <label className="field" htmlFor="al-tefillin-time">
+              <span>{tr('שעה', 'Time')}</span>
+              <input id="al-tefillin-time" type="time" value={settings.tefillinTime} disabled={!tef} onChange={(e) => e.target.value && set({ tefillinTime: e.target.value })} />
+            </label>
+          )}
+          <Switch
+            id="al-tefillin-follow"
+            label={tr('תזכורת נוספת לפני סוף זמן ק״ש', 'Second reminder before the latest Shema')}
+            hint={tr(`${TEFILLIN_FOLLOW_MINS} דק׳ לפני, אם לא לחצת "הנחתי"`, `${TEFILLIN_FOLLOW_MINS} min before, unless you tapped "Done"`)}
+            on={tef && settings.tefillinFollowUp}
+            disabled={!tef}
+            onChange={(v) => set({ tefillinFollowUp: v })}
+          />
+          <label className="field" htmlFor="al-tefillin-chm">
+            <span>{tr('בחול המועד', 'On Chol HaMoed')}</span>
+            <select
+              id="al-tefillin-chm"
+              value={tefillinOnCholHamoed(settings, city) ? 'on' : 'off'}
+              disabled={!tef}
+              onChange={(e) => set({ tefillinCholHamoed: e.target.value === 'on' })}
+            >
+              <option value="off">{tr('לא מניח', "Don't put on")}</option>
+              <option value="on">{tr('מניח', 'Put on')}</option>
+            </select>
+          </label>
+        </fieldset>
+      </section>
+
+      <section className="set-sec">
         <h3>{tr('זמני היום', 'Zmanim')}</h3>
         <fieldset className="plain" disabled={!native}>
           {ZMAN_ALERTS.map((z) => {
@@ -187,7 +240,7 @@ function Preview({ list, fmt }: { list: PlannedNotification[]; fmt: Intl.DateTim
         <div className="notif" key={n.id}>
           <div className="notif-head">
             <span className="notif-app">
-              <Icon name={n.channel === 'zmanim' ? 'bell' : n.channel === 'reminders' ? 'today' : 'candle'} size={14} /> {APP_NAME}
+              <Icon name={n.channel === 'zmanim' || n.channel === 'tefillin' ? 'bell' : n.channel === 'reminders' ? 'today' : 'candle'} size={14} /> {APP_NAME}
             </span>
             <span>
               {tr('יום ', '')}
@@ -202,14 +255,14 @@ function Preview({ list, fmt }: { list: PlannedNotification[]; fmt: Intl.DateTim
   );
 }
 
-function Switch({ id, label, hint, on, onChange }: { id: string; label: string; hint?: string; on: boolean; onChange: (v: boolean) => void }) {
+function Switch({ id, label, hint, on, disabled, onChange }: { id: string; label: string; hint?: string; on: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="toggle" htmlFor={id}>
       <span>
         {label}
         {hint && <small className="sub">{hint}</small>}
       </span>
-      <input id={id} type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      <input id={id} type="checkbox" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <i aria-hidden="true" />
     </label>
   );

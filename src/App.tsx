@@ -17,7 +17,7 @@ const AlertsScreen = lazy(() => import('./components/AlertsScreen').then((m) => 
 const LocationScreen = lazy(() => import('./components/LocationScreen').then((m) => ({ default: m.LocationScreen })));
 import { BrandMark, Icon } from './components/Icon';
 import { SilkRibbon } from './components/SilkRibbon';
-import { isNative, pushWidget, setStatusBar, syncNotifications, takePendingOpen } from './lib/native';
+import { isNative, pushWidget, setStatusBar, syncNotifications, takePendingOpen, takePendingTefillin } from './lib/native';
 import { SEASON_SCREENS, SeasonScreen } from './components/seasons';
 import { loadOmer } from './lib/seasons/omer';
 import { buildWidgetData } from './lib/widget';
@@ -86,6 +86,8 @@ const notifyState = (s: Settings) => ({
   candle: s.candleAlert,
   havdalah: s.havdalahAlert,
   fast: s.fastAlerts,
+  tefillin: s.tefillinAlert ? s.tefillinAt : false,
+  tefillin_follow_up: s.tefillinAlert && s.tefillinFollowUp,
 });
 const calState = (s: Settings) => ({ on: s.calOut || s.calIn, shown_count: s.calInIds ? s.calInIds.length : null });
 
@@ -281,7 +283,12 @@ export default function App() {
     settings.candleAlertMins,
     settings.havdalahAlert,
     settings.fastAlerts,
-    settings.seasons,
+    settings.tefillinAlert,
+    settings.tefillinAt,
+    settings.tefillinTime,
+    settings.tefillinFollowUp,
+    settings.tefillinCholHamoed,
+    settings.tefillinDone,
   ]); // eslint-disable-line react-hooks/exhaustive-deps
   // native apps: refresh the home-screen widget's data (about two months ahead)
   useEffect(() => {
@@ -375,6 +382,20 @@ export default function App() {
     window.addEventListener('luachi:open', onOpen);
     return () => window.removeEventListener('luachi:open', onOpen);
   }, [openScreen, closeScreen]);
+
+  // "הנחתי" on a tefillin reminder: that day's follow-up is dropped (the plan reruns on the settings change)
+  useEffect(() => {
+    const done = (day: string | null) => {
+      if (!day) return;
+      takePendingTefillin();
+      setSettings((prev) => (prev.tefillinDone === day ? prev : { ...prev, tefillinDone: day }));
+      track('tefillin_done');
+    };
+    const onDone = (e: Event) => done((e as CustomEvent<string>).detail);
+    done(takePendingTefillin());
+    window.addEventListener('luachi:tefillin', onDone);
+    return () => window.removeEventListener('luachi:tefillin', onDone);
+  }, [setSettings]);
 
   // each tab keeps its own scroll position; tapping the open tab again goes back to its top
   const scrolls = useRef<Partial<Record<Tab, number>>>({});

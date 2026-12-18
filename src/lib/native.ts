@@ -1,5 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { CHANNELS, IOS_LIMIT, groupOf, type Group, type PlannedNotification } from './alerts';
+import { ACTION_TYPES, CHANNELS, IOS_LIMIT, groupOf, type Group, type PlannedNotification } from './alerts';
 import { noteNotificationOpen, setLaunchProbe, track } from './telemetry';
 
 export const isNative = () => Capacitor.isNativePlatform();
@@ -20,6 +20,9 @@ export async function initNative() {
     const { LocalNotifications } = await import('@capacitor/local-notifications');
     LocalNotifications.addListener('localNotificationActionPerformed', (a) => {
       noteNotificationOpen(groupOf(a.notification.id));
+      // "הנחתי" on a tefillin reminder: no more tefillin reminders that day
+      const day = (a.notification.extra as { tefillinDay?: unknown } | undefined)?.tefillinDay;
+      if (a.actionId === 'done' && typeof day === 'string') markTefillin(day);
       const screen = (a.notification.extra as { screen?: unknown } | undefined)?.screen;
       if (typeof screen === 'string') requestOpen(screen);
     });
@@ -31,6 +34,18 @@ export async function initNative() {
 }
 
 /* ---------------- opening a screen from outside (a tapped notification, a season card) ---------------- */
+
+let pendingTefillin: string | null = null;
+/** The day "הנחתי" was tapped on a notification; App.tsx listens for 'luachi:tefillin', and takes one that came before it was ready */
+function markTefillin(day: string) {
+  pendingTefillin = day;
+  window.dispatchEvent(new CustomEvent('luachi:tefillin', { detail: day }));
+}
+export function takePendingTefillin() {
+  const d = pendingTefillin;
+  pendingTefillin = null;
+  return d;
+}
 
 let pendingOpen: string | null = null;
 /** Ask the app to open a screen; App.tsx listens for 'luachi:open', and takes one that came before it was ready */
@@ -69,9 +84,16 @@ export async function notificationPermission(request: boolean): Promise<'granted
 }
 
 let channelsMade = false;
+let actionsMade = false;
 async function ensureChannels() {
-  if (channelsMade || Capacitor.getPlatform() !== 'android') return;
   const { LocalNotifications } = await import('@capacitor/local-notifications');
+  if (!actionsMade) {
+    // the "הנחתי" button; it opens the app, so the app can drop that day's follow-up
+    const t = ACTION_TYPES.tefillin;
+    await LocalNotifications.registerActionTypes({ types: [{ id: t.id, actions: t.actions.map((a) => ({ ...a, foreground: true })) }] }).catch(() => {});
+    actionsMade = true;
+  }
+  if (channelsMade || Capacitor.getPlatform() !== 'android') return;
   for (const [id, c] of Object.entries(CHANNELS)) {
     await LocalNotifications.createChannel({ id, name: c.name, description: c.description, importance: 4, visibility: 1 });
   }
@@ -115,6 +137,7 @@ export function syncNotifications(list: PlannedNotification[]): Promise<number> 
           largeBody: a.body,
           channelId: a.channel,
           ...(a.extra ? { extra: a.extra } : {}),
+          ...(a.actionType ? { actionTypeId: a.actionType } : {}),
           schedule: { at: a.at, allowWhileIdle: true },
           // inexact on Android: may arrive a few minutes late, but needs no special "alarms" permission
           isExactNotification: false,

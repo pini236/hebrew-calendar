@@ -5,7 +5,7 @@
  * The app calls planNotifications() on every open / resume and whenever the location,
  * the settings or the personal events change, and replaces the pending notifications with it.
  */
-import { HDate } from '@hebcal/core';
+import { HDate, HebrewCalendar, flags } from '@hebcal/core';
 import { WEEKDAYS_SHORT, addDays, dateKey, eventOccursOn, hebDateStr, itemTitle, rangeItems, roundTo, timeFmt, zmanim, type DayItem } from './cal';
 import type { City } from './cities';
 import { nativeAlerts, shabbatAlerts, shabbatName } from './ics';
@@ -53,13 +53,14 @@ export const CANDLE_OFFSETS = [10, 15, 20, 30, 45, 60];
  * Each kind of notification has its own id range, so one kind can be cancelled or replaced
  * without touching the others. The Friday alerts keep the ids the app has always used (yyyymmdd).
  */
-export type Group = 'friday' | 'zmanim' | 'holiday' | 'events' | 'season';
+export type Group = 'friday' | 'zmanim' | 'holiday' | 'events' | 'season' | 'tefillin';
 export const GROUP_RANGES: Record<Group, readonly [number, number]> = {
   friday: [19_000_000, 30_000_000],
   zmanim: [100_000_000, 200_000_000],
   holiday: [200_000_000, 300_000_000],
   events: [300_000_000, 400_000_000],
   season: [400_000_000, 500_000_000],
+  tefillin: [500_000_000, 600_000_000],
 };
 export const groupOf = (id: number): Group | null => {
   for (const g of Object.keys(GROUP_RANGES) as Group[]) if (id >= GROUP_RANGES[g][0] && id < GROUP_RANGES[g][1]) return g;
@@ -70,7 +71,7 @@ const EPOCH = new Date(2000, 0, 1, 12).getTime();
 const dayNo = (d: Date) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime() - EPOCH) / 86400000);
 const makeId = (g: Group, day: Date, slot: number) => GROUP_RANGES[g][0] + dayNo(day) * 100 + slot;
 
-export type Channel = 'shabbat' | 'zmanim' | 'reminders' | 'seasons';
+export type Channel = 'shabbat' | 'zmanim' | 'reminders' | 'seasons' | 'tefillin';
 /** Android notification channels; the names read in the interface language when the channels are made */
 export const CHANNELS: Record<Channel, { name: string; description: string }> = {
   get shabbat() {
@@ -88,6 +89,16 @@ export const CHANNELS: Record<Channel, { name: string; description: string }> = 
   get seasons() {
     return { name: tr('עונות ומועדים', 'Seasons'), description: tr('ספירת העומר, חנוכה ועוד', 'Sefirat HaOmer, Chanukah and more') };
   },
+  get tefillin() {
+    return { name: tr('תפילין', 'Tefillin'), description: tr('תזכורת להנחת תפילין בימי חול', 'A reminder to put on tefillin on weekdays') };
+  },
+};
+
+/** The notification buttons the app registers (lib/native.ts); a notification names one with `actionType` */
+export const ACTION_TYPES = {
+  get tefillin() {
+    return { id: 'tefillin', actions: [{ id: 'done', title: tr('הנחתי', 'Done') }] };
+  },
 };
 
 export interface PlannedNotification {
@@ -97,6 +108,8 @@ export interface PlannedNotification {
   body: string;
   /** handed back when the notification is tapped: { screen } opens that screen (App.tsx) */
   extra?: Record<string, string>;
+  /** buttons on the notification (ACTION_TYPES) */
+  actionType?: 'tefillin';
   group: Group;
   channel: Channel;
 }
@@ -108,10 +121,11 @@ export interface Plan {
   fridayWeeks: number;
   events: number;
   holiday: number;
+  tefillin: number;
 }
 
 /** How many days ahead each kind looks */
-export const HORIZON = { zmanim: 10, holiday: 14, events: 60, fridayWeeks: 52 } as const;
+export const HORIZON = { zmanim: 10, holiday: 14, events: 60, fridayWeeks: 52, tefillin: 10 } as const;
 /** Kept even when many zmanim are on; the zmanim get what is left, in whole days */
 const RESERVE = { events: 20, fridayWeeks: 4 } as const;
 
@@ -124,6 +138,7 @@ export function anyAlertsOn(s: Settings, events: MyEvent[] = []) {
     s.havdalahAlert ||
     s.fastAlerts ||
     Object.keys(s.zmanAlerts).length > 0 ||
+    s.tefillinAlert ||
     events.some((e) => e.remind && e.remind !== 'none')
   );
 }
@@ -272,15 +287,75 @@ export function eventNotifications(from: Date, days: number, events: MyEvent[], 
   return out.sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 
-/* ---------------- the whole plan, within the budget ---------------- */
+/* ---------------- tefillin ---------------- */
 
-/**
- * Everything to schedule, at most `budget` notifications (iOS: 64 in total).
- * Priority: personal event reminders (the 20 soonest), candle lighting / end of Shabbat / fasts
- * for two weeks, the next 4 Friday alerts; then as many whole days of zmanim as fit (up to 10;
- * fewer days when many zmanim are on); whatever is left extends the Friday alerts (up to a year)
- * and the remaining event reminders.
- */
+/** How a day stands for tefillin: none on Shabbat and Yom Tov; on Tish'a B'Av they are put on at Mincha */
+export type TefillinDay = 'none' | 'morning' | 'cholhamoed' | 'mincha';
+
+export function tefillinDay(d: Date, il: boolean): TefillinDay {
+  if (d.getDay() === 6) return 'none';
+  const evs = HebrewCalendar.getHolidaysOnDate(new HDate(d), il) ?? [];
+  if (evs.some((e) => e.getFlags() & flags.CHAG)) return 'none';
+  if (evs.some((e) => e.getFlags() & flags.CHOL_HAMOED)) return 'cholhamoed';
+  if (evs.some((e) => e.getDesc().startsWith("Tish'a B'Av") && !(e.getFlags() & flags.EREV))) return 'mincha';
+  return 'morning';
+}
+
+/** Put on during Chol HaMoed? The user's custom, or by the place: not in Israel, yes abroad */
+export const tefillinOnCholHamoed = (s: Settings, city: City) => s.tefillinCholHamoed ?? !city.il;
+
+/** The follow-up comes this long before the latest time for Shema (GRA), unless "done" was tapped */
+export const TEFILLIN_FOLLOW_MINS = 30;
+
+/** When the morning reminder is due on day `d` (null: no such zman that day) */
+export function tefillinTime(d: Date, city: City, s: Settings): Date | null {
+  if (s.tefillinAt === 'fixed') {
+    const [hh, mm] = (s.tefillinTime || '07:00').split(':').map(Number);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh || 0, mm || 0);
+  }
+  const row = zmanim(d, city, s).rows.find((r) => r.id === s.tefillinAt);
+  return row ? roundTo(row.time, row.round) : null;
+}
+
+export function tefillinNotifications(from: Date, days: number, city: City, s: Settings, now: Date): PlannedNotification[] {
+  if (!s.tefillinAlert) return [];
+  const f = timeFmt(city.tz);
+  const out: PlannedNotification[] = [];
+  const cholHamoed = tefillinOnCholHamoed(s, city);
+  for (let i = 0; i < days; i++) {
+    const d = addDays(from, i);
+    if (s.tefillinDone === dateKey(d)) continue;
+    const kind = tefillinDay(d, city.il);
+    if (kind === 'none' || (kind === 'cholhamoed' && !cholHamoed)) continue;
+    const rows = zmanim(d, city, s).rows;
+    const at = (id: string) => {
+      const r = rows.find((x) => x.id === id);
+      return r ? roundTo(r.time, r.round) : null;
+    };
+    const push = (slot: number, when: Date, title: string, body: string) => {
+      if (when.getTime() <= now.getTime() + 30000) return;
+      out.push({ id: makeId('tefillin', d, slot), at: when, title, body, extra: { tefillinDay: dateKey(d) }, actionType: 'tefillin', group: 'tefillin', channel: 'tefillin' });
+    };
+    if (kind === 'mincha') {
+      const mincha = at('minchaG');
+      if (mincha) push(0, mincha, tr('תפילין במנחה', 'Tefillin at Mincha'), `${tr('תשעה באב', "Tish'a B'Av")} · ${tr('מנחה גדולה', 'Mincha Gedola')} ${f.format(mincha)} · ${city.name}`);
+      continue;
+    }
+    const first = tefillinTime(d, city, s);
+    const shma = at('shma');
+    const tail = `${city.name}${kind === 'cholhamoed' ? ' · ' + tr('חול המועד', 'Chol HaMoed') : ''}`;
+    if (first) push(0, first, tr('הנחת תפילין', 'Tefillin'), shma ? `${tr('סוף זמן ק״ש', 'Latest Shema')} ${f.format(shma)} · ${tail}` : tail);
+    if (s.tefillinFollowUp && shma) {
+      const follow = new Date(shma.getTime() - TEFILLIN_FOLLOW_MINS * 60000);
+      // only when it comes well after the first reminder
+      if (!first || follow.getTime() - first.getTime() >= 15 * 60000) {
+        push(1, follow, tr('תזכורת: תפילין', 'Reminder: tefillin'), `${tr('סוף זמן ק״ש', 'Latest Shema')} ${inMins(TEFILLIN_FOLLOW_MINS)} · ${f.format(shma)} · ${tail}`);
+      }
+    }
+  }
+  return out;
+}
+
 /* ---------------- seasons (src/lib/seasons.ts) ---------------- */
 
 export function seasonNotifications(from: Date, days: number, city: City, s: Settings, now: Date): PlannedNotification[] {
@@ -296,6 +371,15 @@ export function seasonNotifications(from: Date, days: number, city: City, s: Set
   return out.sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 
+/* ---------------- the whole plan, within the budget ---------------- */
+
+/**
+ * Everything to schedule, at most `budget` notifications (iOS: 64 in total).
+ * Priority: personal event reminders (the 20 soonest), candle lighting / end of Shabbat / fasts
+ * for two weeks, the seasons, tefillin for 10 days, the next 4 Friday alerts; then as many whole
+ * days of zmanim as fit (up to 10; fewer days when many zmanim are on); whatever is left extends
+ * the Friday alerts (up to a year) and the remaining event reminders.
+ */
 export function planNotifications(opts: { now: Date; city: City; settings: Settings; events: MyEvent[]; budget?: number }): Plan {
   const { now, city, settings: s, events } = opts;
   const budget = opts.budget ?? IOS_LIMIT;
@@ -305,6 +389,7 @@ export function planNotifications(opts: { now: Date; city: City; settings: Setti
   const hol = holidayNotifications(start, HORIZON.holiday, city, s, now);
   const fri = fridayNotifications(start, HORIZON.fridayWeeks, city, s, now);
   const sea = seasonNotifications(start, HORIZON.holiday, city, s, now);
+  const tef = tefillinNotifications(start, HORIZON.tefillin, city, s, now);
 
   const take: PlannedNotification[] = [];
   const room = () => budget - take.length;
@@ -317,6 +402,7 @@ export function planNotifications(opts: { now: Date; city: City; settings: Setti
   let evN = add(evs.slice(0, RESERVE.events));
   const holN = add(hol);
   add(sea);
+  const tefN = add(tef);
   let friN = add(fri.slice(0, RESERVE.fridayWeeks));
 
   // zmanim: whole days while they fit
@@ -340,5 +426,5 @@ export function planNotifications(opts: { now: Date; city: City; settings: Setti
   evN += add(evs.slice(RESERVE.events));
 
   take.sort((a, b) => a.at.getTime() - b.at.getTime());
-  return { list: take, zmanDays, fridayWeeks: friN, events: evN, holiday: holN };
+  return { list: take, zmanDays, fridayWeeks: friN, events: evN, holiday: holN, tefillin: tefN };
 }

@@ -4,7 +4,7 @@
  * and is tested here:   npm test
  */
 import { HDate, HebrewCalendar } from '@hebcal/core';
-import { GROUP_RANGES, IOS_LIMIT, ZMAN_ALERTS, eventNotifications, groupOf, holidayNotifications, planNotifications, type Group } from '../src/lib/alerts';
+import { GROUP_RANGES, IOS_LIMIT, TEFILLIN_FOLLOW_MINS, ZMAN_ALERTS, eventNotifications, groupOf, holidayNotifications, planNotifications, tefillinDay, tefillinNotifications, type Group } from '../src/lib/alerts';
 import { CITIES, findCity } from '../src/lib/cities';
 import { addDays, dateKey, eventOccursOn, eventsOn, fromKey } from '../src/lib/cal';
 import { DEFAULT_SETTINGS, mergeSettings, type MyEvent, type Settings } from '../src/lib/store';
@@ -211,6 +211,66 @@ console.log(`year of plans with everything on: max ${maxLen} pending (limit ${IO
   const ny = { ...y, remind: 'eve' as const };
   const plan = eventNotifications(addDays(expect.greg(), -3), 10, [ny], addDays(expect.greg(), -3));
   check(plan.length === 1 && plan[0].body.includes('נר נשמה'), `yahrzeit reminder: ${plan[0]?.body}`);
+}
+
+/* ---- tefillin: which days, which times, "done", and the budget ---- */
+{
+  const day = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
+  const jlmHour = (t: Date) => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: jlm.tz }).format(t));
+  // Shabbat, Yom Tov (incl. Rosh Hashana, Yom Kippur, the diaspora's second days), Chol HaMoed, Tish'a B'Av
+  check(tefillinDay(day(2026, 12, 19), true) === 'none', 'Shabbat: none');
+  check(tefillinDay(day(2026, 12, 18), true) === 'morning', 'a Friday: morning');
+  check(tefillinDay(day(2026, 9, 12), true) === 'none', 'Rosh Hashana: none');
+  check(tefillinDay(day(2026, 9, 13), false) === 'none', 'Rosh Hashana II: none');
+  check(tefillinDay(day(2026, 9, 21), true) === 'none', 'Yom Kippur: none');
+  check(tefillinDay(day(2026, 9, 27), true) === 'cholhamoed', 'Sukkot II in Israel: Chol HaMoed');
+  check(tefillinDay(day(2026, 9, 27), false) === 'none', 'Sukkot II abroad: Yom Tov');
+  check(tefillinDay(day(2026, 10, 2), true) === 'cholhamoed', 'Hoshana Raba: Chol HaMoed');
+  check(tefillinDay(day(2026, 10, 4), true) === 'morning', 'the day after Shmini Atzeret in Israel: morning');
+  check(tefillinDay(day(2026, 10, 4), false) === 'none', 'Simchat Torah abroad: none');
+  check(tefillinDay(day(2026, 7, 23), true) === 'mincha', "Tish'a B'Av: at Mincha");
+  check(tefillinDay(day(2027, 3, 23), true) === 'morning', 'Purim: morning');
+  check(tefillinDay(day(2027, 3, 22), true) === 'morning', "Ta'anit Esther: morning");
+
+  const on: Settings = { ...DEFAULT_SETTINGS, tefillinAlert: true };
+  check(tefillinNotifications(day(2026, 12, 20), 7, jlm, DEFAULT_SETTINGS, day(2026, 12, 20)).length === 0, 'off: nothing');
+  // a week from Sunday 20 Dec 2026 at 00:30: six weekdays, two each
+  const now = new Date(2026, 11, 20, 0, 30);
+  const wk = tefillinNotifications(day(2026, 12, 20), 7, jlm, on, now);
+  check(wk.length === 12, `a week: 6 days × 2 = ${wk.length}`);
+  check(!wk.some((n) => n.at.getDay() === 6), 'nothing on Shabbat');
+  check(wk.every((n) => n.group === 'tefillin' && n.actionType === 'tefillin' && n.extra?.tefillinDay), 'group, button and day');
+  const sun = wk.filter((n) => n.extra?.tefillinDay === '2026-12-20');
+  check(sun.length === 2 && sun[0].at < sun[1].at, 'Sunday: first, then the follow-up');
+  check(jlmHour(sun[0].at) >= 5 && jlmHour(sun[0].at) <= 6, `misheyakir in Jerusalem in winter: ${jlmHour(sun[0].at)}h`);
+  check(sun[1].body.includes(`${TEFILLIN_FOLLOW_MINS} דק׳`), `follow-up text: ${sun[1].body}`);
+  // done today: nothing more today, the rest stay
+  const done = tefillinNotifications(day(2026, 12, 20), 7, jlm, { ...on, tefillinDone: '2026-12-20' }, now);
+  check(done.length === 10 && !done.some((n) => n.extra?.tefillinDay === '2026-12-20'), 'done: today dropped');
+  // no follow-up
+  check(tefillinNotifications(day(2026, 12, 20), 7, jlm, { ...on, tefillinFollowUp: false }, now).length === 6, 'no follow-up: one a day');
+  // a fixed time: at that time on the phone's clock
+  const fixed = tefillinNotifications(day(2026, 12, 20), 1, jlm, { ...on, tefillinAt: 'fixed', tefillinTime: '07:40', tefillinFollowUp: false }, now);
+  check(fixed.length === 1 && fixed[0].at.getHours() === 7 && fixed[0].at.getMinutes() === 40, 'fixed 07:40');
+  // a fixed time after the latest Shema: no follow-up before it
+  const late = tefillinNotifications(day(2026, 12, 20), 1, jlm, { ...on, tefillinAt: 'fixed', tefillinTime: '10:30' }, now);
+  check(late.length === 1, 'late fixed time: no follow-up');
+  // Chol HaMoed Sukkot 5787: Israel default off, abroad default on, and the user's choice wins
+  const chm = day(2026, 9, 29);
+  check(tefillinNotifications(chm, 1, jlm, on, new Date(2026, 8, 29, 0, 30)).length === 0, 'Chol HaMoed in Israel: off by default');
+  check(tefillinNotifications(chm, 1, jlm, { ...on, tefillinCholHamoed: true }, new Date(2026, 8, 29, 0, 30)).length === 2, 'Chol HaMoed in Israel: on by choice');
+  const nyCh = tefillinNotifications(chm, 1, ny, on, new Date(2026, 8, 29, 0, 30));
+  check(nyCh.length === 2 && nyCh[0].body.includes('חול המועד'), 'Chol HaMoed abroad: on by default, says so');
+  // Tish'a B'Av: one reminder, at Mincha Gedola, no follow-up
+  const av = tefillinNotifications(day(2026, 7, 23), 1, jlm, on, new Date(2026, 6, 23, 0, 30));
+  check(av.length === 1 && av[0].title.includes('מנחה') && jlmHour(av[0].at) >= 12 && jlmHour(av[0].at) <= 13, `Tish'a B'Av: ${av[0]?.title} ${av[0] && jlmHour(av[0].at)}h`);
+  // already past: not scheduled
+  check(tefillinNotifications(day(2026, 12, 20), 1, jlm, on, new Date(2026, 11, 20, 13)).length === 0, 'past: nothing');
+  // in the plan, with everything else on: within the budget, and kept
+  const plan = planNotifications({ now, city: jlm, settings: { ...full, tefillinAlert: true }, events: manyEvents });
+  validate('plan with tefillin', plan.list, now);
+  check(plan.tefillin >= 6, `plan keeps tefillin: ${plan.tefillin}`);
+  check(mergeSettings({} as Settings).tefillinAlert === false && mergeSettings({ tefillinAt: 'x' } as unknown as Settings).tefillinAt === 'misheyakir', 'settings defaults');
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -59,6 +59,18 @@ export interface Settings {
   calIn: boolean;
   /** which phone calendars to show; null = all but holiday calendars (src/lib/calsync.ts defaultShown) */
   calInIds: string[] | null;
+  /** native apps: a morning reminder to put on tefillin, on the days they are put on (src/lib/alerts.ts) */
+  tefillinAlert: boolean;
+  /** when: at a zman (misheyakir / sunrise) or at a fixed time of day */
+  tefillinAt: 'misheyakir' | 'sunrise' | 'fixed';
+  /** HH:MM, phone local time, for tefillinAt 'fixed' */
+  tefillinTime: string;
+  /** a second reminder before the latest time for Shema, unless "הנחתי" was tapped */
+  tefillinFollowUp: boolean;
+  /** put on during Chol HaMoed; null = by the place (not in Israel, yes abroad) */
+  tefillinCholHamoed: boolean | null;
+  /** the day (yyyy-mm-dd) "הנחתי" was last tapped: no more tefillin reminders that day */
+  tefillinDone: string | null;
   /** native apps: anonymous usage statistics (src/lib/telemetry.ts); on unless switched off in Settings › פרטיות */
   analytics: boolean;
 }
@@ -93,6 +105,12 @@ export const DEFAULT_SETTINGS: Settings = {
   calOutId: null,
   calIn: false,
   calInIds: null,
+  tefillinAlert: false,
+  tefillinAt: 'misheyakir',
+  tefillinTime: '07:00',
+  tefillinFollowUp: true,
+  tefillinCholHamoed: null,
+  tefillinDone: null,
   analytics: true,
 };
 
@@ -179,6 +197,12 @@ export function mergeSettings(s: Partial<Settings>): Settings {
   // one switch since version 60: syncing my events out also shows the calendar's events in the app
   if (m.calOut) m.calIn = true;
   m.calInIds = Array.isArray(m.calInIds) ? m.calInIds.filter((x) => typeof x === 'string') : null;
+  m.tefillinAlert = m.tefillinAlert === true;
+  if (!['misheyakir', 'sunrise', 'fixed'].includes(m.tefillinAt)) m.tefillinAt = 'misheyakir';
+  if (typeof m.tefillinTime !== 'string' || !/^\d{2}:\d{2}$/.test(m.tefillinTime)) m.tefillinTime = DEFAULT_SETTINGS.tefillinTime;
+  m.tefillinFollowUp = m.tefillinFollowUp !== false;
+  if (typeof m.tefillinCholHamoed !== 'boolean') m.tefillinCholHamoed = null;
+  if (typeof m.tefillinDone !== 'string') m.tefillinDone = null;
   // added in December 2026, on by default: only an explicit "off" keeps it off
   m.analytics = m.analytics !== false;
   return m;

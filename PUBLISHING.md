@@ -76,7 +76,7 @@ Google Play מקבל רק קובץ ‎.aab חתום. קיבלת ממני קוב�
 
 ### 2. רישום האפליקציה
 1. developer.apple.com ← **Certificates, IDs & Profiles** ← **Identifiers** ← **+** ← App IDs. Bundle ID: `com.luachyehudi.app`. לא צריך לסמן Capabilities.
-2. App Store Connect ← **Apps** ← **+** ← New App. פלטפורמה: iOS. שם: **לוח עברי**. כותרת משנה (Subtitle): לוח יהודי. שפה ראשית: Hebrew. Bundle ID: `com.luachyehudi.app`. SKU: `luach-ivri`.
+2. App Store Connect ← **Apps** ← **+** ← New App. פלטפורמה: iOS. שם: **לוח עברי לועזי** (בגרסה 1.0: "לוח עברי"). כותרת משנה (Subtitle): לוח עברי ולועזי, זמני היום. שפה ראשית: Hebrew. Bundle ID: `com.luachyehudi.app`. SKU: `luach-ivri`.
 
 ### 3. בנייה והעלאה
 ב־Actions ← **iOS app** ← **Run workflow**.

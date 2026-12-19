@@ -1,7 +1,9 @@
-# הגשה ל־App Store: "לוח עברי"
+# הגשה ל־App Store: "לוח עברי לועזי"
 
 כל מה שצריך להעתיק ל־App Store Connect, לפי הסדר של המסכים שם.
-כניסה: https://appstoreconnect.apple.com ← Apps ← לוח עברי.
+כניסה: https://appstoreconnect.apple.com ← Apps ← לוח עברי לועזי (Apple ID 6835057431).
+
+המצב: גרסה 1.0 (בנייה 6) בחנות מ־6 בדצמבר 2026. גרסה 1.1 (בנייה 10) הוגשה ב־19 בדצמבר 2026, עם השם החדש.
 
 ---
 
@@ -9,8 +11,8 @@
 
 | שדה | מה כותבים |
 |---|---|
-| Name | `לוח עברי` |
-| Subtitle | `יום הולדת עברי, שבת ויארצייט` (בגרסה 1.0: "לוח יהודי"; משתנה רק עם גרסה חדשה) |
+| Name | `לוח עברי לועזי` (בגרסה 1.0: "לוח עברי") |
+| Subtitle | `לוח עברי ולועזי, זמני היום` (בגרסה 1.0: "לוח יהודי"; השם והכותרת משתנים רק עם גרסה חדשה) |
 | Primary Language | Hebrew |
 | Category › Primary | Reference |
 | Category › Secondary | Lifestyle |
@@ -59,7 +61,15 @@
 
 ---
 
-## 4. iOS App ← גרסה 1.0 (Prepare for Submission)
+## 4. iOS App ← גרסה 1.1 (Prepare for Submission)
+
+### What's New in This Version
+```
+• תזכורת להנחת תפילין, רק בימים שמניחים: לא בשבת ובחג, ובתשעה באב לפני מנחה
+• בחירת שנה עברית נוחה יותר בקביעת אירועים
+• נרות חנוכה דולקים עד ההדלקה של הלילה הבא
+• אפשר לכבות את שיתוף נתוני השימוש האנונימיים בהגדרות ← פרטיות
+```
 
 ### צילומי מסך: iPhone with Dynamic Island (medium display)
 
@@ -69,12 +79,12 @@
 
 ### Promotional Text (עד 170 תווים)
 ```
-חנוכה בחלון שלכם: חנוכייה חיה שנדלקת בשעת ההדלקה, עם הברכות ומעוז צור. וכל השנה: זמני היום המדויקים, שבת, חגים ותאריך עברי.
+תזכורת להנחת תפילין רק בימים שמניחים, זמני היום המדויקים לפי המיקום, שבת וחגים, ותאריך עברי לכל אירוע. בלי פרסומות ובלי הרשמה.
 ```
 
 ### Description (תיאור)
 ```
-לוח עברי הוא לוח שנה עברי ולועזי עם כל זמני היום, בלי פרסומות ובלי הרשמה.
+לוח עברי לועזי הוא לוח שנה עברי ולועזי עם כל זמני היום, בלי פרסומות ובלי הרשמה.
 
 • שמיים חיים: צבע השמיים, השמש והירח לפי המיקום והשעה האמיתיים
 • תאריך עברי ולועזי לכל יום, בתצוגת חודש עברי או לועזי; התאריך העברי מתחלף בשקיעה
@@ -99,9 +109,9 @@
 
 ### Keywords (עד 100 תווים, בלי רווחים אחרי פסיקים)
 ```
-לוח יהודי,זמני היום,זמנים,שבת,הדלקת נרות,חגים,תאריך עברי,חנוכה,ספירת העומר,דף יומי,פרשת השבוע
+לוח יהודי,זמני היום,לועזי,שבת,הדלקת נרות,חגים,תאריך עברי,תפילין,ספירת העומר,דף יומי,פרשת השבוע
 ```
-(השם "לוח עברי" כבר נספר בחיפוש, ולכן הוא לא ברשימה.)
+(המילים שבשם האפליקציה, "לוח עברי לועזי", כבר נספרות בחיפוש. "לועזי" חוזר ברשימה, כפי שהוגש בגרסה 1.1.)
 
 ### שדות נוספים
 
@@ -109,11 +119,11 @@
 |---|---|
 | Support URL | `https://pini236.github.io/hebrew-calendar/support.html` |
 | Marketing URL | ריק (לא חובה) |
-| Version | 1.0 |
+| Version | 1.1 |
 | Copyright | `2026 ` ואחריו השם שלך באנגלית, כמו בחשבון המפתח של אפל |
 
 ### Build
-לוחצים **Add Build** ובוחרים את הבנייה האחרונה: **6** אם היא כבר שם, אחרת 5.
+לוחצים **Add Build** ובוחרים את הבנייה של הגרסה: בגרסה 1.1 זו בנייה **10** (בגרסה 1.0: בנייה 6).
 
 אם נשאלים על הצפנה (Export Compliance), עונים **None of the algorithms mentioned above**.
 
@@ -123,11 +133,11 @@
 - Notes, להעתיק כמו שזה:
 ```
 Hebrew/Jewish calendar with halachic times (zmanim). No account, no ads, no in-app purchases.
-Anonymous usage statistics (app opens, screens and features used, scrubbed error messages, with a random install ID; no personal data, no location, no calendar or event content) are sent to PostHog (EU servers). They can be turned off in Settings › Privacy ("שיתוף נתוני שימוש אנונימיים"). No tracking, no advertising ID.
-Location (optional): used only on the device to compute the day's times for where the user is; the user can instead pick a city from the list in Settings.
-Notifications (optional): local notifications only (Friday candle-lighting reminder, times the user chooses).
-Calendar (optional, Settings › Google Calendar): the user's own events from the "Mine" tab are written into the iOS calendar they pick (e.g. their Google account's calendar), and that calendar's events are shown in the app, read-only. Everything stays in the device's calendar; nothing is sent to us.
-Seasonal screens appear only in their season: Chanukah (December 4–12, 2026) shows an animated chanukiah card on the Today tab.
+New in 1.1: an optional tefillin reminder (Settings › Alerts › Tefillin). It is a local notification on weekdays only (not on Shabbat or Yom Tov) with a "Done" button that cancels that day's second reminder.
+Anonymous usage statistics (app opens, screens and features used, scrubbed error messages, with a random install ID; no personal data, no location, no calendar or event content) are sent to PostHog (EU servers). They can be turned off in Settings › Privacy. No tracking, no advertising ID. The App Privacy section declares this.
+Location (optional): used only on the device to compute the day's times; the user can instead pick a city from the list.
+Notifications (optional): local notifications only, for times the user chooses.
+Calendar (optional, Settings › Google Calendar): the user's own events are written into the iOS calendar they pick, and that calendar's events are shown in the app, read-only. Nothing is sent to us.
 The interface follows the phone's language (Hebrew or English).
 ```
 

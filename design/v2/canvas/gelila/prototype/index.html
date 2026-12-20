@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>גלילה: אב־טיפוס חי של הסרטים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bellefair&family=Noto+Sans+Hebrew:wdth,wght@62.5..100,100..900&display=swap">
+<link rel="stylesheet" href="../project/gelila.css">
+<style>
+  @font-face { font-family: 'Gelila Gershayim'; src: url('../fonts/gelila-gershayim.woff2') format('woff2'); unicode-range: U+05F4; }
+  html, body { margin: 0; height: 100%; background: #E9E9EB; }
+  @media (prefers-color-scheme: dark) { html, body { background: #000; } }
+  #app { width: 100%; max-width: 430px; min-height: 100%; margin: 0 auto; overflow: hidden; display: flex; flex-direction: column; }
+  .top { padding: 8px 20px 0; }
+  .bar { display: flex; gap: 22px; align-items: flex-start; }
+  .bar .sp { flex: 1; }
+  .hd { margin: 4px 0 0; font-family: var(--disp); font-weight: 400; font-size: 60px; line-height: 60px; white-space: nowrap; contain: layout paint; height: 60px; }
+  .hd-year { font-size: 32px; color: var(--mute); margin-inline-start: 6px; }
+  .hd-sub { margin: 6px 0 14px; font-size: 14.5px; line-height: 20px; color: var(--ink2); white-space: nowrap; height: 20px; contain: layout paint; }
+  .rl-row { border-top: 1px solid var(--rule); contain: layout paint; }
+  .rl-h { top: 138px; height: 102px; }
+  .page { flex: 1; padding: 0 20px 28px; }
+  .pg-kick { margin: 14px 0 0; font-size: 14.5px; line-height: 20px; color: var(--argt); font-weight: 600; min-height: 20px; }
+  .pg-title { margin: 0 0 12px; font-size: 22px; line-height: 28px; font-weight: 600; }
+  .pg-sun { margin: 0; padding: 11px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); font-size: 16px; line-height: 22px; color: var(--ink2); }
+  .pg-sun b { color: var(--ink); font-weight: 600; }
+  .pg-rows { list-style: none; margin: 0; padding: 0; }
+  .pg-rows li { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--hair); font-size: 16px; }
+  .pg-rows li span { flex: 1; }
+  .pg-rows li small { font-size: 13px; color: var(--mute); margin-inline-start: 6px; }
+  .pg-rows li b { font-weight: 500; }
+  .pg-rows li.is-holy span { color: var(--argt); }
+  .pg-note { margin: 16px 0 0; font-size: 13px; line-height: 19px; color: var(--mute); }
+  /* the month sheet: the days tape, cut into weeks */
+  .sheet { position: absolute; z-index: 20; inset-inline: 0; bottom: 0; background: var(--bg); display: none; flex-direction: column; overflow: hidden; }
+  .sheet.is-open { display: flex; }
+  .sh-wd { display: grid; grid-template-columns: repeat(7, 1fr); height: 26px; align-items: center; border-top: 1px solid var(--rule); font-size: 11.5px; color: var(--mute); text-align: center; }
+  .sh-wd span:last-child { color: var(--argt); font-weight: 600; }
+  .sh-rows { position: relative; }
+  .sh-row { display: grid; grid-template-columns: repeat(7, 1fr); height: 64px; border-top: 1px solid var(--rule); background: var(--bg); will-change: transform; }
+  .sheet.is-open .sh-row { animation: sh-drop 240ms var(--ease) both; animation-delay: calc(var(--n) * 24ms); }
+  .sheet.is-closing .sh-row { animation: sh-lift 200ms var(--ease) both; animation-delay: calc((5 - var(--n)) * 16ms); }
+  @keyframes sh-drop { from { transform: translateY(calc(var(--n) * -64px - 26px)); } to { transform: none; } }
+  @keyframes sh-lift { from { transform: none; } to { transform: translateY(calc(var(--n) * -64px - 26px)); } }
+  .sc { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 7px; }
+  .sc { text-align: center; }
+  .sc::before { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 5px; background: var(--tick); }
+  .sc b { font-family: var(--disp); font-weight: 400; font-size: 28px; line-height: 28px; }
+  .sc i { font-style: normal; font-size: 11.5px; line-height: 13px; color: var(--mute); }
+  .sc em { font-style: normal; font-size: 10.5px; line-height: 12px; font-weight: 600; height: 12px; display: flex; gap: 2px; align-items: center; }
+  .sc.is-out b, .sc.is-out i { color: var(--mute); opacity: .55; }
+  .sc.is-shab b, .sc.is-yt b { color: var(--argt); }
+  .sc.is-sel::after { content: ''; position: absolute; bottom: 0; left: 8px; right: 8px; height: 3px; background: var(--arg); }
+  .sc.is-today::before { width: 1.5px; height: 8px; background: var(--arg); }
+  .sh-foot { border-top: 1px solid var(--rule); padding: 12px 20px; display: flex; gap: 22px; align-items: center; }
+  .sh-foot p { margin: 0; flex: 1; font-size: 15px; line-height: 21px; }
+  .sh-foot p small { display: block; font-size: 13px; color: var(--mute); }
+  @media (prefers-reduced-motion: reduce) { .sheet.is-open .sh-row, .sheet.is-closing .sh-row { animation: none; } }
+  .perf { position: fixed; z-index: 99; bottom: 6px; left: 6px; font: 11px/1.3 ui-monospace, monospace; color: #fff; background: rgba(0, 0, 0, .7); padding: 3px 6px; display: none; direction: ltr; }
+  .perf.is-on { display: block; }
+</style>
+</head>
+<body>
+<div class="gl" dir="rtl" id="app">
+  <header class="top">
+    <div class="bar">
+      <button class="hang is-strong" type="button"><span>ירושלים</span></button>
+      <span class="sp"></span>
+      <button class="hang" type="button" id="btn-month"><span>חודש</span></button>
+      <button class="hang" type="button" id="btn-theme"><span>כהה</span></button>
+    </div>
+    <h1 class="hd"><span class="hd-heb" id="hd-heb"></span><span class="hd-year" id="hd-year"></span></h1>
+    <p class="hd-sub" id="hd-sub"></p>
+  </header>
+  <div class="tapes" id="tapes" tabindex="0" role="group" aria-label="סרטי הזמן: חודשים, ימים ושעות">
+    <div class="tp tp-m">
+      <div class="m-in" id="m-in" aria-hidden="true"><div class="m-in-strip" id="m-in-strip"></div></div>
+      <button class="m-dock is-past" type="button" aria-label="חזרה להיום"><svg viewBox="0 0 8 12"><path d="M0 0v12l8-6z"/></svg></button>
+      <button class="m-dock is-future" type="button" aria-label="חזרה להיום"><svg viewBox="0 0 8 12"><path d="M0 0v12l8-6z"/></svg></button>
+    </div>
+    <div class="tp tp-d">
+      <div class="tp-d-scroll" id="d-scroll"><div class="d-strip" id="d-strip" role="list"></div></div>
+      <button class="d-end is-prev" type="button" id="wk-prev" aria-label="שבוע אחורה"><svg viewBox="0 0 9 16"><path d="M1 1l7 7-7 7"/></svg></button>
+      <button class="d-end is-next" type="button" id="wk-next" aria-label="שבוע קדימה"><svg viewBox="0 0 9 16"><path d="M1 1l7 7-7 7"/></svg></button>
+    </div>
+    <div class="tp tp-h">
+      <div class="tp-h-scroll" id="h-scroll"><div class="h-strip" id="h-strip"></div></div>
+    </div>
+    <div class="rl rl-m"></div><div class="rl rl-d"></div><div class="rl-bar"></div><div class="rl rl-h"></div>
+  </div>
+  <div class="rl-row"><p class="rl-txt"><b class="num" id="rl-time"></b><span id="rl-text"></span></p><button class="hang is-arg rl-back" type="button" id="rl-back" hidden><span></span></button></div>
+  <main class="page" id="page"></main>
+  <section class="sheet" id="sheet" aria-label="יריעת החודש"></section>
+</div>
+<div class="perf" id="perf"></div>
+<script src="../project/gelila-data.js"></script>
+<script src="../project/gelila.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = window.GELILA, D = G.data, Q = new URLSearchParams(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var app = $('app');
+  if (Q.get('theme') === 'dark' || (!Q.get('theme') && matchMedia('(prefers-color-scheme: dark)').matches)) app.classList.add('dark');
+
+  /* the clock of the place: Jerusalem, whatever the phone's own zone is */
+  var fmt = new Intl.DateTimeFormat('en-CA', { timeZone: D.tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  var fixed = Q.get('now'), t0 = Date.now(), frozen = Q.get('freeze') === '1';
+  function now() {
+    var p = {}, src = fixed ? new Date(new Date(fixed + ':00Z').getTime() + (frozen ? 0 : Date.now() - t0)) : new Date();
+    (fixed ? new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }) : fmt).formatToParts(src).forEach(function (x) { p[x.type] = x.value; });
+    var i = G.clamp(G.idx(p.year + '-' + p.month + '-' + p.day));
+    return i * 1440 + (+p.hour) * 60 + (+p.minute) + (+p.second) / 60;
+  }
+  var today = Math.floor(now() / 1440);
+
+  /* a few sample events of the user, so that the tape has something of "mine" on it */
+  var events = {};
+  [['2026-12-22', 'var(--e-blue)', ''], ['2026-12-29', 'var(--e-orange)', ''], ['2027-01-02', 'var(--e-purple)', ''], ['2027-01-07', 'var(--e-green)', ''], ['2026-12-16', 'var(--e-teal)', ' is-phone']].forEach(function (e) {
+    var i = G.idx(e[0]); if (i >= 0 && i < G.N) (events[i] = events[i] || []).push({ c: e[1], cls: 'ev' + e[2] });
+  });
+
+  /* markup from the view models: once for the months and days tapes, and again for the hours window when the day changes */
+  var mt = G.monthsTape({ today: today });
+  var tapes = $('tapes');
+  tapes.style.setProperty('--m-width', mt.width + 'px'); tapes.style.setProperty('--m-shab', mt.shab + 'px');
+  $('m-in-strip').innerHTML = '<div class="m-strip"><div class="m-ticks"></div></div><div class="m-strip m-labels">' +
+    mt.top.map(function (l) { return '<span class="m-heb" style="inset-inline-start:' + l.x + 'px"><span>' + esc(l.t) + '</span></span>'; }).join('') +
+    mt.bot.map(function (l) { return '<span class="m-greg" style="inset-inline-start:' + l.x + 'px"><span>' + esc(l.t) + '</span></span>'; }).join('') +
+    '<svg class="m-hand" viewBox="0 0 12 8" style="inset-inline-start:' + mt.hand.x + 'px"><path d="M0 0h12L6 8z"/></svg></div>' + new Array(G.N + 1).join('<i></i>');
+  $('d-strip').innerHTML = G.dayCells(0, G.N, { today: today, events: events }).map(function (c) {
+    return '<button type="button" role="listitem" class="' + c.cls + '" data-i="' + c.i + '" aria-label="' + esc(c.label) + '"><span class="dc-w">' + c.w + '</span><span class="dc-h">' + c.h + '</span><span class="dc-g">' + c.g + '</span><span class="dc-x">' + (c.x ? '<bdi>' + c.x + '</bdi>' : '') + '</span><span class="dc-e">' + c.evs.map(function (e) { return '<i class="' + e.cls + '" style="--c:' + e.c + '"></i>'; }).join('') + '</span></button>';
+  }).join('');
+
+  function renderHours(center, done) {
+    var a = Math.max(0, center - 4), b = Math.min(G.N, center + 5), h = G.hoursTape(a, b, { now: now() });
+    $('h-strip').style.setProperty('--h-width', h.width + 'px');
+    $('h-strip').innerHTML = '<div class="h-in"><div class="h-deck"></div>' +
+      h.nights.map(function (s) { return '<i class="h-night" style="inset-inline-start:' + s.x.toFixed(1) + 'px;width:' + s.w.toFixed(1) + 'px"></i>'; }).join('') +
+      h.dusks.map(function (s) { return '<i class="h-dusk" style="inset-inline-start:' + s.x.toFixed(1) + 'px;width:' + s.w.toFixed(1) + 'px"></i>'; }).join('') +
+      '<div class="h-nums">' + h.hrs.map(function (n) { return '<span class="' + n.cls + '"><span>' + n.t + '</span></span>'; }).join('') + '</div>' +
+      '<svg class="h-ticks" viewBox="0 0 ' + h.width + ' 9" preserveAspectRatio="none"><path d="' + h.ticks + '"/></svg>' +
+      h.days.map(function (n) { return '<span class="' + n.cls + '" style="inset-inline-start:' + n.x.toFixed(1) + 'px">' + esc(n.t) + '</span>'; }).join('') +
+      h.labels.map(function (l) { return '<div class="' + l.cls + '" style="inset-inline-start:' + l.x.toFixed(1) + 'px"><i class="zl-pole"></i><span class="zl-t"><span class="zl-n">' + esc(l.name) + '</span><b class="num">' + l.t + '</b></span></div>'; }).join('') +
+      (h.now ? '<i class="h-now" style="inset-inline-start:' + h.now.x.toFixed(1) + 'px"></i>' : '') + '</div>';
+    done();
+  }
+
+  var hdHeb = $('hd-heb'), hdYear = $('hd-year'), hdSub = $('hd-sub'), lastDay = -1;
+  function onDay(i) {
+    if (i === lastDay) return; lastDay = i;
+    hdHeb.textContent = G.hebDate(i); hdYear.textContent = G.heb(i).mo.yname;
+    var wk = G.weekName(i);
+    hdSub.textContent = G.dayName(i) + ' · ' + G.gregDate(i) + (wk ? ' · ' + wk : '');
+  }
+  var rlTime = $('rl-time'), rlText = $('rl-text'), rlBack = $('rl-back'), lastRow = '';
+  function onTime(abs, following, scrubbed) {
+    var st = api ? api.state() : { sel: today }, r = G.lineRow(st.sel, abs, now(), following, scrubbed), k = r.time + '|' + r.text + '|' + r.back;
+    if (k === lastRow) return; lastRow = k;
+    rlTime.textContent = r.time; rlText.textContent = (r.time ? ' · ' : '') + r.text;
+    rlBack.hidden = !r.back; rlBack.firstChild.textContent = r.back;
+  }
+  function onRest(i) {
+    var r = G.rec(i), rows = G.mainRows(i), its = (r.it || []).map(function (x) { return x[1]; });
+    var kick = r.c != null ? (G.wd(i) === 5 ? 'שבת · נכנסת ' + (i === today ? 'היום' : 'ביום הזה') : 'החג · נכנס ' + (i === today ? 'היום' : 'ביום הזה')) : G.isHoly(i) ? (G.wd(i) === 6 ? 'שבת קודש' : 'יום טוב') : '';
+    $('page').innerHTML = '<p class="pg-kick">' + esc(kick) + '</p><h2 class="pg-title">' + esc(its.join(' · ') || G.weekName(i) || G.dayName(i)) + '</h2>' +
+      '<p class="pg-sun">הנץ החמה <b class="num">' + G.t(r.z[2]) + '</b> · שקיעה <b class="num">' + G.t(r.z[11]) + '</b></p>' +
+      '<ul class="pg-rows">' + rows.map(function (x) { return '<li class="' + (x.holy ? 'is-holy' : '') + '"><span>' + esc(x.name) + (x.hint ? '<small>' + esc(x.hint) + '</small>' : '') + '</span><b class="num">' + G.t(x.m) + '</b></li>'; }).join('') + '</ul>' +
+      '<p class="pg-note">אב־טיפוס של הסרטים: הזמנים של ' + esc(D.place) + ', מחושבים בספריות של האפליקציה. גררו את סרט הימים, את סרט החודשים או את סרט השעות; "חודש" פורש את הסרט ליריעה.</p>';
+  }
+
+  var api = G.mount(app, { now: now, onDay: onDay, onTime: onTime, onRest: onRest, renderHours: renderHours, start: Q.get('day') ? G.idx(Q.get('day')) : null, noTimeline: Q.get('timeline') === '0' });
+  window.__gelila = api;
+
+  $('wk-prev').onclick = function () { api.week(-1); };
+  $('wk-next').onclick = function () { api.week(1); };
+  rlBack.onclick = function () { api.goNow(); };
+  Array.prototype.forEach.call(document.querySelectorAll('.m-dock'), function (b) { b.onclick = function () { api.goNow(); }; });
+  $('btn-theme').onclick = function () { var d = app.classList.toggle('dark'); this.firstChild.textContent = d ? 'בהיר' : 'כהה'; };
+  $('btn-theme').firstChild.textContent = app.classList.contains('dark') ? 'בהיר' : 'כהה';
+
+  /* the days tape unrolls into the month sheet, and rolls back with the chosen day on the line */
+  var sheet = $('sheet'), sheetSel = -1;
+  function openSheet() {
+    var st = api.state(), h = G.heb(st.sel), a = h.mo.i, b = h.mo.i + h.mo.len; sheetSel = st.sel;
+    var rows = G.sheet(Math.max(0, a), Math.min(G.N, b), { today: st.today, sel: st.sel, events: events });
+    var top = tapes.getBoundingClientRect().top - app.getBoundingClientRect().top + 40;
+    sheet.style.top = top + 'px';
+    sheet.innerHTML = '<div class="sh-wd">' + D.tables.weekdaysShort.map(function (w, k) { return '<span>' + (k === 6 ? 'שבת' : w) + '</span>'; }).join('') + '</div><div class="sh-rows">' +
+      rows.map(function (r) { return '<div class="sh-row" style="--n:' + r.n + ';z-index:' + (9 - r.n) + '">' + r.cells.map(function (c) { return c.i < 0 ? '<span class="sc is-void"></span>' : '<button type="button" class="' + c.cls + '" data-i="' + c.i + '"><b>' + c.h + '</b><i>' + c.g + '</i><em>' + (c.x ? '<bdi>' + c.x + '</bdi>' : '') + c.evs.map(function (e) { return '<i class="' + e.cls + '" style="--c:' + e.c + '"></i>'; }).join('') + '</em></button>'; }).join('') + '</div>'; }).join('') +
+      '</div><div class="sh-foot"><p id="sh-sum"></p><button class="hang is-strong" type="button" id="sh-go"><span>סדר היום</span></button></div>';
+    sheet.classList.remove('is-closing'); sheet.classList.add('is-open');
+    sum(); $('btn-month').firstChild.textContent = 'חזרה';
+    $('sh-go').onclick = closeSheet;
+  }
+  function sum() { var r = G.rec(sheetSel); $('sh-sum').innerHTML = esc(G.dayName(sheetSel) + ' · ' + G.hebDate(sheetSel) + ' · ' + G.gregDate(sheetSel, false)) + '<small>' + esc((r.it || []).map(function (x) { return x[1]; }).join(' · ') || G.weekName(sheetSel)) + '</small>'; }
+  function closeSheet() {
+    api.goTo(sheetSel, false);
+    sheet.classList.add('is-closing'); $('btn-month').firstChild.textContent = 'חודש';
+    setTimeout(function () { sheet.classList.remove('is-open', 'is-closing'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 290);
+  }
+  sheet.addEventListener('click', function (e) {
+    var c = e.target.closest('.sc'); if (!c || !c.dataset.i) return;
+    var old = sheet.querySelector('.sc.is-sel'); if (old) old.classList.remove('is-sel');
+    c.classList.add('is-sel'); sheetSel = +c.dataset.i; sum();
+  });
+  $('btn-month').onclick = function () { sheet.classList.contains('is-open') ? closeSheet() : openSheet(); };
+  window.__sheet = { open: openSheet, close: closeSheet };
+
+  /* ?fps=1 shows the frame times on the screen, for a test on a real phone */
+  if (Q.get('fps') === '1') {
+    var el = $('perf'), last = performance.now(), buf = [], worst = 0; el.classList.add('is-on');
+    (function loop(t) {
+      var dt = t - last; last = t; buf.push(dt); if (buf.length > 120) buf.shift(); if (dt > worst) worst = dt;
+      if (buf.length % 30 === 0) { var avg = buf.reduce(function (a, b) { return a + b; }, 0) / buf.length; el.textContent = (1000 / avg).toFixed(0) + ' fps · worst ' + worst.toFixed(0) + ' ms · ' + (api.state().timeline ? 'scroll-timeline' : 'js'); worst = 0; }
+      requestAnimationFrame(loop);
+    })(last);
+  }
+})();
+</script>
+</body>
+</html>

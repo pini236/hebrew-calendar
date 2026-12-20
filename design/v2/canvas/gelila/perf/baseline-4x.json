@@ -1,0 +1,172 @@
+{
+ "date": "2026-12-20T06:13:48.127Z",
+ "browser": "Chromium 158.0.8127.88, headless, software rendering (no GPU)",
+ "viewport": "390x844 @2x, touch",
+ "cpuThrottle": 4,
+ "results": [
+  {
+   "scenario": "days-flicks",
+   "throttle": 4,
+   "follow": "baseline",
+   "dayFrom": 0,
+   "dayTo": 0,
+   "seconds": 9.33,
+   "compositor": {
+    "vsyncs": 556,
+    "presented": 156,
+    "partial": 0,
+    "dropped": 0,
+    "idle": 400,
+    "checkerboarded": 0,
+    "droppedPct": 0,
+    "frameTimes": {
+     "n": 149,
+     "mean": 22.49,
+     "p50": 16.73,
+     "p95": 37.61,
+     "p99": 48.64,
+     "max": 48.7,
+     "over20": 48,
+     "over34": 22,
+     "over50": 0
+    },
+    "fps": 44.46
+   },
+   "main": {
+    "n": 555,
+    "mean": 16.82,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 33.3,
+    "over20": 5,
+    "over34": 0,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "days-drag",
+   "throttle": 4,
+   "follow": "baseline",
+   "dayFrom": 0,
+   "dayTo": 0,
+   "seconds": 5.31,
+   "compositor": {
+    "vsyncs": 310,
+    "presented": 246,
+    "partial": 0,
+    "dropped": 0,
+    "idle": 64,
+    "checkerboarded": 0,
+    "droppedPct": 0,
+    "frameTimes": {
+     "n": 246,
+     "mean": 19.26,
+     "p50": 16.7,
+     "p95": 33.67,
+     "p99": 35,
+     "max": 48.2,
+     "over20": 38,
+     "over34": 10,
+     "over50": 0
+    },
+    "fps": 51.92
+   },
+   "main": {
+    "n": 318,
+    "mean": 16.72,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 33.3,
+    "over20": 1,
+    "over34": 0,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "days-throw",
+   "throttle": 4,
+   "follow": "baseline",
+   "dayFrom": 0,
+   "dayTo": 0,
+   "seconds": 4.49,
+   "compositor": {
+    "vsyncs": 267,
+    "presented": 127,
+    "partial": 0,
+    "dropped": 0,
+    "idle": 140,
+    "checkerboarded": 0,
+    "droppedPct": 0,
+    "frameTimes": {
+     "n": 127,
+     "mean": 18.14,
+     "p50": 16.66,
+     "p95": 32.55,
+     "p99": 34.88,
+     "max": 45.41,
+     "over20": 12,
+     "over34": 4,
+     "over50": 0
+    },
+    "fps": 55.13
+   },
+   "main": {
+    "n": 270,
+    "mean": 16.67,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 16.8,
+    "over20": 0,
+    "over34": 0,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "hours-midnight",
+   "throttle": 4,
+   "follow": "baseline",
+   "dayFrom": 0,
+   "dayTo": 0,
+   "seconds": 5.76,
+   "compositor": {
+    "vsyncs": 250,
+    "presented": 192,
+    "partial": 0,
+    "dropped": 0,
+    "idle": 58,
+    "checkerboarded": 0,
+    "droppedPct": 0,
+    "frameTimes": {
+     "n": 192,
+     "mean": 18.82,
+     "p50": 16.69,
+     "p95": 33.64,
+     "p99": 35.83,
+     "max": 68.78,
+     "over20": 24,
+     "over34": 5,
+     "over50": 1
+    },
+    "fps": 53.13
+   },
+   "main": {
+    "n": 346,
+    "mean": 16.67,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "over20": 0,
+    "over34": 0,
+    "over50": 0
+   },
+   "errors": []
+  }
+ ]
+}

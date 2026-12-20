@@ -1,0 +1,168 @@
+/* גלילה: the shared stylesheet of the canvas and of the live prototype.
+   Black fire on white fire, and one thread of argaman. No cards, no shadows, radius 0: what separates is a rule. */
+
+.gl {
+  --bg: #FFFFFF; --raised: #F4F4F5;
+  --ink: #0B0B0C; --ink2: #3F3F45; --mute: #66666D;
+  --rule: rgba(11, 11, 12, .9); --hair: rgba(11, 11, 12, .16); --tick: rgba(11, 11, 12, .45);
+  --arg: #7A1F45; --argt: #7A1F45; --args: #F5EEF1; --del: #B3261E;
+  --e-blue: #2456C8; --e-green: #1E7A4C; --e-orange: #C2560F; --e-teal: #0E7C86; --e-purple: #6746C4; --e-mustard: #8F6B00;
+  --disp: 'Gelila Gershayim', 'Bellefair', 'Noto Serif Hebrew', serif;
+  --text: 'Noto Sans Hebrew', 'Noto Sans', system-ui, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --line: 110px;   /* the reading line, measured from the edge where time begins */
+  --dir: 1;        /* 1: Hebrew, the future is on the left. -1: English, mirrored */
+  --rem: 16px;     /* the page scales with the text size setting; the tapes never do */
+  position: relative; box-sizing: border-box;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--text); font-size: var(--rem); line-height: 1.375;
+  font-variant-numeric: tabular-nums; font-feature-settings: 'kern';
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+.gl *, .gl *::before, .gl *::after { box-sizing: border-box; }
+.gl.dark {
+  --bg: #0A0A0B; --raised: #1A1A1C;
+  --ink: #F3F3F4; --ink2: #C2C2C8; --mute: #8D8D95;
+  --rule: rgba(243, 243, 244, .9); --hair: rgba(243, 243, 244, .18); --tick: rgba(243, 243, 244, .5);
+  --arg: #C4527E; --argt: #EFA3C0; --args: #1D1217; --del: #F2867E;
+  --e-blue: #7FA2F2; --e-green: #62C592; --e-orange: #F29A5B; --e-teal: #56C5CF; --e-purple: #A995F0; --e-mustard: #D8B24A;
+}
+.gl.large { --rem: 18px; }
+.gl.xlarge { --rem: 21px; }
+.gl[dir='ltr'] { --dir: -1; }
+:where(.gl) :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 0; text-align: start; }
+:where(.gl) :where(a) { color: inherit; text-decoration: none; }
+.gl :focus-visible { outline: 2px solid var(--arg); outline-offset: 2px; }
+.gl bdi, .gl .num { unicode-bidi: isolate; direction: ltr; }
+
+/* ---------- the tapes ---------- */
+
+.tapes { position: relative; timeline-scope: --gl-days, --gl-months; user-select: none; -webkit-user-select: none; }
+.tp { position: relative; border-top: 1px solid var(--rule); overflow: hidden; }
+.tp-m { height: 40px; }
+.tp-d { height: 98px; }
+.tp-h { height: 70px; }
+.tapes-end { border-top: 1px solid var(--rule); }
+
+/* the reading line: it passes behind the words of the tapes, and stops for the day it reads */
+.rl { position: absolute; z-index: 1; inset-inline-start: calc(var(--line) - .75px); width: 1.5px; background: var(--arg); pointer-events: none; }
+.rl-m { top: 0; height: 41px; }
+.rl-d { top: 41px; height: 8px; }
+.rl-h { top: 139px; height: 71px; }
+.rl-bar { position: absolute; z-index: 3; top: 134px; inset-inline-start: calc(var(--line) - 20px); width: 40px; height: 3px; background: var(--arg); pointer-events: none; }
+
+/* months: 9px a day. The Hebrew scale hangs from the top rule, the civil one stands on the bottom.
+   The tape is a scroller of the system in its own right. While the days tape leads, its strips follow on the compositor
+   (scroll-timeline of the days tape); while a finger is on the months, the days strip follows the months the same way. */
+@property --m0 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --d0 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.m-in { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; scroll-timeline: --gl-months inline; cursor: grab; }
+.m-in::-webkit-scrollbar { display: none; }
+.m-in-strip { position: relative; display: flex; width: max-content; height: 100%; padding-inline-end: calc(100% - 9px); overflow: clip; }
+.m-in-strip > i { flex: 0 0 9px; scroll-snap-align: start; }
+.m-strip { position: absolute; top: 0; bottom: 0; inset-inline-start: var(--line); width: 0; will-change: transform; }
+.m-labels { z-index: 2; }
+.tapes.has-timeline .m-strip { animation: gl-m linear both; animation-timeline: --gl-days; }
+.tapes.has-timeline.is-mdrive .m-strip { animation: none; }
+.tapes.has-timeline.is-mdrive .d-strip { animation: gl-d linear both; animation-timeline: --gl-months; }
+@keyframes gl-m { from { transform: translateX(calc(var(--dir) * (0px - var(--m0)))); } to { transform: translateX(calc(var(--dir) * (var(--m-travel) - var(--m0)))); } }
+@keyframes gl-d { from { transform: translateX(calc(var(--dir) * (0px - var(--d0)))); } to { transform: translateX(calc(var(--dir) * (var(--d-travel) - var(--d0)))); } }
+.m-ticks { position: absolute; top: 0; inset-inline-start: 0; height: 7px; width: var(--m-width);
+  background-image: repeating-linear-gradient(to left, var(--rule) 0 1px, transparent 1px 63px), repeating-linear-gradient(to left, var(--tick) 0 1px, transparent 1px 9px);
+  background-size: 100% 7px, 100% 4px; background-repeat: no-repeat; background-position: calc(-1 * var(--m-shab)) 0, 0 0; }
+.gl[dir='ltr'] .m-ticks { background-image: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 63px), repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 9px); background-position: var(--m-shab) 0, 0 0; }
+.m-heb, .m-greg { position: absolute; white-space: nowrap; border-inline-start: 1px solid var(--rule); padding-inline-start: 5px; }
+.m-heb { top: 0; height: 23px; padding-top: 7px; font-size: 13px; line-height: 16px; font-weight: 600; }
+.m-heb span, .m-greg span { background: var(--bg); padding-inline-end: 4px; }
+.m-greg { bottom: 0; height: 15px; border-color: var(--tick); font-size: 11px; line-height: 13px; color: var(--mute); }
+.m-heb.is-other { font-weight: 400; color: var(--mute); border-color: var(--tick); }
+.m-hand { position: absolute; top: 0; width: 12px; height: 8px; margin-inline-start: -6px; fill: var(--arg); }
+.tapes.is-drag .m-in, .tapes.is-drag .tp-d-scroll, .tapes.is-mdrive .tp-d-scroll { scroll-snap-type: none; }
+.tapes.is-drag .m-in, .tapes.is-drag .tp-d-scroll, .tapes.is-drag .tp-h-scroll { cursor: grabbing; }
+.m-dock { position: absolute; z-index: 5; top: 0; height: 100%; width: 28px; display: none; align-items: flex-start; justify-content: center; padding-top: 2px; background: var(--bg); }
+.m-dock svg { width: 8px; height: 12px; fill: var(--arg); }
+.m-dock.is-past { inset-inline-start: 0; }
+.m-dock.is-future { inset-inline-end: 0; }
+.tapes.today-past .m-dock.is-past, .tapes.today-future .m-dock.is-future { display: flex; }
+.gl[dir='rtl'] .m-dock.is-future svg, .gl[dir='ltr'] .m-dock.is-past svg { transform: scaleX(-1); }
+
+/* days: 44px a day, the system's own scrolling and snapping */
+.tp-d-scroll { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline-end: calc(100% - 2 * var(--line)); scrollbar-width: none; overscroll-behavior-x: contain; scroll-timeline: --gl-days inline; cursor: grab; }
+.tp-d-scroll::-webkit-scrollbar { display: none; }
+.d-strip { display: flex; width: max-content; height: 100%; overflow: clip; padding-inline: calc(var(--line) - 22px) calc(100% - var(--line) - 22px);
+  background: repeating-linear-gradient(to left, transparent 0 21px, var(--tick) 21px 22px, transparent 22px 44px) no-repeat content-box; background-size: 100% 7px; }
+.gl[dir='ltr'] .d-strip { background-image: repeating-linear-gradient(to right, transparent 0 21px, var(--tick) 21px 22px, transparent 22px 44px); }
+.dc { flex: 0 0 44px; width: 44px; min-width: 0; height: 97px; display: flex; flex-direction: column; align-items: center; scroll-snap-align: center; text-align: center; cursor: inherit;
+  --yt: linear-gradient(transparent, transparent); --td: linear-gradient(transparent, transparent);
+  background: var(--td) no-repeat 50% 0 / 2px 9px, var(--yt) no-repeat 50% 2px / 38px 1px; }
+.dc-w { margin-top: 9px; font-size: 11.5px; line-height: 13px; height: 13px; color: var(--mute); white-space: nowrap; }
+.dc-h { font-family: var(--disp); font-size: 28px; line-height: 32px; height: 32px; margin-top: 1px; white-space: nowrap; transform-origin: 50% 60%; transition: transform .18s var(--ease); }
+.dc-g { font-size: 12.5px; line-height: 13px; height: 13px; color: var(--mute); margin-top: 1px; }
+.dc-x { height: 13px; margin-top: 3px; font-size: 12px; line-height: 13px; font-weight: 600; white-space: nowrap; }
+.dc-e { display: flex; gap: 2px; align-items: center; justify-content: center; height: 5px; margin-top: 2px; }
+.dc.is-past .dc-h, .dc.is-past .dc-x { color: var(--mute); }
+.dc.is-shab .dc-w { color: var(--argt); font-weight: 600; }
+.dc.is-shab .dc-h, .dc.is-yt .dc-h, .dc.is-yt .dc-w { color: var(--argt); }
+.dc.is-yt { --yt: linear-gradient(var(--rule), var(--rule)); }
+.dc.is-today { --td: linear-gradient(var(--arg), var(--arg)); }
+.dc.is-sel .dc-h { transform: scale(1.2); }
+.dc.is-sel .dc-g { color: var(--ink2); }
+.dc.is-greg .dc-h { font-size: 27px; }
+.ev { display: block; width: 12px; height: 3px; background: var(--c, var(--ink)); }
+.ev.is-phone { height: 5px; background: none; border: 1.5px solid var(--c, var(--ink)); }
+.d-end { position: absolute; z-index: 4; top: 0; bottom: 0; width: 44px; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+.d-end.is-prev { inset-inline-start: 0; border-inline-end: 1px solid var(--hair); }
+.d-end.is-next { inset-inline-end: 0; border-inline-start: 1px solid var(--hair); }
+.d-end svg { width: 9px; height: 16px; fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.gl[dir='rtl'] .d-end.is-next svg, .gl[dir='ltr'] .d-end.is-prev svg { transform: scaleX(-1); }
+
+/* hours: 52px an hour. The clock above, the day's zmanim hanging below it, and the night along the bottom edge */
+.tp-h-scroll { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; }
+.tp-h-scroll::-webkit-scrollbar { display: none; }
+.h-strip { position: relative; height: 100%; box-sizing: content-box; padding-inline: var(--line) calc(100% - var(--line)); width: var(--h-width); }
+.h-in { position: absolute; top: 0; bottom: 0; inset-inline-start: var(--line); width: var(--h-width);
+  background-image: repeating-linear-gradient(to left, var(--tick) 0 1px, transparent 1px 52px), repeating-linear-gradient(to left, var(--hair) 0 1px, transparent 1px 13px);
+  background-size: 100% 6px, 100% 3px; background-repeat: no-repeat; }
+.gl[dir='ltr'] .h-in { background-image: repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 52px), repeating-linear-gradient(to right, var(--hair) 0 1px, transparent 1px 13px); }
+.h-nums { position: absolute; z-index: 2; top: 6px; inset-inline-start: 0; display: flex; height: 13px; }
+.h-n { flex: 0 0 52px; font-size: 11.5px; line-height: 13px; color: var(--mute); }
+.h-n span { background: var(--bg); padding-inline: 4px 3px; }
+.h-n.is-zero { color: var(--ink); font-weight: 600; }
+.h-ticks { position: absolute; top: 0; left: 0; height: 9px; width: var(--h-width); fill: none; stroke: var(--tick); stroke-width: 1; }
+.h-deck { position: absolute; top: 20px; inset-inline: 0; height: 1px; background: var(--hair); }
+.zl { position: absolute; z-index: 2; top: 0; width: 0; }
+.zl::before { content: ''; position: absolute; top: 0; inset-inline-start: -.75px; width: 1.5px; height: 5px; background: var(--ink); }
+.zl-pole { position: absolute; top: 20px; inset-inline-start: -.75px; width: 1.5px; height: 15px; background: var(--ink); }
+.zl.r1 .zl-pole { height: 29px; }
+.zl-t { position: absolute; top: 22px; inset-inline-start: 0; padding-inline: 5px 4px; white-space: nowrap; font-size: 12.5px; line-height: 13px; font-weight: 600; font-stretch: 88%; background: var(--bg); }
+.zl.r1 .zl-t { top: 36px; }
+.zl-n { margin-inline-end: 4px; }
+.zl-t b { font-weight: 500; font-stretch: 100%; }
+.zl.is-past .zl-t { inset-inline-start: auto; inset-inline-end: 0; color: var(--mute); }
+.zl.is-past .zl-pole, .zl.is-past::before { background: var(--mute); }
+.zl.is-holy .zl-t { color: var(--argt); }
+.zl-flag { position: absolute; top: 9px; inset-inline-start: .75px; width: 8px; height: 8px; fill: var(--ink); }
+.h-night { position: absolute; bottom: 0; height: 4px; background: var(--ink); }
+.h-dusk { position: absolute; bottom: 0; height: 4px; background-image: repeating-linear-gradient(to left, var(--ink) 0 2px, transparent 2px 5px); }
+.h-day { position: absolute; z-index: 2; bottom: 5px; padding-inline: 5px 4px; white-space: nowrap; font-size: 11px; line-height: 13px; color: var(--mute); border-inline-start: 1px solid var(--tick); background: var(--bg); }
+.h-day.is-heb { color: var(--ink2); font-weight: 600; border-color: var(--ink); }
+.h-day.is-holy { color: var(--argt); }
+.h-now { position: absolute; z-index: 3; top: 0; width: 1.5px; height: 6px; margin-inline-start: -.75px; background: var(--arg); }
+
+/* the row the line reads into */
+.rl-row { position: relative; height: 44px; display: flex; align-items: center; padding-inline: calc(var(--line) + 9px) 20px; font-size: 14.5px; line-height: 20px; color: var(--ink2); }
+.rl-txt { margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-row b { font-weight: 600; color: var(--argt); }
+.rl-row .rl-back { position: absolute; inset-inline-start: 20px; top: 0; }
+
+/* a button is a word hanging from a short rule */
+.hang { display: inline-flex; align-items: flex-end; min-height: 44px; padding-bottom: 9px; }
+.hang > span { border-top: 1px solid var(--ink2); padding-top: 3px; font-size: 14.5px; line-height: 1.2; color: var(--ink2); white-space: nowrap; }
+.hang.is-strong > span { border-top-color: var(--ink); color: var(--ink); font-weight: 700; }
+.hang.is-arg > span { border-top-color: var(--arg); color: var(--argt); font-weight: 600; }
+.block { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; background: var(--ink); color: var(--bg); font-size: calc(var(--rem) * 1); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-h { transition: none; }
+}

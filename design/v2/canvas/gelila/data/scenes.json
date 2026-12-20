@@ -1,0 +1,4513 @@
+{
+ "weekday": {
+  "key": "2026-12-16",
+  "weekday": "רביעי",
+  "weekdayEn": "Wednesday",
+  "greg": "16 בדצמבר 2026",
+  "gregEn": "December 16, 2026",
+  "heb": "ו׳ טבת תשפ״ז",
+  "hebEn": "6 Tevet 5787",
+  "hebDay": "ו׳",
+  "hebMonth": "טבת",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:15",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:38",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:32",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:27",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:03",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:29",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:53",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:34",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "12:00",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "14:32",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "15:35",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "16:37",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "17:17",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "17:50",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:34",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 50.4,
+  "items": [],
+  "label": "",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "ערכין דף כ״ט",
+    "en": "Arachin 29"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נגעים 8:10-9:1",
+    "en": "Negaim 8:10-9:1"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "יחזקאל מ״ג",
+    "en": "Ezekiel 43"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות שבועות פרק ה",
+    "en": "Oaths 5"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 2.3-2.4",
+    "en": "Hilchos Rechilus 2.3-2.4"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים ל״ה-ל״ח",
+    "en": "Psalms 35-38"
+   }
+  ],
+  "prayer": [
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [],
+  "weekParasha": "פרשת ויגש",
+  "weekParashaEn": "Parashat Vayigash",
+  "nextShabbat": {
+   "title": "פרשת ויגש",
+   "en": "Parashat Vayigash",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2026-12-18",
+    "t": "15:58"
+   },
+   "havdalah": {
+    "day": "2026-12-19",
+    "t": "17:18"
+   }
+  }
+ },
+ "erev": {
+  "key": "2026-12-18",
+  "weekday": "שישי",
+  "weekdayEn": "Friday",
+  "greg": "18 בדצמבר 2026",
+  "gregEn": "December 18, 2026",
+  "heb": "ח׳ טבת תשפ״ז",
+  "hebEn": "8 Tevet 5787",
+  "hebDay": "ח׳",
+  "hebMonth": "טבת",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:16",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:39",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:33",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:28",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:04",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:30",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:54",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:35",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "12:01",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "14:33",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "15:36",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "16:38",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "17:18",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "17:51",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:35",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 50.4,
+  "items": [
+   {
+    "kind": "candles",
+    "title": "הדלקת נרות",
+    "short": "הדלקת נרות",
+    "en": "Candle lighting",
+    "t": "15:58"
+   }
+  ],
+  "label": "",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "ערכין דף ל״א",
+    "en": "Arachin 31"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נגעים 10:1-2",
+    "en": "Negaim 10:1-2"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "יחזקאל מ״ה",
+    "en": "Ezekiel 45"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות שבועות פרק ז",
+    "en": "Oaths 7"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 3.2-3.4",
+    "en": "Hilchos Rechilus 3.2-3.4"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים מ״ד-מ״ח",
+    "en": "Psalms 44-48"
+   }
+  ],
+  "prayer": [
+   "אין תחנון במנחה",
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "No Tachanun at Mincha",
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [],
+  "weekParasha": "פרשת ויגש",
+  "weekParashaEn": "Parashat Vayigash",
+  "nextShabbat": {
+   "title": "פרשת ויגש",
+   "en": "Parashat Vayigash",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2026-12-18",
+    "t": "15:58"
+   },
+   "havdalah": {
+    "day": "2026-12-19",
+    "t": "17:18"
+   }
+  }
+ },
+ "shabbat": {
+  "key": "2026-12-19",
+  "weekday": "שבת",
+  "weekdayEn": "Shabbat",
+  "greg": "19 בדצמבר 2026",
+  "gregEn": "December 19, 2026",
+  "heb": "ט׳ טבת תשפ״ז",
+  "hebEn": "9 Tevet 5787",
+  "hebDay": "ט׳",
+  "hebMonth": "טבת",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:17",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:39",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:34",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:29",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:05",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:31",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:55",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:36",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "12:02",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "14:33",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "15:36",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "16:38",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "17:19",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "17:51",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:36",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 50.4,
+  "items": [
+   {
+    "kind": "parasha",
+    "title": "פרשת ויגש",
+    "short": "ויגש",
+    "en": "Parashat Vayigash",
+    "t": ""
+   },
+   {
+    "kind": "havdalah",
+    "title": "הבדלה",
+    "short": "הבדלה",
+    "en": "Havdalah",
+    "t": "17:18"
+   }
+  ],
+  "label": "ויגש",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "ערכין דף ל״ב",
+    "en": "Arachin 32"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נגעים 10:3-4",
+    "en": "Negaim 10:3-4"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "יחזקאל מ״ו",
+    "en": "Ezekiel 46"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות שבועות פרק ח",
+    "en": "Oaths 8"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 4.1-4.3",
+    "en": "Hilchos Rechilus 4.1-4.3"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים מ״ט-נ״ד",
+    "en": "Psalms 49-54"
+   }
+  ],
+  "prayer": [
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [],
+  "weekParasha": "פרשת ויגש",
+  "weekParashaEn": "Parashat Vayigash",
+  "nextShabbat": {
+   "title": "פרשת ויגש",
+   "en": "Parashat Vayigash",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2026-12-18",
+    "t": "15:58"
+   },
+   "havdalah": {
+    "day": "2026-12-19",
+    "t": "17:18"
+   }
+  }
+ },
+ "fast": {
+  "key": "2026-12-20",
+  "weekday": "ראשון",
+  "weekdayEn": "Sunday",
+  "greg": "20 בדצמבר 2026",
+  "gregEn": "December 20, 2026",
+  "heb": "י׳ טבת תשפ״ז",
+  "hebEn": "10 Tevet 5787",
+  "hebDay": "י׳",
+  "hebMonth": "טבת",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:17",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:40",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:34",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:29",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:05",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:31",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:55",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:36",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "12:02",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "14:33",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "15:36",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "16:38",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "17:19",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "17:51",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:36",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 50.4,
+  "items": [
+   {
+    "kind": "fast-start",
+    "title": "תחילת הצום",
+    "short": "תחילת הצום",
+    "en": "Fast begins",
+    "t": "05:17"
+   },
+   {
+    "kind": "fast",
+    "title": "עשרה בטבת",
+    "short": "עשרה בטבת",
+    "en": "Asara B’Tevet",
+    "t": ""
+   },
+   {
+    "kind": "fast-end",
+    "title": "סיום הצום",
+    "short": "סיום הצום",
+    "en": "Fast ends",
+    "t": "16:54"
+   }
+  ],
+  "label": "עשרה בטבת",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "ערכין דף ל״ג",
+    "en": "Arachin 33"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נגעים 10:5-6",
+    "en": "Negaim 10:5-6"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "יחזקאל מ״ז",
+    "en": "Ezekiel 47"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות שבועות פרק ט",
+    "en": "Oaths 9"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 5.1-5.2",
+    "en": "Hilchos Rechilus 5.1-5.2"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים נ״ה-נ״ט",
+    "en": "Psalms 55-59"
+   }
+  ],
+  "prayer": [
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [
+   {
+    "name": "רבי נתן מברסלב",
+    "line": "תלמידו של רבי נחמן, שכתב את תורתו"
+   }
+  ],
+  "weekParasha": "פרשת ויחי",
+  "weekParashaEn": "Parashat Vayechi",
+  "nextShabbat": {
+   "title": "פרשת ויחי",
+   "en": "Parashat Vayechi",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2026-12-25",
+    "t": "16:01"
+   },
+   "havdalah": {
+    "day": "2026-12-26",
+    "t": "17:22"
+   }
+  }
+ },
+ "next": {
+  "key": "2026-12-21",
+  "weekday": "שני",
+  "weekdayEn": "Monday",
+  "greg": "21 בדצמבר 2026",
+  "gregEn": "December 21, 2026",
+  "heb": "י״א טבת תשפ״ז",
+  "hebEn": "11 Tevet 5787",
+  "hebDay": "י״א",
+  "hebMonth": "טבת",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:18",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:40",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:35",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:30",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:06",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:32",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:56",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:37",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "12:03",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "14:34",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "15:37",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "16:39",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "17:20",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "17:52",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:37",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 50.4,
+  "items": [],
+  "label": "",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "ערכין דף ל״ד",
+    "en": "Arachin 34"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נגעים 10:7-8",
+    "en": "Negaim 10:7-8"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "יחזקאל מ״ח",
+    "en": "Ezekiel 48"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות שבועות פרק י",
+    "en": "Oaths 10"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 5.3-5.4",
+    "en": "Hilchos Rechilus 5.3-5.4"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים ס׳-ס״ה",
+    "en": "Psalms 60-65"
+   }
+  ],
+  "prayer": [
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [],
+  "weekParasha": "פרשת ויחי",
+  "weekParashaEn": "Parashat Vayechi",
+  "nextShabbat": {
+   "title": "פרשת ויחי",
+   "en": "Parashat Vayechi",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2026-12-25",
+    "t": "16:01"
+   },
+   "havdalah": {
+    "day": "2026-12-26",
+    "t": "17:22"
+   }
+  }
+ },
+ "tue": {
+  "key": "2026-12-22",
+  "weekday": "שלישי",
+  "weekdayEn": "Tuesday",
+  "greg": "22 בדצמבר 2026",
+  "gregEn": "December 22, 2026",
+  "heb": "י״ב טבת תשפ״ז",
+  "hebEn": "12 Tevet 5787",
+  "hebDay": "י״ב",
+  "hebMonth": "טבת",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:18",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:41",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:35",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:30",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:06",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:32",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:56",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:37",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "12:03",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "14:34",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "15:37",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "16:39",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "17:20",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "17:52",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:37",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 50.4,
+  "items": [],
+  "label": "",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "תמורה דף ב׳",
+    "en": "Temurah 2"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נגעים 10:9-10",
+    "en": "Negaim 10:9-10"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "הושע א׳",
+    "en": "Hosea 1"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות שבועות פרק יא",
+    "en": "Oaths 11"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 5.5",
+    "en": "Hilchos Rechilus 5.5"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים ס״ו-ס״ח",
+    "en": "Psalms 66-68"
+   }
+  ],
+  "prayer": [
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [],
+  "weekParasha": "פרשת ויחי",
+  "weekParashaEn": "Parashat Vayechi",
+  "nextShabbat": {
+   "title": "פרשת ויחי",
+   "en": "Parashat Vayechi",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2026-12-25",
+    "t": "16:01"
+   },
+   "havdalah": {
+    "day": "2026-12-26",
+    "t": "17:22"
+   }
+  }
+ },
+ "chanukah5": {
+  "key": "2026-12-08",
+  "weekday": "שלישי",
+  "weekdayEn": "Tuesday",
+  "greg": "8 בדצמבר 2026",
+  "gregEn": "December 8, 2026",
+  "heb": "כ״ח כסלו תשפ״ז",
+  "hebEn": "28 Kislev 5787",
+  "hebDay": "כ״ח",
+  "hebMonth": "כסלו",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:10",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:33",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:27",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:22",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "08:58",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:25",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:49",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:31",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "11:57",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "14:29",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "15:32",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "16:35",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "17:15",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "17:48",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:31",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 50.7,
+  "items": [
+   {
+    "kind": "minor",
+    "title": "חנוכה: ה׳ נרות",
+    "short": "חנוכה נר ה׳",
+    "en": "Chanukah: 5 Candles",
+    "t": ""
+   }
+  ],
+  "label": "חנוכה נר ה׳",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "ערכין דף כ״א",
+    "en": "Arachin 21"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נגעים 6:7-8",
+    "en": "Negaim 6:7-8"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "יחזקאל ל״ה",
+    "en": "Ezekiel 35"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות שחיטה פרק יא",
+    "en": "Ritual Slaughter 11"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות לשון הרע 10.17",
+    "en": "Hilchos LH 10.17"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים קל״ה-קל״ט",
+    "en": "Psalms 135-139"
+   }
+  ],
+  "prayer": [
+   "הלל שלם",
+   "אין אומרים תחנון",
+   "על הניסים",
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "Full Hallel",
+   "No Tachanun",
+   "Al HaNissim",
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [],
+  "weekParasha": "פרשת מקץ",
+  "weekParashaEn": "Parashat Miketz",
+  "nextShabbat": {
+   "title": "פרשת מקץ",
+   "en": "Parashat Miketz",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2026-12-11",
+    "t": "15:55"
+   },
+   "havdalah": {
+    "day": "2026-12-12",
+    "t": "17:16"
+   }
+  }
+ },
+ "chanukah6": {
+  "key": "2026-12-09",
+  "weekday": "רביעי",
+  "weekdayEn": "Wednesday",
+  "greg": "9 בדצמבר 2026",
+  "gregEn": "December 9, 2026",
+  "heb": "כ״ט כסלו תשפ״ז",
+  "hebEn": "29 Kislev 5787",
+  "hebDay": "כ״ט",
+  "hebMonth": "כסלו",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:10",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:33",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:27",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:23",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "08:59",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:26",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:50",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:31",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "11:57",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "14:29",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "15:33",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "16:35",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "17:15",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "17:48",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:31",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 50.7,
+  "items": [
+   {
+    "kind": "minor",
+    "title": "חנוכה: ו׳ נרות",
+    "short": "חנוכה נר ו׳",
+    "en": "Chanukah: 6 Candles",
+    "t": ""
+   }
+  ],
+  "label": "חנוכה נר ו׳",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "ערכין דף כ״ב",
+    "en": "Arachin 22"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נגעים 7:1-2",
+    "en": "Negaim 7:1-2"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "יחזקאל ל״ו",
+    "en": "Ezekiel 36"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות שחיטה פרק יב",
+    "en": "Ritual Slaughter 12"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 1.1-1.2",
+    "en": "Hilchos Rechilus 1.1-1.2"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים ק״מ-קמ״ד",
+    "en": "Psalms 140-144"
+   }
+  ],
+  "prayer": [
+   "הלל שלם",
+   "אין אומרים תחנון",
+   "על הניסים",
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "Full Hallel",
+   "No Tachanun",
+   "Al HaNissim",
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [],
+  "weekParasha": "פרשת מקץ",
+  "weekParashaEn": "Parashat Miketz",
+  "nextShabbat": {
+   "title": "פרשת מקץ",
+   "en": "Parashat Miketz",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2026-12-11",
+    "t": "15:55"
+   },
+   "havdalah": {
+    "day": "2026-12-12",
+    "t": "17:16"
+   }
+  }
+ },
+ "chanukahFri": {
+  "key": "2026-12-11",
+  "weekday": "שישי",
+  "weekdayEn": "Friday",
+  "greg": "11 בדצמבר 2026",
+  "gregEn": "December 11, 2026",
+  "heb": "א׳ טבת תשפ״ז",
+  "hebEn": "1 Tevet 5787",
+  "hebDay": "א׳",
+  "hebMonth": "טבת",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:12",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:35",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:29",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:24",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:00",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:27",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:51",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:32",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "11:58",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "14:30",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "15:33",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "16:35",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "17:16",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "17:48",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:32",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 50.6,
+  "items": [
+   {
+    "kind": "roshchodesh",
+    "title": "ראש חודש טבת",
+    "short": "ר״ח טבת",
+    "en": "Rosh Chodesh Tevet",
+    "t": ""
+   },
+   {
+    "kind": "minor",
+    "title": "חנוכה: ח׳ נרות",
+    "short": "חנוכה נר ח׳",
+    "en": "Chanukah: 8 Candles",
+    "t": ""
+   },
+   {
+    "kind": "candles",
+    "title": "הדלקת נרות",
+    "short": "הדלקת נרות",
+    "en": "Candle lighting",
+    "t": "15:55"
+   }
+  ],
+  "label": "חנוכה נר ח׳",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "ערכין דף כ״ד",
+    "en": "Arachin 24"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נגעים 7:5-8:1",
+    "en": "Negaim 7:5-8:1"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "יחזקאל ל״ח",
+    "en": "Ezekiel 38"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות שחיטה פרק יד",
+    "en": "Ritual Slaughter 14"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 1.4-1.5",
+    "en": "Hilchos Rechilus 1.4-1.5"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים א׳-ט׳",
+    "en": "Psalms 1-9"
+   }
+  ],
+  "prayer": [
+   "הלל שלם",
+   "אין אומרים תחנון",
+   "יעלה ויבוא",
+   "על הניסים",
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "Full Hallel",
+   "No Tachanun",
+   "Ya'aleh VeYavo",
+   "Al HaNissim",
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [],
+  "weekParasha": "פרשת מקץ",
+  "weekParashaEn": "Parashat Miketz",
+  "nextShabbat": {
+   "title": "פרשת מקץ",
+   "en": "Parashat Miketz",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2026-12-11",
+    "t": "15:55"
+   },
+   "havdalah": {
+    "day": "2026-12-12",
+    "t": "17:16"
+   }
+  }
+ },
+ "chanukahShabbat": {
+  "key": "2026-12-12",
+  "weekday": "שבת",
+  "weekdayEn": "Shabbat",
+  "greg": "12 בדצמבר 2026",
+  "gregEn": "December 12, 2026",
+  "heb": "ב׳ טבת תשפ״ז",
+  "hebEn": "2 Tevet 5787",
+  "hebDay": "ב׳",
+  "hebMonth": "טבת",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:12",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:35",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:29",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:25",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:01",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:27",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:51",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:33",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "11:59",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "14:30",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "15:33",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "16:36",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "17:16",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "17:49",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:33",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 50.5,
+  "items": [
+   {
+    "kind": "parasha",
+    "title": "פרשת מקץ",
+    "short": "מקץ",
+    "en": "Parashat Miketz",
+    "t": ""
+   },
+   {
+    "kind": "minor",
+    "title": "חנוכה: יום ח׳",
+    "short": "חנוכה יום ח׳",
+    "en": "Chanukah: 8th Day",
+    "t": ""
+   },
+   {
+    "kind": "havdalah",
+    "title": "הבדלה",
+    "short": "הבדלה",
+    "en": "Havdalah",
+    "t": "17:16"
+   }
+  ],
+  "label": "חנוכה יום ח׳",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "ערכין דף כ״ה",
+    "en": "Arachin 25"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נגעים 8:2-3",
+    "en": "Negaim 8:2-3"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "יחזקאל ל״ט",
+    "en": "Ezekiel 39"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות שבועות פרק א",
+    "en": "Oaths 1"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 1.6-1.7",
+    "en": "Hilchos Rechilus 1.6-1.7"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים י׳-י״ז",
+    "en": "Psalms 10-17"
+   }
+  ],
+  "prayer": [
+   "הלל שלם",
+   "על הניסים",
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "Full Hallel",
+   "Al HaNissim",
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [],
+  "weekParasha": "פרשת מקץ",
+  "weekParashaEn": "Parashat Miketz",
+  "nextShabbat": {
+   "title": "פרשת מקץ",
+   "en": "Parashat Miketz",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2026-12-11",
+    "t": "15:55"
+   },
+   "havdalah": {
+    "day": "2026-12-12",
+    "t": "17:16"
+   }
+  }
+ },
+ "purim": {
+  "key": "2027-03-23",
+  "weekday": "שלישי",
+  "weekdayEn": "Tuesday",
+  "greg": "23 במרץ 2027",
+  "gregEn": "March 23, 2027",
+  "heb": "י״ד אדר ב׳ תשפ״ז",
+  "hebEn": "14 Adar II 5787",
+  "hebDay": "י״ד",
+  "hebMonth": "אדר ב׳",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "04:28",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "04:50",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "05:40",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:06",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "08:42",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:19",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:43",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:46",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "12:17",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "15:20",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "16:37",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "17:52",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "18:29",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "19:05",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:46",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 61.1,
+  "items": [
+   {
+    "kind": "minor",
+    "title": "פורים",
+    "short": "פורים",
+    "en": "Purim",
+    "t": ""
+   }
+  ],
+  "label": "פורים",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "תמיד דף ל״ג",
+    "en": "Tamid 33"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "טהרות 5:3-4",
+    "en": "Tahorot 5:3-4"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "תהלים כ״ה",
+    "en": "Psalms 25"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות מעשר שני ונטע רבעי פרק י",
+    "en": "Second Tithes and Fourth Year's Fruit 10"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות לשון הרע 7.11-7.12",
+    "en": "Hilchos LH 7.11-7.12"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים ע״ב-ע״ו",
+    "en": "Psalms 72-76"
+   }
+  ],
+  "prayer": [
+   "אין אומרים תחנון",
+   "על הניסים",
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "No Tachanun",
+   "Al HaNissim",
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [
+   {
+    "name": "הרב צבי יהודה קוק",
+    "line": "ראש ישיבת מרכז הרב, בנו של הרב קוק · הר הזיתים"
+   }
+  ],
+  "weekParasha": "פרשת צו",
+  "weekParashaEn": "Parashat Tzav",
+  "nextShabbat": {
+   "title": "פרשת צו",
+   "en": "Parashat Tzav",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2027-03-26",
+    "t": "18:14"
+   },
+   "havdalah": {
+    "day": "2027-03-27",
+    "t": "19:31"
+   }
+  }
+ },
+ "shushan": {
+  "key": "2027-03-24",
+  "weekday": "רביעי",
+  "weekdayEn": "Wednesday",
+  "greg": "24 במרץ 2027",
+  "gregEn": "March 24, 2027",
+  "heb": "ט״ו אדר ב׳ תשפ״ז",
+  "hebEn": "15 Adar II 5787",
+  "hebDay": "ט״ו",
+  "hebMonth": "אדר ב׳",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "04:27",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "04:49",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "05:38",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:06",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "08:42",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:19",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "09:43",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "11:46",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "12:17",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "15:20",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "16:37",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "17:53",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "18:30",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "19:06",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "23:46",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 61.2,
+  "items": [
+   {
+    "kind": "minor",
+    "title": "שושן פורים",
+    "short": "שושן פורים",
+    "en": "Shushan Purim",
+    "t": ""
+   }
+  ],
+  "label": "שושן פורים",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "מדות דף ל״ד",
+    "en": "Midot 34"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "טהרות 5:5-6",
+    "en": "Tahorot 5:5-6"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "תהלים כ״ו",
+    "en": "Psalms 26"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות מעשר שני ונטע רבעי פרק יא",
+    "en": "Second Tithes and Fourth Year's Fruit 11"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות לשון הרע 7.13-7.14",
+    "en": "Hilchos LH 7.13-7.14"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים ע״ז-ע״ח",
+    "en": "Psalms 77-78"
+   }
+  ],
+  "prayer": [
+   "אין אומרים תחנון",
+   "על הניסים",
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "No Tachanun",
+   "Al HaNissim",
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [
+   {
+    "name": "רבי חיים קניבסקי",
+    "line": "שר התורה"
+   }
+  ],
+  "weekParasha": "פרשת צו",
+  "weekParashaEn": "Parashat Tzav",
+  "nextShabbat": {
+   "title": "פרשת צו",
+   "en": "Parashat Tzav",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2027-03-26",
+    "t": "18:14"
+   },
+   "havdalah": {
+    "day": "2027-03-27",
+    "t": "19:31"
+   }
+  }
+ },
+ "erevPesach": {
+  "key": "2027-04-21",
+  "weekday": "רביעי",
+  "weekdayEn": "Wednesday",
+  "greg": "21 באפריל 2027",
+  "gregEn": "April 21, 2027",
+  "heb": "י״ד ניסן תשפ״ז",
+  "hebEn": "14 Nisan 5787",
+  "hebDay": "י״ד",
+  "hebMonth": "ניסן",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "04:48",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:12",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:04",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:45",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:21",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "10:02",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "10:26",
+    "major": false
+   },
+   {
+    "id": "chametzEat",
+    "name": "סוף זמן אכילת חמץ",
+    "hint": "הגר״א",
+    "en": "Latest eating chametz",
+    "enHint": "GRA",
+    "t": "10:26",
+    "major": true
+   },
+   {
+    "id": "chametzBurn",
+    "name": "סוף זמן ביעור חמץ",
+    "hint": "הגר״א",
+    "en": "Latest burning chametz",
+    "enHint": "GRA",
+    "t": "11:32",
+    "major": true
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "12:38",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "13:11",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "16:28",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "17:50",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "19:11",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "19:50",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "20:24",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "00:38",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 65.6,
+  "items": [
+   {
+    "kind": "fast-start",
+    "title": "תחילת הצום",
+    "short": "תחילת הצום",
+    "en": "Fast begins",
+    "t": "04:48"
+   },
+   {
+    "kind": "fast",
+    "title": "תענית בכורות",
+    "short": "תענית בכורות",
+    "en": "Ta’anit Bechorot",
+    "t": ""
+   },
+   {
+    "kind": "erev",
+    "title": "ערב פסח",
+    "short": "ערב פסח",
+    "en": "Erev Pesach",
+    "t": ""
+   },
+   {
+    "kind": "candles",
+    "title": "הדלקת נרות",
+    "short": "הדלקת נרות",
+    "en": "Candle lighting",
+    "t": "18:31"
+   }
+  ],
+  "label": "תענית בכורות",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "נדה דף כ״ו",
+    "en": "Niddah 26"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "מקוואות 1:7-8",
+    "en": "Mikvaot 1:7-8"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "תהלים נ״ד",
+    "en": "Psalms 54"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות בית הבחירה פרק ג",
+    "en": "The Chosen Temple 3"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 1.10-1.11",
+    "en": "Hilchos Rechilus 1.10-1.11"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים ע״ב-ע״ו",
+    "en": "Psalms 72-76"
+   }
+  ],
+  "prayer": [
+   "אין אומרים תחנון",
+   "משיב הרוח · ותן טל ומטר"
+  ],
+  "prayerEn": [
+   "No Tachanun",
+   "Mashiv HaRuach · V'ten Tal UMatar"
+  ],
+  "hillulot": [],
+  "weekParasha": "שבת פסח ג׳ (חוה״מ)",
+  "weekParashaEn": "Shabbat Pesach III (Chol HaMoed)",
+  "nextShabbat": {
+   "title": "פסח א׳",
+   "en": "Pesach I",
+   "isShabbat": false,
+   "isChag": true,
+   "candle": {
+    "day": "2027-04-21",
+    "t": "18:31"
+   },
+   "havdalah": {
+    "day": "2027-04-22",
+    "t": "19:51"
+   }
+  }
+ },
+ "pesach": {
+  "key": "2027-04-22",
+  "weekday": "חמישי",
+  "weekdayEn": "Thursday",
+  "greg": "22 באפריל 2027",
+  "gregEn": "April 22, 2027",
+  "heb": "ט״ו ניסן תשפ״ז",
+  "hebEn": "15 Nisan 5787",
+  "hebDay": "ט״ו",
+  "hebMonth": "ניסן",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "04:47",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:11",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:03",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:44",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:20",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "10:02",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "10:26",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "12:38",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "13:11",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "16:29",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "17:51",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "19:12",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "19:51",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "20:25",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "00:38",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 65.8,
+  "items": [
+   {
+    "kind": "yomtov",
+    "title": "פסח א׳",
+    "short": "פסח א׳",
+    "en": "Pesach I",
+    "t": ""
+   },
+   {
+    "kind": "havdalah",
+    "title": "הבדלה",
+    "short": "הבדלה",
+    "en": "Havdalah",
+    "t": "19:51"
+   }
+  ],
+  "label": "פסח א׳",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "נדה דף כ״ז",
+    "en": "Niddah 27"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "מקוואות 2:1-2",
+    "en": "Mikvaot 2:1-2"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "תהלים נ״ה",
+    "en": "Psalms 55"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות בית הבחירה פרק ד",
+    "en": "The Chosen Temple 4"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות רכילות 2.1-2.2",
+    "en": "Hilchos Rechilus 2.1-2.2"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים ע״ז-ע״ח",
+    "en": "Psalms 77-78"
+   }
+  ],
+  "prayer": [
+   "הלל שלם",
+   "אין אומרים תחנון",
+   "מוריד הטל · ותן ברכה"
+  ],
+  "prayerEn": [
+   "Full Hallel",
+   "No Tachanun",
+   "Morid HaTal · V'ten Bracha"
+  ],
+  "hillulot": [
+   {
+    "name": "הרב וואזנר",
+    "line": "רבי שמואל הלוי וואזנר, בעל ׳שבט הלוי׳"
+   }
+  ],
+  "weekParasha": "שבת פסח ג׳ (חוה״מ)",
+  "weekParashaEn": "Shabbat Pesach III (Chol HaMoed)",
+  "nextShabbat": {
+   "title": "שבת",
+   "en": "Shabbat",
+   "isShabbat": false,
+   "isChag": false,
+   "candle": {
+    "day": "2027-04-23",
+    "t": "18:33"
+   },
+   "havdalah": {
+    "day": "2027-04-24",
+    "t": "19:52"
+   }
+  }
+ },
+ "omer32": {
+  "key": "2027-05-24",
+  "weekday": "שני",
+  "weekdayEn": "Monday",
+  "greg": "24 במאי 2027",
+  "gregEn": "May 24, 2027",
+  "heb": "י״ז אייר תשפ״ז",
+  "hebEn": "17 Iyar 5787",
+  "hebDay": "י״ז",
+  "hebMonth": "אייר",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "04:14",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "04:40",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "05:37",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:30",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:06",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:52",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "10:16",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "12:36",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "13:12",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "16:41",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "18:08",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "19:34",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "20:16",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "20:47",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "00:36",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 69.8,
+  "items": [
+   {
+    "kind": "omer",
+    "title": "ל״ב בעומר",
+    "short": "ל״ב בעומר",
+    "en": "Omer: day 32",
+    "t": ""
+   }
+  ],
+  "label": "",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "נדה דף נ״ט",
+    "en": "Niddah 59"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נדה 1:2-3",
+    "en": "Niddah 1:2-3"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "תהלים פ״ז",
+    "en": "Psalms 87"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות מעשה הקרבנות פרק ב",
+    "en": "Sacrificial Procedure 2"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "ציורים 6-7",
+    "en": "Tziyurim 6-7"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים פ״ג-פ״ז",
+    "en": "Psalms 83-87"
+   }
+  ],
+  "prayer": [
+   "אין תחנון במנחה",
+   "מוריד הטל · ותן ברכה"
+  ],
+  "prayerEn": [
+   "No Tachanun at Mincha",
+   "Morid HaTal · V'ten Bracha"
+  ],
+  "hillulot": [
+   {
+    "name": "הנודע ביהודה",
+    "line": "רבי יחזקאל לנדא, רבה של פראג"
+   }
+  ],
+  "weekParasha": "פרשת בחקתי",
+  "weekParashaEn": "Parashat Bechukotai",
+  "nextShabbat": {
+   "title": "פרשת בחקתי",
+   "en": "Parashat Bechukotai",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2027-05-28",
+    "t": "18:57"
+   },
+   "havdalah": {
+    "day": "2027-05-29",
+    "t": "20:19"
+   }
+  }
+ },
+ "lag": {
+  "key": "2027-05-25",
+  "weekday": "שלישי",
+  "weekdayEn": "Tuesday",
+  "greg": "25 במאי 2027",
+  "gregEn": "May 25, 2027",
+  "heb": "י״ח אייר תשפ״ז",
+  "hebEn": "18 Iyar 5787",
+  "hebDay": "י״ח",
+  "hebMonth": "אייר",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "04:13",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "04:40",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "05:37",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:30",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:06",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:52",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "10:16",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "12:36",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "13:12",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "16:41",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "18:09",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "19:35",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "20:17",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "20:48",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "00:36",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 69.9,
+  "items": [
+   {
+    "kind": "minor",
+    "title": "ל״ג בעומר",
+    "short": "ל״ג בעומר",
+    "en": "Lag BaOmer",
+    "t": ""
+   },
+   {
+    "kind": "omer",
+    "title": "ל״ג בעומר",
+    "short": "ל״ג בעומר",
+    "en": "Omer: day 33",
+    "t": ""
+   }
+  ],
+  "label": "ל״ג בעומר",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "נדה דף ס׳",
+    "en": "Niddah 60"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נדה 1:4-5",
+    "en": "Niddah 1:4-5"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "תהלים פ״ח",
+    "en": "Psalms 88"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות מעשה הקרבנות פרק ג",
+    "en": "Sacrificial Procedure 3"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "ציורים 8-9",
+    "en": "Tziyurim 8-9"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים פ״ח-פ״ט",
+    "en": "Psalms 88-89"
+   }
+  ],
+  "prayer": [
+   "אין אומרים תחנון",
+   "מוריד הטל · ותן ברכה"
+  ],
+  "prayerEn": [
+   "No Tachanun",
+   "Morid HaTal · V'ten Bracha"
+  ],
+  "hillulot": [
+   {
+    "name": "רבי שמעון בר יוחאי",
+    "line": "רשב״י, התנא של הזוהר · מירון"
+   },
+   {
+    "name": "הרמ״א",
+    "line": "רבי משה איסרליש, פוסק יהדות אשכנז"
+   }
+  ],
+  "weekParasha": "פרשת בחקתי",
+  "weekParashaEn": "Parashat Bechukotai",
+  "nextShabbat": {
+   "title": "פרשת בחקתי",
+   "en": "Parashat Bechukotai",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2027-05-28",
+    "t": "18:57"
+   },
+   "havdalah": {
+    "day": "2027-05-29",
+    "t": "20:19"
+   }
+  }
+ },
+ "erevShavuot": {
+  "key": "2027-06-10",
+  "weekday": "חמישי",
+  "weekdayEn": "Thursday",
+  "greg": "10 ביוני 2027",
+  "gregEn": "June 10, 2027",
+  "heb": "ה׳ סיון תשפ״ז",
+  "hebEn": "5 Sivan 5787",
+  "hebDay": "ה׳",
+  "hebMonth": "סיון",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "04:07",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "04:34",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "05:33",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:29",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:05",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "09:52",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "10:16",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "12:38",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "13:15",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "16:47",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "18:16",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "19:44",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "20:27",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "20:57",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "00:38",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 70.9,
+  "items": [
+   {
+    "kind": "omer",
+    "title": "מ״ט בעומר",
+    "short": "מ״ט בעומר",
+    "en": "Omer: day 49",
+    "t": ""
+   },
+   {
+    "kind": "erev",
+    "title": "ערב שבועות",
+    "short": "ערב שבועות",
+    "en": "Erev Shavuot",
+    "t": ""
+   },
+   {
+    "kind": "candles",
+    "title": "הדלקת נרות",
+    "short": "הדלקת נרות",
+    "en": "Candle lighting",
+    "t": "19:04"
+   }
+  ],
+  "label": "ערב שבועות",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "ברכות דף ד׳",
+    "en": "Berachot 4"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "נדה 5:8-9",
+    "en": "Niddah 5:8-9"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "תהלים ק״ד",
+    "en": "Psalms 104"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות מעשה הקרבנות פרק יט",
+    "en": "Sacrificial Procedure 19"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "לאווין 14-15",
+    "en": "Lavin 14-15"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים כ״ט-ל״ד",
+    "en": "Psalms 29-34"
+   }
+  ],
+  "prayer": [
+   "אין אומרים תחנון",
+   "מוריד הטל · ותן ברכה"
+  ],
+  "prayerEn": [
+   "No Tachanun",
+   "Morid HaTal · V'ten Bracha"
+  ],
+  "hillulot": [],
+  "weekParasha": "פרשת נשא",
+  "weekParashaEn": "Parashat Nasso",
+  "nextShabbat": {
+   "title": "שבועות",
+   "en": "Shavuot",
+   "isShabbat": true,
+   "isChag": true,
+   "candle": {
+    "day": "2027-06-10",
+    "t": "19:04"
+   },
+   "havdalah": {
+    "day": "2027-06-12",
+    "t": "20:27"
+   }
+  }
+ },
+ "tishaBav": {
+  "key": "2027-08-12",
+  "weekday": "חמישי",
+  "weekdayEn": "Thursday",
+  "greg": "12 באוגוסט 2027",
+  "gregEn": "August 12, 2027",
+  "heb": "ט׳ אב תשפ״ז",
+  "hebEn": "9 Av 5787",
+  "hebDay": "ט׳",
+  "hebMonth": "אב",
+  "hebYear": "תשפ״ז",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "04:44",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:08",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:02",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:46",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:22",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "10:05",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "10:29",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "12:44",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "13:18",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "16:39",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "18:03",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "19:26",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "20:05",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "20:39",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "00:44",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 67,
+  "items": [
+   {
+    "kind": "fast",
+    "title": "תשעה באב",
+    "short": "תשעה באב",
+    "en": "Tish’a B’Av",
+    "t": ""
+   },
+   {
+    "kind": "fast-end",
+    "title": "סיום הצום",
+    "short": "סיום הצום",
+    "en": "Fast ends",
+    "t": "19:54"
+   }
+  ],
+  "label": "תשעה באב",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "שבת דף ד׳",
+    "en": "Shabbat 4"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "זבים 5:9-10",
+    "en": "Zavim 5:9-10"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "משלי י״ז",
+    "en": "Proverbs 17"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות בכורות פרק ח",
+    "en": "Firstlings 8"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הלכות לשון הרע 10.3",
+    "en": "Hilchos LH 10.3"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים מ״ט-נ״ד",
+    "en": "Psalms 49-54"
+   }
+  ],
+  "prayer": [
+   "אין אומרים תחנון",
+   "מוריד הטל · ותן ברכה"
+  ],
+  "prayerEn": [
+   "No Tachanun",
+   "Morid HaTal · V'ten Bracha"
+  ],
+  "hillulot": [
+   {
+    "name": "החוזה מלובלין",
+    "line": "רבי יעקב יצחק הורוביץ, מאבות החסידות בפולין"
+   },
+   {
+    "name": "הרב יצחק נסים",
+    "line": "הראשון לציון"
+   }
+  ],
+  "weekParasha": "פרשת ואתחנן",
+  "weekParashaEn": "Parashat Vaetchanan",
+  "nextShabbat": {
+   "title": "פרשת ואתחנן",
+   "en": "Parashat Vaetchanan",
+   "isShabbat": true,
+   "isChag": false,
+   "candle": {
+    "day": "2027-08-13",
+    "t": "18:45"
+   },
+   "havdalah": {
+    "day": "2027-08-14",
+    "t": "20:03"
+   }
+  }
+ },
+ "roshHashana": {
+  "key": "2027-10-02",
+  "weekday": "שבת",
+  "weekdayEn": "Shabbat",
+  "greg": "2 באוקטובר 2027",
+  "gregEn": "October 2, 2027",
+  "heb": "א׳ תשרי תשפ״ח",
+  "hebEn": "1 Tishrei 5788",
+  "hebDay": "א׳",
+  "hebMonth": "תשרי",
+  "hebYear": "תשפ״ח",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:22",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:44",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:33",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:54",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:30",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "10:06",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "10:30",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "12:29",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "12:58",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "15:56",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "17:10",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "18:23",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "19:00",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "19:36",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "00:29",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 59.2,
+  "items": [
+   {
+    "kind": "yomtov",
+    "title": "ראש השנה תשפ״ח",
+    "short": "ראש השנה תשפ״ח",
+    "en": "Rosh Hashana 5788",
+    "t": ""
+   },
+   {
+    "kind": "candles",
+    "title": "הדלקת נרות",
+    "short": "הדלקת נרות",
+    "en": "Candle lighting",
+    "t": "18:59"
+   }
+  ],
+  "label": "ראש השנה תשפ״ח",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "שבת דף נ״ה",
+    "en": "Shabbat 55"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "ברכות 4:4-5",
+    "en": "Berakhot 4:4-5"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "איוב ל״ז",
+    "en": "Job 37"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות פרה אדומה פרק ב",
+    "en": "Red Heifer 2"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "הקדמה 1-4 ברוך ד׳ - שכינתו בתוכנו",
+    "en": "Hakdamah 1-4 ברוך ד׳ - שכינתו בתוכנו"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים א׳-ט׳",
+    "en": "Psalms 1-9"
+   }
+  ],
+  "prayer": [
+   "מוריד הטל · ותן ברכה"
+  ],
+  "prayerEn": [
+   "Morid HaTal · V'ten Bracha"
+  ],
+  "hillulot": [],
+  "weekParasha": "שבת ראש השנה תשפ״ח",
+  "weekParashaEn": "Shabbat Rosh Hashana 5788",
+  "nextShabbat": {
+   "title": "ראש השנה תשפ״ח",
+   "en": "Rosh Hashana 5788",
+   "isShabbat": false,
+   "isChag": true,
+   "candle": {
+    "day": "2027-10-01",
+    "t": "17:44"
+   },
+   "havdalah": {
+    "day": "2027-10-03",
+    "t": "18:58"
+   }
+  }
+ },
+ "kippur": {
+  "key": "2027-10-11",
+  "weekday": "שני",
+  "weekdayEn": "Monday",
+  "greg": "11 באוקטובר 2027",
+  "gregEn": "October 11, 2027",
+  "heb": "י׳ תשרי תשפ״ח",
+  "hebEn": "10 Tishrei 5788",
+  "hebDay": "י׳",
+  "hebMonth": "תשרי",
+  "hebYear": "תשפ״ח",
+  "zmanim": [
+   {
+    "id": "alot",
+    "name": "עלות השחר",
+    "hint": "",
+    "en": "Alot HaShachar (dawn)",
+    "enHint": "",
+    "t": "05:28",
+    "major": false
+   },
+   {
+    "id": "misheyakir",
+    "name": "משיכיר",
+    "hint": "",
+    "en": "Misheyakir",
+    "enHint": "",
+    "t": "05:49",
+    "major": false
+   },
+   {
+    "id": "sunrise",
+    "name": "הנץ החמה",
+    "hint": "",
+    "en": "Sunrise",
+    "enHint": "",
+    "t": "06:39",
+    "major": true
+   },
+   {
+    "id": "shmaMGA",
+    "name": "סוף זמן ק״ש",
+    "hint": "מגן אברהם",
+    "en": "Latest Shema",
+    "enHint": "Magen Avraham",
+    "t": "08:56",
+    "major": false
+   },
+   {
+    "id": "shma",
+    "name": "סוף זמן ק״ש",
+    "hint": "הגר״א",
+    "en": "Latest Shema",
+    "enHint": "GRA",
+    "t": "09:32",
+    "major": true
+   },
+   {
+    "id": "tfillaMGA",
+    "name": "סוף זמן תפילה",
+    "hint": "מגן אברהם",
+    "en": "Latest Shacharit",
+    "enHint": "Magen Avraham",
+    "t": "10:06",
+    "major": false
+   },
+   {
+    "id": "tfilla",
+    "name": "סוף זמן תפילה",
+    "hint": "הגר״א",
+    "en": "Latest Shacharit",
+    "enHint": "GRA",
+    "t": "10:30",
+    "major": false
+   },
+   {
+    "id": "chatzot",
+    "name": "חצות היום",
+    "hint": "",
+    "en": "Chatzot (midday)",
+    "enHint": "",
+    "t": "12:26",
+    "major": true
+   },
+   {
+    "id": "minchaG",
+    "name": "מנחה גדולה",
+    "hint": "",
+    "en": "Mincha Gedola",
+    "enHint": "",
+    "t": "12:55",
+    "major": false
+   },
+   {
+    "id": "minchaK",
+    "name": "מנחה קטנה",
+    "hint": "",
+    "en": "Mincha Ketana",
+    "enHint": "",
+    "t": "15:48",
+    "major": false
+   },
+   {
+    "id": "plag",
+    "name": "פלג המנחה",
+    "hint": "",
+    "en": "Plag HaMincha",
+    "enHint": "",
+    "t": "17:00",
+    "major": false
+   },
+   {
+    "id": "sunset",
+    "name": "שקיעה",
+    "hint": "",
+    "en": "Sunset",
+    "enHint": "",
+    "t": "18:12",
+    "major": true
+   },
+   {
+    "id": "tzeit",
+    "name": "צאת הכוכבים",
+    "hint": "",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "",
+    "t": "18:49",
+    "major": true
+   },
+   {
+    "id": "tzeitRT",
+    "name": "צאת הכוכבים",
+    "hint": "רבנו תם",
+    "en": "Nightfall (Tzeit)",
+    "enHint": "Rabbeinu Tam",
+    "t": "19:25",
+    "major": false
+   },
+   {
+    "id": "chatzotNight",
+    "name": "חצות הלילה",
+    "hint": "",
+    "en": "Chatzot (midnight)",
+    "enHint": "",
+    "t": "00:26",
+    "major": false
+   }
+  ],
+  "shaahZmanit": 57.7,
+  "items": [
+   {
+    "kind": "yomtov",
+    "title": "יום כפור",
+    "short": "יום כפור",
+    "en": "Yom Kippur",
+    "t": ""
+   },
+   {
+    "kind": "havdalah",
+    "title": "הבדלה",
+    "short": "הבדלה",
+    "en": "Havdalah",
+    "t": "18:48"
+   }
+  ],
+  "label": "יום כפור",
+  "learning": [
+   {
+    "label": "דף יומי",
+    "title": "שבת דף ס״ד",
+    "en": "Shabbat 64"
+   },
+   {
+    "label": "משנה יומית",
+    "title": "ברכות 7:2-3",
+    "en": "Berakhot 7:2-3"
+   },
+   {
+    "label": "נ״ך יומי",
+    "title": "שיר השירים ד׳",
+    "en": "Song of Songs 4"
+   },
+   {
+    "label": "רמב״ם יומי",
+    "title": "הלכות פרה אדומה פרק יא",
+    "en": "Red Heifer 11"
+   },
+   {
+    "label": "חפץ חיים",
+    "title": "לאווין 1-2",
+    "en": "Lavin 1-2"
+   },
+   {
+    "label": "תהילים חודשי",
+    "title": "תהלים נ״ה-נ״ט",
+    "en": "Psalms 55-59"
+   }
+  ],
+  "prayer": [
+   "אין אומרים תחנון",
+   "מוריד הטל · ותן ברכה"
+  ],
+  "prayerEn": [
+   "No Tachanun",
+   "Morid HaTal · V'ten Bracha"
+  ],
+  "hillulot": [
+   {
+    "name": "בעל הסולם",
+    "line": "רבי יהודה לייב אשלג, מפרש הזוהר"
+   }
+  ],
+  "weekParasha": "שבת סכות א׳",
+  "weekParashaEn": "Shabbat Sukkot I",
+  "nextShabbat": {
+   "title": "סכות א׳",
+   "en": "Sukkot I",
+   "isShabbat": false,
+   "isChag": true,
+   "candle": {
+    "day": "2027-10-15",
+    "t": "17:27"
+   },
+   "havdalah": {
+    "day": "2027-10-16",
+    "t": "18:43"
+   }
+  }
+ }
+}

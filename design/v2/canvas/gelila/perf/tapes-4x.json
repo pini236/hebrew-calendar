@@ -1,0 +1,664 @@
+{
+ "date": "2026-12-20T06:14:25.438Z",
+ "browser": "Chromium 158.0.8127.88, headless, software rendering (no GPU)",
+ "viewport": "390x844 @2x, touch",
+ "cpuThrottle": 4,
+ "results": [
+  {
+   "scenario": "days-flicks",
+   "throttle": 4,
+   "follow": "scroll-timeline",
+   "dayFrom": 363,
+   "dayTo": 386,
+   "seconds": 9.65,
+   "compositor": {
+    "vsyncs": 576,
+    "presented": 271,
+    "partial": 36,
+    "dropped": 12,
+    "idle": 257,
+    "checkerboarded": 1,
+    "droppedPct": 3.76,
+    "frameTimes": {
+     "n": 277,
+     "mean": 19.38,
+     "p50": 16.66,
+     "p95": 56.1,
+     "p99": 69.34,
+     "max": 81.81,
+     "over20": 52,
+     "over34": 17,
+     "over50": 16
+    },
+    "fps": 51.6
+   },
+   "main": {
+    "n": 516,
+    "mean": 18.73,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 33.4,
+    "max": 66.7,
+    "over20": 59,
+    "over34": 4,
+    "over50": 2
+   },
+   "errors": []
+  },
+  {
+   "scenario": "days-drag",
+   "throttle": 4,
+   "follow": "scroll-timeline",
+   "dayFrom": 363,
+   "dayTo": 369,
+   "seconds": 5.32,
+   "compositor": {
+    "vsyncs": 323,
+    "presented": 293,
+    "partial": 3,
+    "dropped": 1,
+    "idle": 26,
+    "checkerboarded": 0,
+    "droppedPct": 0.34,
+    "frameTimes": {
+     "n": 295,
+     "mean": 17.49,
+     "p50": 16.67,
+     "p95": 22.9,
+     "p99": 24.76,
+     "max": 227.47,
+     "over20": 21,
+     "over34": 2,
+     "over50": 2
+    },
+    "fps": 57.18
+   },
+   "main": {
+    "n": 316,
+    "mean": 16.88,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 50,
+    "over20": 3,
+    "over34": 1,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "days-throw",
+   "throttle": 4,
+   "follow": "scroll-timeline",
+   "dayFrom": 363,
+   "dayTo": 395,
+   "seconds": 4.73,
+   "compositor": {
+    "vsyncs": 287,
+    "presented": 127,
+    "partial": 15,
+    "dropped": 4,
+    "idle": 141,
+    "checkerboarded": 0,
+    "droppedPct": 2.74,
+    "frameTimes": {
+     "n": 136,
+     "mean": 18.71,
+     "p50": 16.68,
+     "p95": 33.44,
+     "p99": 72.98,
+     "max": 111.95,
+     "over20": 19,
+     "over34": 6,
+     "over50": 4
+    },
+    "fps": 53.45
+   },
+   "main": {
+    "n": 264,
+    "mean": 17.93,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 50,
+    "max": 66.6,
+    "over20": 15,
+    "over34": 3,
+    "over50": 2
+   },
+   "errors": []
+  },
+  {
+   "scenario": "months-drag",
+   "throttle": 4,
+   "follow": "scroll-timeline",
+   "dayFrom": 363,
+   "dayTo": 361,
+   "seconds": 4.32,
+   "compositor": {
+    "vsyncs": 263,
+    "presented": 214,
+    "partial": 4,
+    "dropped": 3,
+    "idle": 42,
+    "checkerboarded": 0,
+    "droppedPct": 1.36,
+    "frameTimes": {
+     "n": 217,
+     "mean": 17.99,
+     "p50": 16.7,
+     "p95": 23.16,
+     "p99": 49.93,
+     "max": 160.7,
+     "over20": 61,
+     "over34": 4,
+     "over50": 2
+    },
+    "fps": 55.59
+   },
+   "main": {
+    "n": 250,
+    "mean": 17.27,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 33.4,
+    "max": 50.1,
+    "over20": 7,
+    "over34": 2,
+    "over50": 1
+   },
+   "errors": []
+  },
+  {
+   "scenario": "months-throw",
+   "throttle": 4,
+   "follow": "scroll-timeline",
+   "dayFrom": 363,
+   "dayTo": 455,
+   "seconds": 5.8,
+   "compositor": {
+    "vsyncs": 361,
+    "presented": 102,
+    "partial": 13,
+    "dropped": 12,
+    "idle": 234,
+    "checkerboarded": 0,
+    "droppedPct": 9.45,
+    "frameTimes": {
+     "n": 98,
+     "mean": 19.88,
+     "p50": 16.71,
+     "p95": 39.25,
+     "p99": 90.17,
+     "max": 90.17,
+     "over20": 20,
+     "over34": 7,
+     "over50": 3
+    },
+    "fps": 50.3
+   },
+   "main": {
+    "n": 320,
+    "mean": 18.12,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 49.9,
+    "max": 50,
+    "over20": 20,
+    "over34": 8,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "hours-midnight",
+   "throttle": 4,
+   "follow": "scroll-timeline",
+   "dayFrom": 363,
+   "dayTo": 365,
+   "seconds": 5.82,
+   "compositor": {
+    "vsyncs": 353,
+    "presented": 116,
+    "partial": 9,
+    "dropped": 1,
+    "idle": 227,
+    "checkerboarded": 2,
+    "droppedPct": 0.79,
+    "frameTimes": {
+     "n": 115,
+     "mean": 22.56,
+     "p50": 16.71,
+     "p95": 101.06,
+     "p99": 114.25,
+     "max": 124.38,
+     "over20": 33,
+     "over34": 11,
+     "over50": 6
+    },
+    "fps": 44.33
+   },
+   "main": {
+    "n": 339,
+    "mean": 17.16,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 33.3,
+    "max": 66.7,
+    "over20": 8,
+    "over34": 1,
+    "over50": 1
+   },
+   "errors": []
+  },
+  {
+   "scenario": "sheet-unroll",
+   "throttle": 4,
+   "follow": "scroll-timeline",
+   "dayFrom": 363,
+   "dayTo": 363,
+   "seconds": 4.24,
+   "compositor": {
+    "vsyncs": 258,
+    "presented": 124,
+    "partial": 0,
+    "dropped": 0,
+    "idle": 134,
+    "checkerboarded": 0,
+    "droppedPct": 0,
+    "frameTimes": {
+     "n": 115,
+     "mean": 17.35,
+     "p50": 16.61,
+     "p95": 19.95,
+     "p99": 25.46,
+     "max": 103.63,
+     "over20": 4,
+     "over34": 1,
+     "over50": 1
+    },
+    "fps": 57.64
+   },
+   "main": {
+    "n": 255,
+    "mean": 16.67,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "over20": 0,
+    "over34": 0,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "jump-and-back",
+   "throttle": 4,
+   "follow": "scroll-timeline",
+   "dayFrom": 363,
+   "dayTo": 363,
+   "seconds": 3.21,
+   "compositor": {
+    "vsyncs": 197,
+    "presented": 151,
+    "partial": 3,
+    "dropped": 2,
+    "idle": 41,
+    "checkerboarded": 0,
+    "droppedPct": 1.28,
+    "frameTimes": {
+     "n": 146,
+     "mean": 18.31,
+     "p50": 16.32,
+     "p95": 27.27,
+     "p99": 52.2,
+     "max": 100.68,
+     "over20": 51,
+     "over34": 3,
+     "over50": 2
+    },
+    "fps": 54.61
+   },
+   "main": {
+    "n": 188,
+    "mean": 17.11,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 33.4,
+    "max": 50,
+    "over20": 4,
+    "over34": 1,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "days-flicks",
+   "throttle": 4,
+   "follow": "script",
+   "dayFrom": 363,
+   "dayTo": 379,
+   "seconds": 9.52,
+   "compositor": {
+    "vsyncs": 576,
+    "presented": 260,
+    "partial": 37,
+    "dropped": 10,
+    "idle": 269,
+    "checkerboarded": 1,
+    "droppedPct": 3.26,
+    "frameTimes": {
+     "n": 273,
+     "mean": 19.34,
+     "p50": 16.67,
+     "p95": 45.12,
+     "p99": 70.03,
+     "max": 131.46,
+     "over20": 58,
+     "over34": 18,
+     "over50": 13
+    },
+    "fps": 51.71
+   },
+   "main": {
+    "n": 517,
+    "mean": 18.44,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 33.4,
+    "max": 50,
+    "over20": 52,
+    "over34": 3,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "days-drag",
+   "throttle": 4,
+   "follow": "script",
+   "dayFrom": 363,
+   "dayTo": 368,
+   "seconds": 5.46,
+   "compositor": {
+    "vsyncs": 341,
+    "presented": 302,
+    "partial": 1,
+    "dropped": 1,
+    "idle": 37,
+    "checkerboarded": 0,
+    "droppedPct": 0.33,
+    "frameTimes": {
+     "n": 300,
+     "mean": 17.03,
+     "p50": 16.7,
+     "p95": 23.54,
+     "p99": 29.41,
+     "max": 70.6,
+     "over20": 144,
+     "over34": 2,
+     "over50": 1
+    },
+    "fps": 58.72
+   },
+   "main": {
+    "n": 326,
+    "mean": 16.77,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 33.4,
+    "over20": 2,
+    "over34": 0,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "days-throw",
+   "throttle": 4,
+   "follow": "script",
+   "dayFrom": 363,
+   "dayTo": 392,
+   "seconds": 4.68,
+   "compositor": {
+    "vsyncs": 285,
+    "presented": 113,
+    "partial": 16,
+    "dropped": 3,
+    "idle": 153,
+    "checkerboarded": 0,
+    "droppedPct": 2.27,
+    "frameTimes": {
+     "n": 121,
+     "mean": 20.06,
+     "p50": 16.67,
+     "p95": 47.15,
+     "p99": 69.67,
+     "max": 111.93,
+     "over20": 27,
+     "over34": 9,
+     "over50": 6
+    },
+    "fps": 49.85
+   },
+   "main": {
+    "n": 259,
+    "mean": 18.08,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 33.4,
+    "max": 50,
+    "over20": 20,
+    "over34": 2,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "months-drag",
+   "throttle": 4,
+   "follow": "script",
+   "dayFrom": 363,
+   "dayTo": 361,
+   "seconds": 4.39,
+   "compositor": {
+    "vsyncs": 261,
+    "presented": 221,
+    "partial": 7,
+    "dropped": 6,
+    "idle": 27,
+    "checkerboarded": 0,
+    "droppedPct": 2.56,
+    "frameTimes": {
+     "n": 225,
+     "mean": 17.45,
+     "p50": 16.65,
+     "p95": 23.71,
+     "p99": 46.49,
+     "max": 87.64,
+     "over20": 104,
+     "over34": 3,
+     "over50": 2
+    },
+    "fps": 57.31
+   },
+   "main": {
+    "n": 251,
+    "mean": 17.53,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 33.4,
+    "max": 66.6,
+    "over20": 10,
+    "over34": 2,
+    "over50": 1
+   },
+   "errors": []
+  },
+  {
+   "scenario": "months-throw",
+   "throttle": 4,
+   "follow": "script",
+   "dayFrom": 363,
+   "dayTo": 450,
+   "seconds": 5.78,
+   "compositor": {
+    "vsyncs": 351,
+    "presented": 99,
+    "partial": 14,
+    "dropped": 8,
+    "idle": 230,
+    "checkerboarded": 1,
+    "droppedPct": 6.61,
+    "frameTimes": {
+     "n": 102,
+     "mean": 20.98,
+     "p50": 16.7,
+     "p95": 56.05,
+     "p99": 82.99,
+     "max": 124.74,
+     "over20": 24,
+     "over34": 10,
+     "over50": 6
+    },
+    "fps": 47.66
+   },
+   "main": {
+    "n": 321,
+    "mean": 18.02,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 33.4,
+    "max": 50,
+    "over20": 23,
+    "over34": 3,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "hours-midnight",
+   "throttle": 4,
+   "follow": "script",
+   "dayFrom": 363,
+   "dayTo": 364,
+   "seconds": 5.85,
+   "compositor": {
+    "vsyncs": 356,
+    "presented": 71,
+    "partial": 5,
+    "dropped": 0,
+    "idle": 280,
+    "checkerboarded": 1,
+    "droppedPct": 0,
+    "frameTimes": {
+     "n": 67,
+     "mean": 25.43,
+     "p50": 16.8,
+     "p95": 103.62,
+     "p99": 146.52,
+     "max": 146.52,
+     "over20": 30,
+     "over34": 10,
+     "over50": 5
+    },
+    "fps": 39.32
+   },
+   "main": {
+    "n": 346,
+    "mean": 16.91,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 33.3,
+    "max": 49.9,
+    "over20": 4,
+    "over34": 1,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "sheet-unroll",
+   "throttle": 4,
+   "follow": "script",
+   "dayFrom": 363,
+   "dayTo": 363,
+   "seconds": 4.24,
+   "compositor": {
+    "vsyncs": 265,
+    "presented": 125,
+    "partial": 0,
+    "dropped": 0,
+    "idle": 140,
+    "checkerboarded": 0,
+    "droppedPct": 0,
+    "frameTimes": {
+     "n": 117,
+     "mean": 18.37,
+     "p50": 16.74,
+     "p95": 20.24,
+     "p99": 23.26,
+     "max": 237.06,
+     "over20": 6,
+     "over34": 1,
+     "over50": 1
+    },
+    "fps": 54.44
+   },
+   "main": {
+    "n": 255,
+    "mean": 16.67,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "over20": 0,
+    "over34": 0,
+    "over50": 0
+   },
+   "errors": []
+  },
+  {
+   "scenario": "jump-and-back",
+   "throttle": 4,
+   "follow": "script",
+   "dayFrom": 363,
+   "dayTo": 363,
+   "seconds": 3.21,
+   "compositor": {
+    "vsyncs": 196,
+    "presented": 151,
+    "partial": 3,
+    "dropped": 1,
+    "idle": 41,
+    "checkerboarded": 0,
+    "droppedPct": 0.65,
+    "frameTimes": {
+     "n": 148,
+     "mean": 17.83,
+     "p50": 16.67,
+     "p95": 24.22,
+     "p99": 51.71,
+     "max": 88.02,
+     "over20": 11,
+     "over34": 3,
+     "over50": 2
+    },
+    "fps": 56.09
+   },
+   "main": {
+    "n": 189,
+    "mean": 17.02,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 33.3,
+    "max": 50,
+    "over20": 3,
+    "over34": 1,
+    "over50": 0
+   },
+   "errors": []
+  }
+ ]
+}

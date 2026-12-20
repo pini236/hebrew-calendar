@@ -3,7 +3,7 @@
 כל מה שצריך להעתיק ל־App Store Connect, לפי הסדר של המסכים שם.
 כניסה: https://appstoreconnect.apple.com ← Apps ← לוח עברי לועזי (Apple ID 6835057431).
 
-המצב: גרסה 1.0 (בנייה 6) בחנות מ־6 בדצמבר 2026. גרסה 1.1 (בנייה 10) הוגשה ב־19 בדצמבר 2026, עם השם החדש.
+המצב: גרסה 1.0 (בנייה 6) בחנות מ־6 בדצמבר 2026. גרסה 1.1 (בנייה 10) הוגשה ב־19 בדצמבר 2026, עם השם החדש. גרסה 1.2 (בנייה 11): ימי צום בכרטיס הראשי, דצמבר 2026.
 
 ---
 
@@ -61,14 +61,15 @@
 
 ---
 
-## 4. iOS App ← גרסה 1.1 (Prepare for Submission)
+## 4. iOS App ← גרסה 1.2 (Prepare for Submission)
 
 ### What's New in This Version
 ```
-• תזכורת להנחת תפילין, רק בימים שמניחים: לא בשבת ובחג, ובתשעה באב לפני מנחה
-• בחירת שנה עברית נוחה יותר בקביעת אירועים
-• נרות חנוכה דולקים עד ההדלקה של הלילה הבא
-• אפשר לכבות את שיתוף נתוני השימוש האנונימיים בהגדרות ← פרטיות
+• ביום צום: תחילת הצום וסיומו בכרטיס הראשי, עם ספירה לאחור
+• יום הכיפורים מוצג כצום, עם התראה בסיום הצום
+• בערב פסח: סוף זמן אכילת חמץ וביעורו בכרטיס הראשי
+• תיקון: "על הניסים" בשושן פורים רק בירושלים, ולא בערב חנוכה
+• השם מתחת לאייקון: לוח עברי לועזי
 ```
 
 ### צילומי מסך: iPhone with Dynamic Island (medium display)
@@ -119,11 +120,11 @@
 |---|---|
 | Support URL | `https://pini236.github.io/hebrew-calendar/support.html` |
 | Marketing URL | ריק (לא חובה) |
-| Version | 1.1 |
+| Version | 1.2 |
 | Copyright | `2026 ` ואחריו השם שלך באנגלית, כמו בחשבון המפתח של אפל |
 
 ### Build
-לוחצים **Add Build** ובוחרים את הבנייה של הגרסה: בגרסה 1.1 זו בנייה **10** (בגרסה 1.0: בנייה 6).
+לוחצים **Add Build** ובוחרים את הבנייה של הגרסה: בגרסה 1.2 זו בנייה **11** (בגרסה 1.1: בנייה 10; בגרסה 1.0: בנייה 6).
 
 אם נשאלים על הצפנה (Export Compliance), עונים **None of the algorithms mentioned above**.
 
@@ -133,7 +134,7 @@
 - Notes, להעתיק כמו שזה:
 ```
 Hebrew/Jewish calendar with halachic times (zmanim). No account, no ads, no in-app purchases.
-New in 1.1: an optional tefillin reminder (Settings › Alerts › Tefillin). It is a local notification on weekdays only (not on Shabbat or Yom Tov) with a "Done" button that cancels that day's second reminder.
+New in 1.2: fast days show the fast's start and end on the main screen, and Yom Kippur is treated as a fast. Since 1.1: an optional tefillin reminder (Settings › Alerts › Tefillin). It is a local notification on weekdays only (not on Shabbat or Yom Tov) with a "Done" button that cancels that day's second reminder.
 Anonymous usage statistics (app opens, screens and features used, scrubbed error messages, with a random install ID; no personal data, no location, no calendar or event content) are sent to PostHog (EU servers). They can be turned off in Settings › Privacy. No tracking, no advertising ID. The App Privacy section declares this.
 Location (optional): used only on the device to compute the day's times; the user can instead pick a city from the list.
 Notifications (optional): local notifications only, for times the user chooses.

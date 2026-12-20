@@ -1,5 +1,5 @@
 /** Small view helpers shared by the tabs (no calendar maths here: that all lives in src/lib) */
-import { WEEKDAYS, addDays, dateKey, daysBetween, eventsOn, rangeItems, roundTo, type DayItem, type ZmanRow } from '../lib/cal';
+import { WEEKDAYS, addDays, dateKey, daysBetween, eventsOn, isYomKippur, rangeItems, roundTo, type DayItem, type ZmanRow } from '../lib/cal';
 import type { City } from '../lib/cities';
 import { isHe, locale, plural, tr } from '../lib/i18n';
 import { skyAt } from '../lib/sky';
@@ -55,6 +55,8 @@ export interface ShabbatInfo {
   en: string;
   isShabbat: boolean;
   isChag: boolean;
+  /** the Yom Tov is Yom Kippur (a fast: "סיום הצום", not "צאת החג") */
+  isYk: boolean;
 }
 
 /** The coming Shabbat or Yom Tov (on Shabbat itself, the current one) */
@@ -67,6 +69,7 @@ export function nextShabbat(date: Date, city: City, settings: Settings): Shabbat
   let en = '';
   let isShabbat = false;
   let isChag = false;
+  let isYk = false;
   for (let i = 0; i <= 9 && !havdalah; i++) {
     const d = addDays(from, i);
     for (const it of map.get(dateKey(d)) ?? []) {
@@ -77,6 +80,7 @@ export function nextShabbat(date: Date, city: City, settings: Settings): Shabbat
         title = it.title;
         en = it.en ?? it.title;
         isChag = true;
+        if (isYomKippur(it)) isYk = true;
       }
       if (it.kind === 'parasha') {
         isShabbat = true;
@@ -88,7 +92,7 @@ export function nextShabbat(date: Date, city: City, settings: Settings): Shabbat
     }
   }
   if (!candle || !havdalah || !candle.it.time || !havdalah.it.time) return null;
-  return { candle, havdalah, title: title || 'שבת', en: en || 'Shabbat', isShabbat, isChag };
+  return { candle, havdalah, title: title || 'שבת', en: en || 'Shabbat', isShabbat, isChag, isYk };
 }
 
 /**
@@ -142,9 +146,14 @@ export function agendaRows(rows: ZmanRow[], items: DayItem[], mine: { ev: MyEven
   for (const it of items) {
     if (!it.time) continue;
     if (it.kind === 'candles') out.push({ key: 'candles', time: it.time, name: tr('הדלקת נרות', 'Candle lighting'), hint: candleMins ? tr(`${candleMins} דק׳ לפני השקיעה`, `${candleMins} min before sunset`) : undefined, kind: 'candles' });
-    if (it.kind === 'havdalah') out.push({ key: 'havdalah', time: it.time, name: tr('צאת השבת / החג', 'Shabbat / Yom Tov ends'), hint: tr('הבדלה', 'Havdalah'), kind: 'havdalah' });
+    // Yom Kippur: its end is the fast's end, one row (the fast-end item below)
+    if (it.kind === 'havdalah' && !items.some((x) => x.kind === 'fast-end' && x.time?.getTime() === it.time!.getTime()))
+      out.push({ key: 'havdalah', time: it.time, name: tr('צאת השבת / החג', 'Shabbat / Yom Tov ends'), hint: tr('הבדלה', 'Havdalah'), kind: 'havdalah' });
     if (it.kind === 'fast-start') out.push({ key: 'fs', time: it.time, name: tr('תחילת הצום', 'Fast begins'), kind: 'fast' });
-    if (it.kind === 'fast-end') out.push({ key: 'fe', time: it.time, name: tr('סיום הצום', 'Fast ends'), kind: 'fast' });
+    if (it.kind === 'fast-end') {
+      const hav = items.some((x) => x.kind === 'havdalah' && x.time?.getTime() === it.time!.getTime());
+      out.push({ key: 'fe', time: it.time, name: tr('סיום הצום', 'Fast ends'), hint: hav ? tr('הבדלה', 'Havdalah') : undefined, kind: hav ? 'havdalah' : 'fast' });
+    }
   }
   for (const m of mine) {
     if (!m.ev.time) continue;

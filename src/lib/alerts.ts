@@ -6,11 +6,11 @@
  * the settings or the personal events change, and replaces the pending notifications with it.
  */
 import { HDate, HebrewCalendar, flags } from '@hebcal/core';
-import { WEEKDAYS_SHORT, addDays, dateKey, eventOccursOn, hebDateStr, itemTitle, rangeItems, roundTo, timeFmt, zmanim, type DayItem } from './cal';
+import { WEEKDAYS_SHORT, addDays, dateKey, eventOccursOn, fastOf, hebDateStr, isYomKippur, itemTitle, rangeItems, roundTo, timeFmt, zmanim, type DayItem } from './cal';
 import type { City } from './cities';
 import { nativeAlerts, shabbatAlerts, shabbatName } from './ics';
 import { REMIND_DEFAULT_TIME, type MyEvent, type Settings } from './store';
-import { plural, tr } from './i18n';
+import { isHe, plural, tr } from './i18n';
 import { SEASONS, SEASON_SLOTS, seasonContext } from './seasons';
 import './seasons/all';
 
@@ -214,13 +214,20 @@ export function holidayNotifications(from: Date, days: number, city: City, s: Se
         push(d, slot, new Date(t.getTime() - m * 60000), `🕯️ ${tr('הדלקת נרות', 'Candle lighting')} ${inMins(m)}`, `${f.format(t)} · ${city.name} · ${occasion(items, next)}`);
       } else if (it.kind === 'havdalah' && s.havdalahAlert) {
         const chag = items.some((x) => x.kind === 'yomtov');
-        const what = d.getDay() === 6 ? (chag ? tr('צאת השבת והחג', 'Shabbat & Yom Tov end') : tr('צאת השבת', 'Shabbat ends')) : tr('צאת החג', 'Yom Tov ends');
-        push(d, slot, t, what, `${f.format(t)} · ${city.name}`);
+        // Yom Kippur ends as a fast
+        const what = items.some(isYomKippur)
+          ? tr('סיום הצום', 'Fast ends')
+          : d.getDay() === 6
+            ? chag
+              ? tr('צאת השבת והחג', 'Shabbat & Yom Tov end')
+              : tr('צאת השבת', 'Shabbat ends')
+            : tr('צאת החג', 'Yom Tov ends');
+        push(d, slot, t, what, `${f.format(t)} · ${city.name}${items.some(isYomKippur) ? ' · ' + tr('יום הכיפורים', 'Yom Kippur') : ''}`);
       } else if (it.kind === 'fast-start' && s.fastAlerts) {
         // the hebcal item for a fast that starts at sunset sits on the day before the fast
         const hour = hourIn(city.tz, t);
-        const fast = get(hour < 12 ? d : addDays(d, 1)).find((x) => x.kind === 'fast') ?? items.find((x) => x.kind === 'fast');
-        const name = fast ? itemTitle(fast) : tr('צום', 'Fast');
+        const fast = fastOf(get(hour < 12 ? d : addDays(d, 1))) ?? fastOf(items);
+        const name = fast ? (isHe() ? fast.title : fast.en) : tr('צום', 'Fast');
         if (hour < 8) {
           // a dawn fast: no alarm at 4 a.m.; say it the evening before, while there is still time to eat
           const eve = addDays(d, -1);
@@ -229,8 +236,10 @@ export function holidayNotifications(from: Date, days: number, city: City, s: Se
           push(d, slot, new Date(t.getTime() - 30 * 60000), tr(`${name}: הצום מתחיל בעוד 30 דק׳`, `${name}: fast begins in 30 min`), `${f.format(t)} · ${city.name}`);
         }
       } else if (it.kind === 'fast-end' && s.fastAlerts) {
-        const fast = items.find((x) => x.kind === 'fast');
-        const name = fast && itemTitle(fast);
+        // Yom Kippur's end is also its havdalah: one alert, not two
+        if (s.havdalahAlert && items.some((x) => x.kind === 'havdalah' && x.time?.getTime() === t.getTime())) return;
+        const fast = fastOf(items);
+        const name = fast && (isHe() ? fast.title : fast.en);
         push(d, slot, t, tr('סיום הצום', 'Fast ends'), `${f.format(t)} · ${city.name}${name ? ' · ' + name : ''}`);
       }
     });

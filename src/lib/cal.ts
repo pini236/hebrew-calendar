@@ -6,6 +6,7 @@ import {
   flags,
   tachanun,
   hallel,
+  months,
   type Event,
   type CalOptions,
 } from '@hebcal/core';
@@ -274,7 +275,37 @@ export function rangeItems(start: Date, end: Date, city: City, s: Settings, lear
     if (arr) arr.push(item);
     else map.set(k, [item]);
   }
+  addYomKippurFast(map, city, s);
   return map;
+}
+
+/**
+ * Yom Kippur is a fast, but Hebcal gives it only candle lighting and havdalah. Add its "fast begins" (sunset on Erev
+ * Yom Kippur) and "fast ends" (the havdalah time), so the day, the alerts and the widget treat it like the other fasts.
+ */
+function addYomKippurFast(map: Map<string, DayItem[]>, city: City, s: Settings) {
+  for (const [k, items] of map) {
+    if (items.some((i) => i.kind === 'erev' && i.en === 'Erev Yom Kippur') && !items.some((i) => i.kind === 'fast-start')) {
+      const d = fromKey(k);
+      const sunset = zmanim(d, city, s).rows.find((r) => r.id === 'sunset')?.time;
+      if (sunset) items.push({ kind: 'fast-start', title: 'תחילת הצום', en: 'Fast begins', time: sunset });
+    }
+    if (items.some(isYomKippur) && !items.some((i) => i.kind === 'fast-end')) {
+      const h = items.find((i) => i.kind === 'havdalah');
+      if (h?.time) items.push({ kind: 'fast-end', title: 'סיום הצום', en: 'Fast ends', time: h.time });
+    }
+  }
+}
+
+export const isYomKippur = (i: Pick<DayItem, 'kind' | 'en'>) => i.kind === 'yomtov' && i.en === 'Yom Kippur';
+
+/** The fast of a day by name: one of the public fasts, or Yom Kippur (Ta'anit Bechorot is not a public fast) */
+export function fastOf(items: DayItem[]): { title: string; en: string; major: boolean } | null {
+  if (items.some(isYomKippur)) return { title: 'יום הכיפורים', en: 'Yom Kippur', major: true };
+  // matched on the Hebrew titles (Hebcal's English ones use typographic apostrophes)
+  const f = items.find((i) => i.kind === 'fast' && i.title !== 'תענית בכורות');
+  if (!f) return null;
+  return { title: f.title, en: f.en ?? f.title, major: f.title === 'תשעה באב' };
 }
 
 export function dayItems(d: Date, city: City, s: Settings) {
@@ -386,7 +417,26 @@ export function zmanim(d: Date, city: City, s: Settings) {
 
 /* ---------- prayer notes ---------- */
 
-export function prayerNotes(d: Date, il: boolean, items: DayItem[]) {
+/** A city walled since Joshua's time, which keeps Purim on the 15th (Shushan Purim): Jerusalem */
+export function isWalledCity(city: Pick<City, 'id' | 'il' | 'lat' | 'lon'>) {
+  if (city.id === 'jerusalem') return true;
+  if (!city.il) return false;
+  // a located position inside Jerusalem (about 7 km around the Old City)
+  const dLat = (city.lat - 31.7767) * 111;
+  const dLon = (city.lon - 35.2345) * 111 * Math.cos((31.7767 * Math.PI) / 180);
+  return Math.hypot(dLat, dLon) < 7;
+}
+
+/** Al HaNissim: the eight days of Chanukah (from the 25th of Kislev, not its eve), and Purim: the 14th of Adar, in Jerusalem the 15th */
+export function alHaNissim(d: Date, jerusalem: boolean) {
+  const hd = new HDate(d);
+  const fromKislev25 = hd.abs() - new HDate(25, months.KISLEV, hd.getFullYear()).abs();
+  if (fromKislev25 >= 0 && fromKislev25 <= 7) return true;
+  const adar = HDate.isLeapYear(hd.getFullYear()) ? months.ADAR_II : months.ADAR_I;
+  return hd.getMonth() === adar && hd.getDate() === (jerusalem ? 15 : 14);
+}
+
+export function prayerNotes(d: Date, il: boolean, items: DayItem[], jerusalem = false) {
   const hd = new HDate(d);
   const notes: string[] = [];
   const h = hallel(hd, il);
@@ -400,7 +450,7 @@ export function prayerNotes(d: Date, il: boolean, items: DayItem[]) {
   const m = hd.getMonth();
   const day = hd.getDate();
   if (items.some((i) => i.kind === 'roshchodesh' || i.kind === 'cholhamoed')) notes.push(tr('יעלה ויבוא', 'Ya\'aleh VeYavo'));
-  if (items.some((i) => /חנוכה|פורים/.test(i.title) && !/קטן|ערב/.test(i.title))) notes.push(tr('על הניסים', 'Al HaNissim'));
+  if (alHaNissim(d, jerusalem)) notes.push(tr('על הניסים', 'Al HaNissim'));
   // rain/dew in the Amida
   const rainSeason = (m === 7 && day >= 22) || (m >= 8 && m <= 13) || (m === 1 && day < 15);
   if (rainSeason) {

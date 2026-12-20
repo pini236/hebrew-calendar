@@ -11,7 +11,7 @@
  * the design previews (scripts/widget-preview.ts) check the same decisions the phone makes.
  */
 import { HDate } from '@hebcal/core';
-import { WEEKDAYS, WEEKDAYS_SHORT, addDays, dateKey, gregDateStr, hebDateStr, rangeItems, roundTo, shortTitle, timeFmt, zmanim, type Kind } from './cal';
+import { WEEKDAYS, WEEKDAYS_SHORT, addDays, dateKey, gregDateStr, hebDateStr, isYomKippur, rangeItems, roundTo, shortTitle, timeFmt, zmanim, type Kind } from './cal';
 import type { City } from './cities';
 import { shabbatAlerts } from './ics';
 import type { Settings } from './store';
@@ -157,11 +157,13 @@ export function buildWidgetData(from: Date, days: number, city: City, s: Setting
     // candle lighting / havdalah / fasts of this day go into the countdown too
     for (const it of its) {
       if (!it.time) continue;
+      // Yom Kippur: its end is "סיום הצום", not a second "צאת השבת" in the same minute
+      if (it.kind === 'havdalah' && its.some((x) => x.kind === 'fast-end' && x.time?.getTime() === it.time!.getTime())) continue;
       const n = it.kind === 'candles' ? 'הדלקת נרות' : it.kind === 'havdalah' ? 'צאת השבת' : it.kind === 'fast-start' ? 'תחילת הצום' : it.kind === 'fast-end' ? 'סיום הצום' : '';
       if (n) zl.push({ n, t: it.time.getTime(), s: fmt.format(it.time) });
     }
     // on a havdalah night "צאת השבת" takes the place of a "צאת הכוכבים" in the same minutes
-    const hv = zl.find((x) => x.n === 'צאת השבת');
+    const hv = zl.find((x) => x.n === 'צאת השבת') ?? (its.some(isYomKippur) ? zl.find((x) => x.n === 'סיום הצום') : undefined);
     if (hv) {
       const k = zl.findIndex((x) => x.n === WIDGET_ZMANIM.tzeit && Math.abs(x.t - hv.t) <= 3 * MIN);
       if (k >= 0) zl.splice(k, 1);

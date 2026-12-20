@@ -12,6 +12,7 @@ import {
   hebNum,
   itemTitle,
   learningLabel,
+  isWalledCity,
   prayerNotes,
   rangeItems,
   roundTo,
@@ -29,8 +30,9 @@ import { SilkRibbon } from './SilkRibbon';
 import { SkyHeader, SkyScene } from './SkyScene';
 import { LocationCard } from './LocationCard';
 import { SeasonCards } from './seasons';
-import { agendaRows, dayName, daysBetween, inTime, nextShabbat, splitPhone, weekParasha, yearsWord, type ShabbatInfo } from './dayinfo';
+import { agendaRows, dayName, daysBetween, inTime, nextShabbat, relWords, splitPhone, weekParasha, yearsWord, type ShabbatInfo } from './dayinfo';
 import { usePhoneEvents } from '../lib/phonecal';
+import { chametzOn, chametzShown, fastAround, fastShown } from '../lib/fasts';
 import { dayHillulot, hillulaLine, hillulaName, type Hillula } from '../lib/hillulot';
 import type { PhoneEvent } from '../lib/calsync';
 
@@ -101,7 +103,7 @@ export function TodayTab(p: Props) {
           <Agenda {...p} isToday={isToday} phone={phone} />
         </div>
         <div className="today-side">
-          <Notes date={selected} il={city.il} items={items} showLearning={settings.showLearning} hillulot={dayHillulot(selected, settings)} />
+          <Notes date={selected} il={city.il} jerusalem={isWalledCity(city)} items={items} showLearning={settings.showLearning} hillulot={dayHillulot(selected, settings)} />
         </div>
       </div>
     </div>
@@ -227,26 +229,98 @@ function NowHero({ selected, now, city, settings, fmt, z, isToday }: Props & { i
       if (tz) next = { name: tz.name, hint: tz.hint, time: roundTo(tz.time, tz.round), tomorrow: true };
     }
   }
-  const shab = showShabbat(sh, selected, now) ? sh : null;
-  const inShabbat = shab && isToday && t >= shab.candle.it.time!.getTime();
+  const shabShown = showShabbat(sh, selected, now) ? sh : null;
+  const inShabbat = !!shabShown && isToday && t >= shabShown.candle.it.time!.getTime();
+
+  // a fast or Erev Pesach takes the card, as candle lighting does on a Friday. Shabbat or Yom Tov already in
+  // keeps it (Yom Kippur is the fast itself), and so does a Friday whose candles come during a fast from dawn.
+  const fastAt = useMemo(
+    () => fastAround(selected, city, settings),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dateKey(selected), city, settings.candleMins, settings.havdalah, settings.useElevation],
+  );
+  const chametzAt = chametzOn(selected, z);
+  let fast = fastAt && fastShown(fastAt, selected, now, isToday, z.sunset) ? fastAt : null;
+  if (fast && !fast.yk && shabShown && (inShabbat || daysBetween(selected, shabShown.candle.d) === 0)) fast = null;
+  const chametz = !fast && chametzAt && chametzShown(chametzAt, now, isToday) && !inShabbat ? chametzAt : null;
+  const shab = fast || chametz ? null : shabShown;
+  const ykAhead = !!shab && shab.isYk;
+
+  const fastStarted = !!fast && isToday && t >= fast.start.getTime();
+  const fastName = fast ? (isHe() ? fast.title : fast.en) : '';
 
   return (
-    <section className={`hero ${shab ? 'is-shabbat' : ''}`} aria-label={shab ? (shab.isChag ? tr('החג', 'Yom Tov') : tr('שבת', 'Shabbat')) : tr('הזמן הבא', 'Next zman')}>
+    <section
+      className={`hero ${shab ? 'is-shabbat' : ''}`}
+      aria-label={fast ? fastName : chametz ? tr('ערב פסח', 'Erev Pesach') : shab ? (shab.isChag ? tr('החג', 'Yom Tov') : tr('שבת', 'Shabbat')) : tr('הזמן הבא', 'Next zman')}
+    >
       {/* the bookmark: sewn at the top edge, near the inline-end corner, as in a diary */}
       <SilkRibbon className="silk-hero" width={18} length={46} segments={14} sub={4} strips={4} wind={1} scroll={1} motion delay={220} nudge={dateKey(selected)} />
-      {shab ? (
+      {fast ? (
         <div className="hero-shabbat">
           <div className="eyebrow">
-            {shab.isChag ? (shab.isShabbat ? tr('שבת וחג', 'Shabbat & Yom Tov') : tr('החג', 'Yom Tov')) : tr('שבת', 'Shabbat')}
+            {tr('צום', 'Fast')}
+            {' · '}
+            {fastStarted ? tr('עכשיו', 'now') : tr(`מתחיל ${relWords(daysBetween(selected, fast.startDay))}`, `begins ${relWords(daysBetween(selected, fast.startDay))}`)}
+          </div>
+          <h2 className="hero-title">{fastName}</h2>
+          <div className="pair">
+            <div className={`pair-cell ${fastStarted ? 'done' : ''}`}>
+              <span className="pc-label">{tr('תחילת הצום', 'Fast begins')}</span>
+              <span className={`pc-time ${fastStarted ? '' : 'candle'}`}>{fmt.format(fast.start)}</span>
+              <span className="pc-sub">
+                {fast.candles ? `${tr('הדלקת נרות', 'Candle lighting')} ${fmt.format(fast.candles)}` : fast.major ? `${dayName(fast.startDay)} · ${tr('בשקיעה', 'at sunset')}` : `${dayName(fast.startDay)} · ${tr('עלות השחר', 'dawn')}`}
+              </span>
+            </div>
+            <div className="pair-cell">
+              <span className="pc-label">{tr('סיום הצום', 'Fast ends')}</span>
+              <span className={`pc-time ${fastStarted ? 'candle' : ''}`}>{fmt.format(fast.end)}</span>
+              <span className="pc-sub">{fast.endDay.getDay() === 6 ? tr('מוצאי שבת', 'Saturday night') : dayName(fast.endDay)}</span>
+            </div>
+          </div>
+          {isToday && (
+            <p className="hero-count">
+              {fastStarted ? `${tr('סיום הצום', 'Fast ends')} ${inTime(fast.end.getTime() - t)}` : `${tr('תחילת הצום', 'Fast begins')} ${inTime(fast.start.getTime() - t)}`}
+            </p>
+          )}
+        </div>
+      ) : chametz ? (
+        <div className="hero-shabbat">
+          <div className="eyebrow">{tr('ערב פסח', 'Erev Pesach')}</div>
+          <h2 className="hero-title">{tr('זמני חמץ', 'Chametz deadlines')}</h2>
+          <div className="pair">
+            <div className={`pair-cell ${isToday && t >= chametz.eat.getTime() ? 'done' : ''}`}>
+              <span className="pc-label">{tr('סוף אכילת חמץ', 'Stop eating chametz')}</span>
+              <span className={`pc-time ${isToday && t >= chametz.eat.getTime() ? '' : 'candle'}`}>{fmt.format(chametz.eat)}</span>
+              <span className="pc-sub">{tr('הגר״א', 'GRA')}</span>
+            </div>
+            <div className="pair-cell">
+              <span className="pc-label">{tr('סוף ביעור חמץ', 'Burn chametz by')}</span>
+              <span className={`pc-time ${isToday && t >= chametz.eat.getTime() ? 'candle' : ''}`}>{fmt.format(chametz.burn)}</span>
+              <span className="pc-sub">{tr('הגר״א', 'GRA')}</span>
+            </div>
+          </div>
+          {isToday && (
+            <p className="hero-count">
+              {t < chametz.eat.getTime()
+                ? `${tr('סוף אכילת חמץ', 'Stop eating chametz')} ${inTime(chametz.eat.getTime() - t)}`
+                : `${tr('סוף ביעור חמץ', 'Burn chametz by')} ${inTime(chametz.burn.getTime() - t)}`}
+            </p>
+          )}
+        </div>
+      ) : shab ? (
+        <div className="hero-shabbat">
+          <div className="eyebrow">
+            {ykAhead ? tr('צום', 'Fast') : shab.isChag ? (shab.isShabbat ? tr('שבת וחג', 'Shabbat & Yom Tov') : tr('החג', 'Yom Tov')) : tr('שבת', 'Shabbat')}
             {' · '}
             {inShabbat
               ? tr('עכשיו', 'now')
               : tr(
-                  `${shab.isChag && !shab.isShabbat ? 'נכנס' : 'נכנסת'} ${daysBetween(selected, shab.candle.d) === 0 ? 'היום' : 'מחר'}`,
+                  `${ykAhead ? 'מתחיל' : shab.isChag && !shab.isShabbat ? 'נכנס' : 'נכנסת'} ${daysBetween(selected, shab.candle.d) === 0 ? 'היום' : 'מחר'}`,
                   `begins ${daysBetween(selected, shab.candle.d) === 0 ? 'today' : 'tomorrow'}`,
                 )}
           </div>
-          <h2 className="hero-title">{itemTitle(shab)}</h2>
+          <h2 className="hero-title">{ykAhead ? tr('יום הכיפורים', 'Yom Kippur') : itemTitle(shab)}</h2>
           <div className="pair">
             <div className={`pair-cell ${inShabbat ? 'done' : ''}`}>
               <span className="pc-label">{tr('הדלקת נרות', 'Candle lighting')}</span>
@@ -254,7 +328,7 @@ function NowHero({ selected, now, city, settings, fmt, z, isToday }: Props & { i
               <span className="pc-sub">{dayName(shab.candle.d)}</span>
             </div>
             <div className="pair-cell">
-              <span className="pc-label">{shab.isChag && !shab.isShabbat ? tr('צאת החג', 'Yom Tov ends') : tr('צאת השבת', 'Shabbat ends')}</span>
+              <span className="pc-label">{ykAhead ? tr('סיום הצום', 'Fast ends') : shab.isChag && !shab.isShabbat ? tr('צאת החג', 'Yom Tov ends') : tr('צאת השבת', 'Shabbat ends')}</span>
               <span className="pc-time">{fmt.format(shab.havdalah.it.time!)}</span>
               <span className="pc-sub">{shab.havdalah.d.getDay() === 6 ? tr('מוצאי שבת', 'Saturday night') : dayName(shab.havdalah.d)}</span>
             </div>
@@ -263,7 +337,7 @@ function NowHero({ selected, now, city, settings, fmt, z, isToday }: Props & { i
             <p className="hero-count">
               {!inShabbat
                 ? `${tr('הדלקת נרות', 'Candle lighting')} ${inTime(shab.candle.it.time!.getTime() - t)}`
-                : `${shab.isChag && !shab.isShabbat ? tr('צאת החג', 'Yom Tov ends') : tr('צאת השבת', 'Shabbat ends')} ${inTime(shab.havdalah.it.time!.getTime() - t)}`}
+                : `${ykAhead ? tr('סיום הצום', 'Fast ends') : shab.isChag && !shab.isShabbat ? tr('צאת החג', 'Yom Tov ends') : tr('צאת השבת', 'Shabbat ends')} ${inTime(shab.havdalah.it.time!.getTime() - t)}`}
             </p>
           )}
         </div>
@@ -454,8 +528,8 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
 
 /* ---------------- prayer + learning, as compact rows ---------------- */
 
-function Notes({ date, il, items, showLearning, hillulot }: { date: Date; il: boolean; items: DayItem[]; showLearning: boolean; hillulot: Hillula[] }) {
-  const notes = prayerNotes(date, il, items);
+function Notes({ date, il, jerusalem, items, showLearning, hillulot }: { date: Date; il: boolean; jerusalem: boolean; items: DayItem[]; showLearning: boolean; hillulot: Hillula[] }) {
+  const notes = prayerNotes(date, il, items, jerusalem);
   const omer = items.find((i) => i.kind === 'omer');
   const learning = showLearning ? items.filter((i) => i.kind === 'learning') : [];
   return (

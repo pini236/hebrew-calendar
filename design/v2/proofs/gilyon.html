@@ -1,0 +1,97 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>gilyon</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wdth,wght@62.5..100,100..900&family=Suez+One&display=swap"><style>
+*{box-sizing:border-box;margin:0}
+body{margin:0;direction:rtl}
+.phone{width:390px;height:844px;overflow:hidden;position:relative;background:var(--paper);color:var(--ink);font-family:'Noto Serif Hebrew',serif;font-size:17px;line-height:1.5}
+.light{--paper:#E3E9ED;--ink:#14171A;--ink2:#3E464D;--muted:#525B63;--rule:rgba(20,23,26,.82);--hair:rgba(20,23,26,.22);--red:#A82A12;--block:#14171A;--onblock:#E3E9ED}
+.dark{--paper:#14171A;--ink:#E6EBEE;--ink2:#B4BCC3;--muted:#929BA3;--rule:rgba(230,235,238,.8);--hair:rgba(230,235,238,.2);--red:#FF8566;--block:#E6EBEE;--onblock:#14171A}
+.head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 20px 7px;font-size:14px;color:var(--ink2);font-variation-settings:'wdth' 90}
+.head b{font-weight:600;color:var(--ink)}
+.dbl{margin:0 20px;border-top:2px solid var(--rule);height:4px;border-bottom:1px solid var(--rule)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);padding:8px 14px 8px;text-align:center;border-bottom:1px solid var(--hair);margin:0 20px;padding-inline:0}
+.week span{display:flex;flex-direction:column;align-items:center;font-size:11.5px;color:var(--muted);line-height:1.25;padding:3px 0}
+.week b{font-size:18px;font-weight:500;color:var(--ink)}
+.week .sel{background:var(--block);color:var(--onblock)}.week .sel b{color:var(--onblock)}
+.week .sat b{color:var(--red)}
+.wkname{margin:0 20px;padding:6px 0 0;font-size:13px;color:var(--red);font-weight:500}
+.page{display:grid;grid-template-columns:1fr 68px;margin:0 20px;position:relative}
+.page::before{content:'';position:absolute;top:0;bottom:0;inset-inline-end:68px;border-inline-start:1px solid var(--hair)}
+.t{padding:0 0 0 14px}.m{text-align:left;font-weight:600;font-variant-numeric:tabular-nums;padding-inline-start:10px;white-space:nowrap}
+.hero{grid-column:1;display:flex;align-items:flex-end;gap:14px;padding:14px 0 10px 14px}
+.num{font-family:'Suez One',serif;font-size:92px;line-height:.82;letter-spacing:-.01em}
+.hero div{padding-bottom:4px}
+.hero h1{font-size:25px;font-weight:600;line-height:1.15}
+.hero p{font-size:14.5px;color:var(--ink2);line-height:1.4}
+.hero .eve{color:var(--red);font-weight:500;font-size:14.5px}
+.now{align-self:end;padding-bottom:14px;color:var(--red)}
+.now small{display:block;font-size:12px;font-weight:400;line-height:1.1}
+.row{display:contents}
+.row>.t,.row>.m{padding-top:5px;padding-bottom:5px}
+.lead>.t{font-size:19px;line-height:1.45}.lead>.m{font-size:19px;line-height:1.45}
+.lead b{font-weight:650}
+.sec{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:14px 0 4px;font-size:13.5px;font-weight:600;color:var(--red)}
+.sec::after{content:'';flex:1;border-top:1px solid var(--hair)}
+.past>.t,.past>.m{color:var(--muted);font-weight:400}
+.z>.t small{color:var(--muted);font-size:13.5px;margin-inline-start:6px}
+.z>.t{display:flex;align-items:baseline;gap:6px}.z>.t::after{content:'';flex:1;border-bottom:1px dotted var(--hair);transform:translateY(-4px)}
+.cut{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:var(--red);font-size:12.5px;font-weight:600;padding:1px 0}
+.cut::before{content:'';flex:1;border-top:1.5px solid var(--red)}
+.cut span{font-variant-numeric:tabular-nums;width:58px;text-align:left}
+.strong>.t,.strong>.m{font-weight:650}
+.ev>.t::before{content:'';width:9px;height:9px;background:#B5487A;display:inline-block;transform:translateY(0)}
+.prose{grid-column:1;padding:3px 0 3px 14px;font-size:16px;color:var(--ink)}
+.catch{position:absolute;bottom:18px;inset-inline-end:20px;font-size:14px;color:var(--ink2)}
+.catch b{color:var(--ink);font-weight:600}
+u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--ink2)}
+.add>.t{font-size:15px;color:var(--ink2)}
+.foot{position:absolute;bottom:18px;inset-inline-start:20px;font-size:14px;color:var(--ink2)}
+ body{display:flex;gap:24px;padding:24px;background:#D4D4D4}</style><body><div class="phone light">
+  <div class="head"><span><b>טבת תשפ״ז</b> · <u>המפתח</u></span><span>לאופק <u><b>ירושלים</b></u></span></div>
+  <div class="dbl"></div>
+  <div class="week"><span>א׳<b>ג׳</b></span><span>ב׳<b>ד׳</b></span><span>ג׳<b>ה׳</b></span><span>ד׳<b>ו׳</b></span><span>ה׳<b>ז׳</b></span><span class="sel">ו׳<b>ח׳</b></span><span class="sat">שבת<b>ט׳</b></span></div>
+  <div class="page">
+    <div class="hero"><span class="num">ח׳</span><div><p class="eve">ערב שבת קודש · פרשת ויגש</p><h1>בטבת תשפ״ז</h1><p>יום שישי · 18 בדצמבר 2026</p></div></div>
+    <div class="m now"><small>עתה</small>10:15</div>
+    <div class="row lead"><div class="t"><b>הדלקת נרות</b> בעוד 5:43 שע׳.</div><div class="m">15:58</div></div>
+    <div class="row lead"><div class="t"><b>צאת השבת</b> מחר, במוצאי שבת.</div><div class="m">17:18</div></div>
+    <div class="sec">סדר היום</div>
+    <div class="row z past"><div class="t">הנץ החמה</div><div class="m">06:33</div></div>
+    <div class="row z past"><div class="t">סוף זמן קריאת שמע<small>הגר״א</small></div><div class="m">09:04</div></div>
+    <div class="cut">עתה <span>10:15</span></div>
+    <div class="row z"><div class="t">חצות היום</div><div class="m">11:35</div></div>
+    <div class="row z strong"><div class="t">הדלקת נרות<small>40 דק׳ קודם השקיעה</small></div><div class="m">15:58</div></div>
+    <div class="row z"><div class="t">שקיעה</div><div class="m">16:38</div></div>
+    <div class="row z"><div class="t">צאת הכוכבים</div><div class="m">17:18</div></div>
+    <div class="row z add"><div class="t"><u>הוספת אירוע ביום הזה</u></div><div class="m"></div></div>
+    <div class="sec">בתפילה</div>
+    <div class="prose">אין אומרים תחנון במנחה. משיב הרוח, ותן טל ומטר.</div>
+    <div class="sec">לימוד היום</div>
+    <div class="prose">דף יומי ערכין ל״א · משנה נגעים י, א–ב · נ״ך יחזקאל מ״ה</div>
+  </div>
+  <div class="foot"><u>האירועים שלי</u></div>
+  <div class="catch">הדף הבא: <u><b>שבת קודש</b></u></div>
+</div><div class="phone dark">
+  <div class="head"><span><b>טבת תשפ״ז</b> · <u>המפתח</u></span><span>לאופק <u><b>ירושלים</b></u></span></div>
+  <div class="dbl"></div>
+  <div class="week"><span>א׳<b>ג׳</b></span><span>ב׳<b>ד׳</b></span><span>ג׳<b>ה׳</b></span><span>ד׳<b>ו׳</b></span><span>ה׳<b>ז׳</b></span><span class="sel">ו׳<b>ח׳</b></span><span class="sat">שבת<b>ט׳</b></span></div>
+  <div class="page">
+    <div class="hero"><span class="num">ח׳</span><div><p class="eve">ערב שבת קודש · פרשת ויגש</p><h1>בטבת תשפ״ז</h1><p>יום שישי · 18 בדצמבר 2026</p></div></div>
+    <div class="m now"><small>עתה</small>10:15</div>
+    <div class="row lead"><div class="t"><b>הדלקת נרות</b> בעוד 5:43 שע׳.</div><div class="m">15:58</div></div>
+    <div class="row lead"><div class="t"><b>צאת השבת</b> מחר, במוצאי שבת.</div><div class="m">17:18</div></div>
+    <div class="sec">סדר היום</div>
+    <div class="row z past"><div class="t">הנץ החמה</div><div class="m">06:33</div></div>
+    <div class="row z past"><div class="t">סוף זמן קריאת שמע<small>הגר״א</small></div><div class="m">09:04</div></div>
+    <div class="cut">עתה <span>10:15</span></div>
+    <div class="row z"><div class="t">חצות היום</div><div class="m">11:35</div></div>
+    <div class="row z strong"><div class="t">הדלקת נרות<small>40 דק׳ קודם השקיעה</small></div><div class="m">15:58</div></div>
+    <div class="row z"><div class="t">שקיעה</div><div class="m">16:38</div></div>
+    <div class="row z"><div class="t">צאת הכוכבים</div><div class="m">17:18</div></div>
+    <div class="row z add"><div class="t"><u>הוספת אירוע ביום הזה</u></div><div class="m"></div></div>
+    <div class="sec">בתפילה</div>
+    <div class="prose">אין אומרים תחנון במנחה. משיב הרוח, ותן טל ומטר.</div>
+    <div class="sec">לימוד היום</div>
+    <div class="prose">דף יומי ערכין ל״א · משנה נגעים י, א–ב · נ״ך יחזקאל מ״ה</div>
+  </div>
+  <div class="foot"><u>האירועים שלי</u></div>
+  <div class="catch">הדף הבא: <u><b>שבת קודש</b></u></div>
+</div></body></html>

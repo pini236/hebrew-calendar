@@ -17,13 +17,13 @@
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
-  /* read by the painter: night, cut line, metal */
+  /* read by the painter: the night, the wall by candlelight */
   background-color: var(--yr-tekhelet-deep);
-  outline: 0 solid #f2b01e;
-  color: var(--yr-on-field);
+  outline: 0 solid #e9a54a;
 }
-.ch-stage canvas + canvas {
-  background-color: transparent;
+/* the light is drawn here and copied into the picture */
+.ch-stage canvas:first-child {
+  visibility: hidden;
 }
 .ch-body {
   gap: var(--spacing-1);

@@ -6,7 +6,7 @@ import { isHe, tr } from '../lib/i18n';
 import { moonAngle, moonFlipped } from '../lib/moon';
 import { dayName } from './dayinfo';
 import { Icon } from './Icon';
-import { MoonEngraving } from './Moon';
+import { MoonPhoto } from './Moon';
 import { H, T, V } from './ui';
 
 export type DayTone = 'hol' | 'kodesh' | 'fast';
@@ -26,7 +26,7 @@ export function DayField({ selected, city, items, theme, note, onJump, onLocatio
   const occasion = named && (isHe() ? (named.kind === 'parasha' ? named.title : shortTitle(named.title)) : itemTitle(named));
   return (
     <V as="header" className={`sky tone-${tone}`}>
-      <MoonEngraving angle={moonAngle(selected)} flipped={moonFlipped(city)} tone={tone + theme} className="sky-moon" />
+      <MoonPhoto angle={moonAngle(selected)} flipped={moonFlipped(city)} tone={tone + theme} className="sky-moon" />
       <H className="sky-top" align="center" justify="between" gap={2}>
         <button className="sky-btn" onClick={onLocation} aria-label={tr(`מיקום: ${city.name}. שינוי מיקום`, `Location: ${city.name}. Change location`)}>
           <Icon name={city.id === 'gps' ? 'locate' : 'pin'} size={18} />

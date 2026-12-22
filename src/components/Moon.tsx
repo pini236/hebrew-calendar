@@ -1,7 +1,7 @@
 /**
- * The moon of a day. MoonPhase is a flat disc (calendar cells, the Omer field); MoonEngraving is the large moon behind
- * the date: the real near side (src/assets/moon, built by scripts/moon/build.py), cut in latitude lines that thicken
- * with the light, lit from the sun's true angle. When the day changes the line of light sweeps to its new place.
+ * The moon of a day. MoonPhase is a flat disc (the week strip, the Omer field); MoonPhoto is the large moon behind the
+ * date: the real near side as NASA's Lunar Reconnaissance Orbiter mapped it (src/assets/moon, built by
+ * scripts/moon/build.py), lit from the sun's true angle. When the day changes the line of light sweeps to its new place.
  */
 import { useEffect, useRef } from 'react';
 import relief from '../assets/moon/near-side.webp';
@@ -17,26 +17,27 @@ export function MoonPhase({ angle, flipped, className = '' }: { angle: number; f
 }
 
 const VERT = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
-const FRAG = `#extension GL_OES_standard_derivatives:enable
-precision highp float;varying vec2 v;uniform sampler2D t;uniform float a,px,lines;uniform vec3 lit,dark;uniform vec2 turn;
+const FRAG = `precision highp float;varying vec2 v;uniform sampler2D t;uniform float a,px;uniform vec3 lit,dark;uniform vec2 turn;
 void main(){
   vec2 q=v*turn*1.004;float r2=dot(q,q),r=sqrt(r2);float edge=smoothstep(1.,1.-px*1.5,r);
-  float z=sqrt(max(0.,1.-r2));vec4 s=texture2D(t,q*.5+.5);vec2 b=(s.rg-.5)*2.;
-  vec3 n=normalize(vec3(q,z)+vec3(b*1.1,0.));vec3 L=vec3(sin(a),0.,-cos(a));
-  float g=dot(vec3(q,z),L),d=dot(n,L);float light=smoothstep(-.02,.42,d)*smoothstep(-.10,.06,g);
-  float lum=light*(.18+s.b*1.02);float earth=.10*s.b;
-  float lat=asin(clamp(q.y,-1.,1.));float w=lat*lines+(s.b-.6)*1.2+b.y*.55*light;
-  float f=abs(fract(w)-.5)*2.;float aa=fwidth(w)*1.6;
-  float tone=clamp(pow(lum,.9)*1.06+earth*1.2,0.,1.);float th=1.-tone;
-  float k=smoothstep(th-aa*.5,th+aa*.5,f);k=mix(k,tone,smoothstep(.45,1.1,aa));
-  gl_FragColor=vec4(mix(dark,lit,k)*edge,edge);
+  float z=sqrt(max(0.,1.-r2));vec4 s=texture2D(t,q*.4955+.5);vec2 b=(s.rg-.5)*2.;
+  vec3 L=vec3(sin(a),0.,-cos(a)),n=normalize(vec3(q,z)+vec3(b*.62,0.));
+  // the moon's dust sends light back the way it came: no dark rim at full moon, a slow fall towards the night side
+  float g=dot(vec3(q,z),L),d=max(0.,dot(n,L));
+  float light=1.75*d/(d+.42+.33*z)*smoothstep(-.03,.20,g);
+  float tone=light*(.24+.86*pow(s.b,1.15));
+  tone=1.-exp(-tone*1.75);tone=smoothstep(0.,.93,tone);
+  float earth=.05+.13*s.b;
+  // the seas are grey stone, not the colour of the field; only the night side takes that
+  vec3 sea=mix(dark,vec3(.30,.33,.42),.85*smoothstep(0.,.55,light));
+  gl_FragColor=vec4(mix(sea,lit,clamp(max(tone,earth),0.,1.))*edge,edge);
 }`;
 
 const rgb = (css: string) => (css.match(/[\d.]+/g) ?? ['0', '0', '0']).slice(0, 3).map((n) => +n / 255);
 
-function engraver(canvas: HTMLCanvasElement, image: HTMLImageElement) {
+function photographer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
-  if (!gl || !gl.getExtension('OES_standard_derivatives')) return null;
+  if (!gl) return null;
   const pr = gl.createProgram()!;
   for (const [type, src] of [
     [gl.VERTEX_SHADER, VERT],
@@ -67,8 +68,6 @@ function engraver(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform1f(u('a'), (angle * Math.PI) / 180);
     gl.uniform1f(u('px'), 2 / canvas.width);
-    // as many cut lines as stay clean at this size
-    gl.uniform1f(u('lines'), Math.max(18, Math.min(44, canvas.width / 15)));
     gl.uniform2f(u('turn'), flipped ? -1 : 1, flipped ? -1 : 1);
     gl.uniform3fv(u('lit'), rgb(css.color));
     gl.uniform3fv(u('dark'), rgb(css.outlineColor));
@@ -77,7 +76,7 @@ function engraver(canvas: HTMLCanvasElement, image: HTMLImageElement) {
 }
 
 /** `tone`: anything that changes the colours around the moon (it is drawn again in the new ones) */
-export function MoonEngraving({ angle, flipped = false, tone, className = '' }: { angle: number; flipped?: boolean; tone?: string; className?: string }) {
+export function MoonPhoto({ angle, flipped = false, tone, className = '' }: { angle: number; flipped?: boolean; tone?: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const draw = useRef<((a: number, f: boolean) => void) | null>(null);
   const shown = useRef(angle);
@@ -89,7 +88,7 @@ export function MoonEngraving({ angle, flipped = false, tone, className = '' }: 
     const image = new Image();
     let live = true;
     const size = () => {
-      const w = Math.round(canvas.clientWidth * Math.min(2, window.devicePixelRatio || 1));
+      const w = Math.round(canvas.clientWidth * Math.min(3, window.devicePixelRatio || 1));
       if (w && canvas.width !== w) canvas.width = canvas.height = w;
       draw.current?.(shown.current, want.current.flipped);
     };
@@ -97,7 +96,7 @@ export function MoonEngraving({ angle, flipped = false, tone, className = '' }: 
     image.onload = () => {
       if (!live) return;
       try {
-        draw.current = engraver(canvas, image);
+        draw.current = photographer(canvas, image);
       } catch {
         /* no WebGL: the flat moon underneath stays */
       }
@@ -150,7 +149,7 @@ export function MoonEngraving({ angle, flipped = false, tone, className = '' }: 
   }, [tone]);
 
   return (
-    <span className={`moon-cut ${className}`} aria-hidden="true">
+    <span className={`moon-photo ${className}`} aria-hidden="true">
       <MoonPhase angle={angle} flipped={flipped} />
       <canvas ref={ref} />
     </span>

@@ -13,6 +13,7 @@ import {
   hebMonthName,
   hebNum,
   hebYear,
+  fastOf,
   itemTitle,
   rangeItems,
   sameDay,
@@ -24,9 +25,7 @@ import { isHe, tr } from '../lib/i18n';
 import type { MyEvent, Settings } from '../lib/store';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
-import { moonAngle, moonFlipped } from '../lib/moon';
 import { Icon } from './Icon';
-import { MoonPhase } from './Moon';
 import { H, Seg, T, V } from './ui';
 import { dayName } from './dayinfo';
 import { usePhoneEvents } from '../lib/phonecal';
@@ -182,8 +181,9 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
               const ph = phone.get(k) ?? [];
               const isSat = d.getDay() === 6;
               const chag = its.some((i) => i.kind === 'yomtov');
+              const fast = !chag && !!fastOf(its);
               const isSel = sameDay(d, selected);
-              const cls = ['cell', inMonth ? '' : 'out', isSat ? 'sat' : '', chag ? 'chag' : '', sameDay(d, now) ? 'today' : '', isSel ? 'sel' : ''].join(' ');
+              const cls = ['cell', inMonth ? '' : 'out', isSat ? 'sat' : '', chag ? 'chag' : '', fast ? 'fast' : '', sameDay(d, now) ? 'today' : '', isSel ? 'sel' : ''].join(' ');
               const big = mode === 'greg' ? String(d.getDate()) : hebNum(hd.getDate());
               const small = mode === 'greg' ? hebNum(hd.getDate()) : String(d.getDate());
               const firstOfOther = mode === 'greg' ? hd.getDate() === 1 : d.getDate() === 1;
@@ -200,8 +200,7 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
                   aria-pressed={isSel}
                 >
                   <T className={`c-big ${mode === 'heb' ? 'heb' : ''}`}>
-                    <MoonPhase angle={moonAngle(d)} flipped={moonFlipped(city)} />
-                    <T>{big}</T>
+                    {big}
                   </T>
                   <T className={`c-small ${mode === 'greg' ? 'heb' : ''}`}>
                     {firstOfOther ? (mode === 'greg' ? hebMonthName(hd.getMonth(), hd.getFullYear()) : tr(GREG_MONTHS[d.getMonth()], GREG_MONTHS_SHORT[d.getMonth()])) : small}

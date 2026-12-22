@@ -214,26 +214,26 @@ small {
 .moon-lit {
   fill: var(--moon-lit, var(--yr-moon-lit));
 }
-.moon-cut {
+.moon-photo {
   position: relative;
   display: block;
 }
-.moon-cut .moon,
-.moon-cut canvas {
+.moon-photo .moon,
+.moon-photo canvas {
   position: absolute;
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
 }
-.moon-cut canvas {
+.moon-photo canvas {
   opacity: 0;
   color: var(--moon-lit, var(--yr-moon-lit));
   outline: 0 solid var(--moon-dark, var(--yr-moon-dark));
 }
-.moon-cut canvas[data-ready] {
+.moon-photo canvas[data-ready] {
   opacity: 1;
 }
-.moon-cut:has(canvas[data-ready]) .moon {
+.moon-photo:has(canvas[data-ready]) .moon {
   visibility: hidden;
 }
 

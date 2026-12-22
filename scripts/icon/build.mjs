@@ -1,5 +1,5 @@
-// The app's icon and splash, from one drawing: the full moon of the 15th (ט״ו) in front of the sun, the two clocks of a
-// Hebrew-Gregorian calendar. Writes public/, assets/, the Android mipmaps and splashes and the iOS asset catalogs.
+// The app's icon and splash, from one drawing: a calendar page in two halves, the first of the month in both its
+// calendars, א and 1. Writes public/, assets/, the Android mipmaps and splashes and the iOS asset catalogs.
 // Run: node scripts/icon/build.mjs   (the letters' outlines: scripts/icon/glyphs.py)
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -7,17 +7,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const FIELD = '#17409B';
-const SUN = '#F2B01E';
-const MOON = '#FFFFFF';
-const { d, box } = JSON.parse(readFileSync('scripts/icon/tet-vav.json', 'utf8'));
-const [x0, y0, x1, y1] = box;
+const GOLD = '#F2B01E';
+const PAGE = '#FFFFFF';
+const GLYPHS = JSON.parse(readFileSync('scripts/icon/glyphs.json', 'utf8'));
 
-const letters = (cx, cy, w, fill) => {
-  const k = w / (x1 - x0);
-  return `<path fill="${fill}" transform="translate(${cx} ${cy}) scale(${k.toFixed(5)}) translate(${-(x0 + x1) / 2} ${-(y0 + y1) / 2})" d="${d}"/>`;
+const glyph = (name, cx, cy, h) => {
+  const { d, box } = GLYPHS[name];
+  const k = h / (box[3] - box[1]);
+  return `<path fill="${FIELD}" transform="translate(${cx} ${cy}) scale(${k.toFixed(5)}) translate(${-(box[0] + box[2]) / 2} ${-(box[1] + box[3]) / 2})" d="${d}"/>`;
 };
-/** the mark in a 512 square: the moon stays inside the sun's edge, so the gold is a whole disc and never a crescent */
-const mark = () => `<circle cx="256" cy="256" r="194" fill="${SUN}"/><circle cx="270" cy="270" r="152" fill="${MOON}"/>${letters(270, 273, 222, FIELD)}`;
+const ring = (x) => `<rect x="${x - 19}" y="50" width="38" height="96" rx="19" fill="${FIELD}"/><rect x="${x - 9}" y="60" width="18" height="76" rx="9" fill="${PAGE}"/>`;
+/** the mark in a 512 square: read from the right, the Hebrew half first */
+const mark = () => `<path fill="${PAGE}" d="M256 98h146a48 48 0 0 1 48 48v252a48 48 0 0 1-48 48H256z"/><path fill="${GOLD}" d="M256 98H110a48 48 0 0 0-48 48v252a48 48 0 0 0 48 48h146z"/>${glyph('alef', 352, 290, 158)}${glyph('one', 160, 290, 158)}${ring(160)}${ring(352)}`;
 const svg = (inner, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" ${extra}>${inner}</svg>`;
 const ground = (r = 0) => `<rect width="512" height="512" rx="${r}" fill="${FIELD}"/>`;
 
@@ -25,8 +26,8 @@ const FULL = svg(ground() + mark());
 const TILE = svg(ground(112) + mark());
 const ROUND = svg(`<circle cx="256" cy="256" r="256" fill="${FIELD}"/>` + mark());
 // maskable: everything inside the safe circle (80%)
-const MASK = svg(ground() + `<g transform="translate(256 256) scale(.96) translate(-256 -256)">${mark()}</g>`);
-const FORE = svg(`<g transform="translate(256 256) scale(.72) translate(-256 -256)">${mark()}</g>`);
+const MASK = svg(ground() + `<g transform="translate(256 256) scale(.88) translate(-256 -256)">${mark()}</g>`);
+const FORE = svg(`<g transform="translate(256 256) scale(.68) translate(-256 -256)">${mark()}</g>`);
 const GROUND = svg(ground());
 /** splash: the mark small on the field; at night the field is deeper */
 const splash = (w, h, dark) => {

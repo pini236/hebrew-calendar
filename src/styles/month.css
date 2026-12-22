@@ -1,4 +1,4 @@
-/* ---------- the month: every date sits on its own moon ---------- */
+/* ---------- the month: a wall calendar, both dates in every cell ---------- */
 .month-tab {
   padding-inline: 0;
 }
@@ -28,6 +28,7 @@
 }
 [dir='ltr'] .c-label.k-parasha {
   margin-inline: -0.375rem;
+  max-inline-size: calc(100% + 0.75rem);
 }
 [dir='ltr'] .month-tools .seg {
   inline-size: 14rem;
@@ -36,8 +37,9 @@
   padding-inline: var(--spacing-1);
 }
 .wall {
-  background: var(--color-background-muted);
-  padding: var(--spacing-2) var(--spacing-2) var(--spacing-2);
+  background: var(--color-background-surface);
+  border-block: 0.0625rem solid var(--color-border);
+  padding: var(--spacing-3) var(--spacing-2) var(--spacing-2);
 }
 .weekdays,
 .grid {
@@ -62,7 +64,7 @@
   min-block-size: 5rem;
   padding: var(--spacing-1) 0;
   min-inline-size: 0;
-  border-radius: var(--radius-element);
+  border-block-start: 0.0625rem solid var(--color-border);
 }
 .c-big {
   position: relative;
@@ -70,23 +72,15 @@
   place-items: center;
   inline-size: 2.375rem;
   block-size: 2.375rem;
-  font-size: 1.1875rem;
+  border-radius: var(--radius-full);
+  font-size: 1.375rem;
   font-weight: 700;
   line-height: 1;
 }
 .c-big.heb {
   font-family: var(--font-family-heading);
   font-weight: 400;
-  font-size: 1.25rem;
-}
-.c-big .moon {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-}
-.c-big > :last-child {
-  position: relative;
+  font-size: 1.4375rem;
 }
 .c-small {
   margin-block-start: 0.125rem;
@@ -139,7 +133,6 @@
 .cell.out {
   color: var(--color-text-secondary);
 }
-.cell.out .moon,
 .cell.out .c-dots {
   opacity: 0.4;
 }
@@ -155,15 +148,26 @@
   border-radius: var(--radius-full);
   border: 0.1875rem solid var(--yr-shani);
 }
+/* Shabbat is a column, a Yom Tov its own block, a public fast a dark one */
+.cell.sat {
+  background: var(--color-background-muted);
+}
+.cell.chag {
+  background: var(--yr-kodesh-soft);
+}
+.cell.fast:not(.out) .c-label.k-fast {
+  padding-block: 0.125rem;
+  border-radius: 0.25rem;
+  background: var(--yr-fast);
+  color: var(--yr-on-field);
+}
 .cell.sel .c-big {
-  --moon-lit: var(--color-accent);
-  --moon-dark: var(--color-accent);
+  background: var(--color-accent);
   color: var(--color-on-accent);
 }
 .cell.sel.sat .c-big,
 .cell.sel.chag .c-big {
-  --moon-lit: var(--yr-kodesh);
-  --moon-dark: var(--yr-kodesh);
+  background: var(--yr-kodesh);
 }
 .slide-f {
   animation: page-f var(--duration-medium) var(--ease-entrance);

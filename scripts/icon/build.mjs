@@ -12,13 +12,12 @@ const MOON = '#FFFFFF';
 const { d, box } = JSON.parse(readFileSync('scripts/icon/tet-vav.json', 'utf8'));
 const [x0, y0, x1, y1] = box;
 
-/** the mark in a 512 square, `ground` the colour that parts the moon from the sun */
 const letters = (cx, cy, w, fill) => {
   const k = w / (x1 - x0);
   return `<path fill="${fill}" transform="translate(${cx} ${cy}) scale(${k.toFixed(5)}) translate(${-(x0 + x1) / 2} ${-(y0 + y1) / 2})" d="${d}"/>`;
 };
-const mark = (id = 'm') => `<mask id="${id}"><rect width="512" height="512" fill="#fff"/><circle cx="287" cy="287" r="164" fill="#000"/></mask>
-<circle cx="215" cy="215" r="142" fill="${SUN}" mask="url(#${id})"/><circle cx="287" cy="287" r="148" fill="${MOON}"/>${letters(287, 290, 214, FIELD)}`;
+/** the mark in a 512 square: the moon stays inside the sun's edge, so the gold is a whole disc and never a crescent */
+const mark = () => `<circle cx="256" cy="256" r="194" fill="${SUN}"/><circle cx="270" cy="270" r="152" fill="${MOON}"/>${letters(270, 273, 222, FIELD)}`;
 const svg = (inner, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" ${extra}>${inner}</svg>`;
 const ground = (r = 0) => `<rect width="512" height="512" rx="${r}" fill="${FIELD}"/>`;
 
@@ -26,8 +25,8 @@ const FULL = svg(ground() + mark());
 const TILE = svg(ground(112) + mark());
 const ROUND = svg(`<circle cx="256" cy="256" r="256" fill="${FIELD}"/>` + mark());
 // maskable: everything inside the safe circle (80%)
-const MASK = svg(ground() + `<g transform="translate(256 256) scale(.86) translate(-256 -256)">${mark()}</g>`);
-const FORE = svg(`<g transform="translate(256 256) scale(.9) translate(-256 -256)">${mark()}</g>`);
+const MASK = svg(ground() + `<g transform="translate(256 256) scale(.96) translate(-256 -256)">${mark()}</g>`);
+const FORE = svg(`<g transform="translate(256 256) scale(.72) translate(-256 -256)">${mark()}</g>`);
 const GROUND = svg(ground());
 /** splash: the mark small on the field; at night the field is deeper */
 const splash = (w, h, dark) => {

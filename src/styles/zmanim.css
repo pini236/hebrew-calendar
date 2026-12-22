@@ -1,0 +1,152 @@
+/* ---------- zmanim: the times on the sun's own path ---------- */
+.z-place {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  align-self: flex-start;
+  min-block-size: 2.75rem;
+  color: var(--color-text-secondary);
+}
+.z-change {
+  color: var(--color-text-accent);
+  font-weight: 700;
+}
+.day-switch {
+  margin: var(--spacing-2) calc(-1 * var(--spacing-2)) var(--spacing-4);
+}
+.ds-mid {
+  flex: 1;
+  text-align: center;
+  line-height: 1.3;
+}
+.ds-mid b {
+  display: block;
+  font-family: var(--font-family-heading);
+  font-weight: 400;
+  font-size: 1.3125rem;
+}
+.zmanim-cols {
+  gap: var(--spacing-8);
+}
+.z-table {
+  position: relative;
+  --curve: min(6.25rem, 24vw);
+  padding-inline-start: calc(var(--curve) + var(--spacing-2));
+  padding-block-end: var(--spacing-6);
+}
+.z-curve {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-1 * var(--spacing-4));
+  inline-size: var(--curve);
+  block-size: 100%;
+  overflow: visible;
+}
+.zc-day {
+  fill: var(--yr-zahav-soft);
+}
+.zc-night {
+  fill: var(--color-accent-muted);
+}
+.zc-horizon {
+  stroke: var(--color-border-emphasized);
+  stroke-width: 1;
+}
+.zc-line {
+  fill: none;
+  stroke: var(--color-text-secondary);
+  stroke-width: 1.5;
+}
+.zc-dot {
+  fill: var(--color-accent);
+}
+.zc-dot.day {
+  fill: var(--yr-zahav);
+}
+.zc-now {
+  fill: none;
+  stroke: var(--yr-shani);
+  stroke-width: 3.5;
+}
+:root .z-part {
+  margin-block: var(--spacing-4) var(--spacing-1);
+  font-size: 1.1875rem;
+  line-height: 1.25;
+}
+.z-table > section:nth-of-type(1) .z-part {
+  margin-block-start: 0;
+}
+.z-row {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-block-size: 3.5rem;
+  padding-block: var(--spacing-1);
+}
+.z-row + .z-row {
+  border-block-start: 0.0625rem solid var(--color-border);
+}
+.z-time {
+  font-size: 1.3125rem;
+  font-weight: 700;
+}
+.z-name {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.z-name small {
+  display: block;
+}
+.z-row.past .z-time,
+.z-row.past .z-name {
+  overflow-wrap: anywhere;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+.z-row.next .z-time,
+.z-row.next .z-count {
+  color: var(--yr-shani);
+  font-weight: 700;
+}
+.z-row.next .z-time {
+  font-size: 1.625rem;
+}
+.z-row.next .z-name,
+.z-row.k-candles .z-name,
+.z-row.k-havdalah .z-name {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+.bell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  color: var(--color-icon-secondary);
+}
+.bell.on {
+  color: var(--color-icon-accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.z-side {
+  gap: var(--spacing-5);
+}
+@media (min-width: 60rem) {
+  .zmanim-cols {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--spacing-10);
+    align-items: start;
+  }
+  .day-switch {
+    justify-content: flex-start;
+  }
+  .ds-mid {
+    flex: 0 1 20rem;
+  }
+}

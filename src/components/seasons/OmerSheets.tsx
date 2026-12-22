@@ -21,7 +21,11 @@ import {
   type Nusach,
   type OmerPrefs,
 } from '../../lib/seasons/omer';
+import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '../Icon';
+import { H, LinkRow, SecHead, Seg, T, Toggle, V } from '../ui';
 
 /* ---------------- a sheet ---------------- */
 
@@ -65,30 +69,22 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     }, 180);
   };
   return (
-    <div className={`om-sheet-wrap ${leaving ? 'leaving' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
-      <div className="om-sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
-        <header className="om-sheet-head">
-          <h2>{title}</h2>
-          <button className="icon-btn sm" onClick={() => close()} aria-label={tr('סגירה', 'Close')}>
-            <Icon name="close" size={20} />
-          </button>
-        </header>
+    <V className={`sheet-wrap ${leaving ? 'leaving' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
+      <V className="sheet-in" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
+        <H as="header" className="sheet-bar" align="center" justify="between" gap={2}>
+          <Heading level={2}>{title}</Heading>
+          <IconButton variant="ghost" icon={<Icon name="close" size={22} />} label={tr('סגירה', 'Close')} onClick={() => close()} />
+        </H>
+        <V className="sheet-body">
         {typeof children === 'function' ? children(close) : children}
-      </div>
-    </div>
+        </V>
+      </V>
+    </V>
   );
 }
 
 export function NusachPicker({ value, onChange }: { value: Nusach; onChange: (n: Nusach) => void }) {
-  return (
-    <div className="seg small om-nusach" role="radiogroup" aria-label={tr('נוסח', 'Nusach')}>
-      {(['ashkenaz', 'sefard', 'edot'] as Nusach[]).map((n) => (
-        <button key={n} role="radio" aria-checked={value === n} className={value === n ? 'on' : ''} onClick={() => onChange(n)}>
-          {NUSACH_NAMES[n]()}
-        </button>
-      ))}
-    </div>
-  );
+  return <Seg size="sm" label={tr('נוסח', 'Nusach')} value={value} onChange={onChange} options={(['ashkenaz', 'sefard', 'edot'] as Nusach[]).map((n) => [n, NUSACH_NAMES[n]()])} />;
 }
 
 /* ---------------- the count ---------------- */
@@ -127,32 +123,30 @@ export function CountSheet({ n, prefs, setPrefs, bless, byDay, due, onCount, onC
               )}
         </p>
       )}
-      <div className="om-text" lang="he" dir="rtl">
+      <article className="om-text" lang="he" dir="rtl">
         {bless && <p className="om-bless">{BLESSING}</p>}
         <p className="om-count">{countText(n, prefs.nusach)}</p>
         <p className="om-sef">{sefiraNiqqud(n)}</p>
-      </div>
+      </article>
       {!he && (
-        <div className="om-latin">
+        <V className="om-latin">
           {bless && (
             <p>
               <i>{BLESSING_TRANSLIT}</i>
-              <span>{BLESSING_EN}</span>
+              <T>{BLESSING_EN}</T>
             </p>
           )}
           <p>
             <i>{countTranslit(n, prefs.nusach)}</i>
-            <span>{countEnglish(n)}</span>
+            <T>{countEnglish(n)}</T>
           </p>
           <p>
-            <span>{sefiraMeaning(n)}</span>
+            <T>{sefiraMeaning(n)}</T>
           </p>
-        </div>
+        </V>
       )}
       {due && (
-        <button className="primary om-sheet-act" onClick={() => close(onCount)}>
-          {byDay ? tr('ספרתי היום', 'Counted today') : tr('ספרתי', 'Counted')}
-        </button>
+        <Button variant="primary" size="lg" label={byDay ? tr('ספרתי היום', 'Counted today') : tr('ספרתי', 'Counted')} onClick={() => close(onCount)} />
       )}
       </>
       )}
@@ -173,19 +167,15 @@ export function SettingsSheet({ prefs, setPrefs, onClose }: { prefs: OmerPrefs; 
   return (
     <Sheet title={tr('ספירת העומר', 'Sefirat HaOmer')} onClose={onClose}>
       {(close) => (
-      <div className="om-set">
-        <h3>{tr('נוסח', 'Nusach')}</h3>
+      <V className="om-set">
+        <SecHead>{tr('נוסח', 'Nusach')}</SecHead>
         <NusachPicker value={prefs.nusach} onChange={(nusach) => setPrefs({ nusach })} />
 
-        <h3>{tr('תזכורות', 'Reminders')}</h3>
+        <SecHead>{tr('תזכורות', 'Reminders')}</SecHead>
         {native ? (
-          <div className="plain">
-            <div className="om-set-row">
-              <label className="toggle">
-                <span>{tr('בכל ערב', 'Every evening')}</span>
-                <input type="checkbox" checked={prefs.remind} onChange={(e) => turnOn({ remind: e.target.checked })} />
-                <i />
-              </label>
+          <V className="plain">
+            <V className="za-row">
+              <Toggle id="om-remind" label={tr('בכל ערב', 'Every evening')} checked={prefs.remind} onChange={(v) => turnOn({ remind: v })} />
               <select value={prefs.offset} disabled={!prefs.remind} onChange={(e) => setPrefs({ offset: +e.target.value })} aria-label={tr('מתי', 'When')}>
                 {OMER_OFFSETS.map((m) => (
                   <option key={m} value={m}>
@@ -193,24 +183,16 @@ export function SettingsSheet({ prefs, setPrefs, onClose }: { prefs: OmerPrefs; 
                   </option>
                 ))}
               </select>
-            </div>
-            <div className="om-set-row">
-              <label className="toggle">
-                <span>{tr('לפני השינה, אם עוד לא ספרתם', 'At bedtime, if not counted yet')}</span>
-                <input type="checkbox" checked={prefs.bedtime} onChange={(e) => turnOn({ bedtime: e.target.checked })} />
-                <i />
-              </label>
+            </V>
+            <V className="za-row">
+              <Toggle id="om-bedtime" label={tr('לפני השינה, אם עוד לא ספרתם', 'At bedtime, if not counted yet')} checked={prefs.bedtime} onChange={(v) => turnOn({ bedtime: v })} />
               <input type="time" value={prefs.bedtimeAt} disabled={!prefs.bedtime} onChange={(e) => e.target.value && setPrefs({ bedtimeAt: e.target.value })} aria-label={tr('שעה', 'Time')} />
-            </div>
-            <div className="om-set-row">
-              <label className="toggle">
-                <span>{tr('בבוקר, אם הלילה עבר בלי ספירה', 'In the morning, if the night was missed')}</span>
-                <input type="checkbox" checked={prefs.morning} onChange={(e) => turnOn({ morning: e.target.checked })} />
-                <i />
-              </label>
+            </V>
+            <V className="za-row">
+              <Toggle id="om-morning" label={tr('בבוקר, אם הלילה עבר בלי ספירה', 'In the morning, if the night was missed')} checked={prefs.morning} onChange={(v) => turnOn({ morning: v })} />
               <input type="time" value={prefs.morningAt} disabled={!prefs.morning} onChange={(e) => e.target.value && setPrefs({ morningAt: e.target.value })} aria-label={tr('שעה', 'Time')} />
-            </div>
-          </div>
+            </V>
+          </V>
         ) : (
           <p className="fine">{tr('התזכורות נשלחות באפליקציה לאנדרואיד ולאייפון', 'Reminders come with the Android and iPhone apps')}</p>
         )}
@@ -222,12 +204,8 @@ export function SettingsSheet({ prefs, setPrefs, onClose }: { prefs: OmerPrefs; 
             )}
           </p>
         )}
-        <button className="link-row om-set-link" onClick={() => close(() => requestOpen('omer-intro'))}>
-          <Icon name="info" />
-          <span>{tr('על הספירה, והווידג׳ט למסך הבית', 'About the count, and the home-screen widget')}</span>
-          <Icon name="next" size={16} />
-        </button>
-      </div>
+        <LinkRow icon="info" label={tr('על הספירה, והווידג׳ט למסך הבית', 'About the count, and the home-screen widget')} onClick={() => close(() => requestOpen('omer-intro'))} />
+      </V>
       )}
     </Sheet>
   );

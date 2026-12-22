@@ -28,7 +28,10 @@ import {
 import { isNative, notificationPermission } from '../../lib/native';
 import { track } from '../../lib/telemetry';
 import { countdown } from '../dayinfo';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '../Icon';
+import { H, T, V } from '../ui';
 import type { SeasonCardProps } from './index';
 import { OmerField } from './OmerField';
 import './omer.css';
@@ -49,18 +52,12 @@ export function useOmerState() {
   return [st, save] as const;
 }
 
-const Check = () => (
-  <svg className="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 12.5l4.5 4.5L19 7.5" />
-  </svg>
-);
-
 export default function OmerCard({ day, now, city, settings, setPrefs }: SeasonCardProps) {
   const prefs = omerPrefs(settings.seasons?.omer);
   const set = (p: Partial<OmerPrefs>) => setPrefs(p as Record<string, unknown>);
   const [st, save] = useOmerState();
   const [sheet, setSheet] = useState<null | 'count' | 'settings'>(null);
-  const [just, setJust] = useState(0); // the moment of the last count: the cell fills, the ribbon settles
+  const [just, setJust] = useState(0); // the moment of the last count: the cell fills, its moon turns gold
   const fmt = useMemo(() => timeFmt(city.tz), [city.tz]);
   const il = city.il;
 
@@ -74,7 +71,7 @@ export default function OmerCard({ day, now, city, settings, setPrefs }: SeasonC
     [live, real, day.getTime(), city, settings.useElevation], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const status = omerStatus(st, shown, il);
-  // the field is always as of now (what was counted so far), with the ribbon on the day shown
+  // the field is always as of now (what was counted so far), with the ring on the day shown
   const sameSeason = shown.year === real.year;
   const cells = sameSeason ? omerCells(st, real.year, real.n, il) : omerCells(st, shown.year, shown.n, il);
   const n = shown.n === 50 ? 49 : shown.n;
@@ -128,35 +125,27 @@ export default function OmerCard({ day, now, city, settings, setPrefs }: SeasonC
       <>
         {status.byDay && <p className="om-hint">{tr('לא ספרתם אמש? אפשר לספור עכשיו, בלי ברכה', 'Missed last night? Count now, without a blessing')}</p>}
         {!status.byDay && !status.bless && <p className="om-hint">{tr('הלילה ממשיכים לספור בלי ברכה', 'Tonight, continue without a blessing')}</p>}
-        <div className="om-acts">
-          <button className="primary om-go" onClick={count}>
-            {status.byDay ? tr('ספרתי היום', 'Counted today') : tr('ספרתי', 'Counted')}
-          </button>
-          <button className="text-btn" onClick={() => setSheet('count')}>
-            {status.bless ? tr('הברכה והנוסח', 'Blessing & text') : tr('הנוסח', 'The text')}
-          </button>
-        </div>
+        <V className="om-acts">
+          <Button variant="primary" size="lg" className="om-go" label={status.byDay ? tr('ספרתי היום', 'Counted today') : tr('ספרתי', 'Counted')} onClick={count} />
+          <Button variant="ghost" label={status.bless ? tr('הברכה והנוסח', 'Blessing & text') : tr('הנוסח', 'The text')} onClick={() => setSheet('count')} />
+        </V>
         {status.byDay && <p className="om-when">{tr(`הספירה הבאה ${nextIn(real.next)}, בברכה`, `Next count ${nextIn(real.next)}, with a blessing`)}</p>}
       </>
     );
   else if (status.kind === 'done')
     foot = (
       <>
-        <div className="om-acts">
+        <V className="om-acts">
           <p className="om-done">
-            <Check />
+            <Icon name="check" size={22} />
             {status.how === 'day' ? tr('ספרתם היום', 'Counted today') : tr('ספרתם', 'Counted')}
           </p>
           {recent ? (
-            <button className="text-btn" onClick={undo}>
-              {tr('ביטול', 'Undo')}
-            </button>
+            <Button variant="ghost" label={tr('ביטול', 'Undo')} onClick={undo} />
           ) : (
-            <button className="text-btn" onClick={() => setSheet('count')}>
-              {tr('הנוסח', 'The text')}
-            </button>
+            <Button variant="ghost" label={tr('הנוסח', 'The text')} onClick={() => setSheet('count')} />
           )}
-        </div>
+        </V>
         {status.next && (
           <p className="om-when">
             {tr(`הספירה הבאה ${nextIn(status.next)}`, `Next count ${nextIn(status.next)}`)}
@@ -175,31 +164,29 @@ export default function OmerCard({ day, now, city, settings, setPrefs }: SeasonC
   const due = live && status.kind === 'due';
   const fieldCells = before && sameSeason ? cells.map((c, i) => (i === 0 ? 'due' : c)) : cells;
   return (
-    <section className={`omer card ${due ? 'is-due' : ''}`} aria-label={tr('ספירת העומר', 'Sefirat HaOmer')}>
-      <header className="om-head">
-        <span className="eyebrow">{tr('ספירת העומר', 'Sefirat HaOmer')}</span>
-        <button className="icon-btn sm om-more" onClick={() => setSheet('settings')} aria-label={tr('נוסח ותזכורות', 'Nusach & reminders')}>
-          <Icon name="tabSettings" size={18} />
-        </button>
-      </header>
+    <V as="section" className={`omer ${due ? 'is-due' : ''}`} aria-label={tr('ספירת העומר', 'Sefirat HaOmer')}>
+      <H as="header" className="om-head" align="center" justify="between">
+        <T className="now-eyebrow">{tr('ספירת העומר', 'Sefirat HaOmer')}</T>
+        <IconButton variant="ghost" className="om-more" icon={<Icon name="tabSettings" size={20} />} label={tr('נוסח ותזכורות', 'Nusach & reminders')} onClick={() => setSheet('settings')} />
+      </H>
 
-      <div className="om-body">
+      <V className="om-body">
         <button className="om-day" onClick={() => setSheet('count')} disabled={before} aria-label={tr(`${line1}. הנוסח המלא`, `${line1}. The full text`)}>
-          <span className={`om-num ${isHe() ? 'heb' : ''}`} key={big}>
+          <T className={`om-num ${isHe() ? 'heb' : ''}`} key={big}>
             {big}
-          </span>
-          <span className="om-sefira">{line1}</span>
-          <span className="om-weeks">{line2}</span>
+          </T>
+          <T className="om-sefira">{line1}</T>
+          <T className="om-weeks">{line2}</T>
         </button>
         <OmerField
           cells={fieldCells}
           current={status.kind === 'after' ? 0 : before ? 1 : n}
           week={before || status.kind === 'after' ? 0 : Math.floor((n - 1) / 7) + 1}
           onCell={sameSeason && real.n >= 1 ? toggle : undefined}
+          year={shown.year}
           nudge={just}
-          live={live}
         />
-      </div>
+      </V>
 
       {foot && <footer className="om-foot">{foot}</footer>}
 
@@ -216,6 +203,6 @@ export default function OmerCard({ day, now, city, settings, setPrefs }: SeasonC
         />
       )}
       {sheet === 'settings' && <SettingsSheet prefs={prefs} setPrefs={set} onClose={() => setSheet(null)} />}
-    </section>
+    </V>
   );
 }

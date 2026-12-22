@@ -4,7 +4,12 @@ import { addDays, dateKey, gregDateStr, hebDateStr, itemTitle, sameDay, zmanim, 
 import type { City } from '../lib/cities';
 import { plural, tr } from '../lib/i18n';
 import type { Settings } from '../lib/store';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Heading } from '@astryxdesign/core/Heading';
+import { sunAltitude } from '../lib/moon';
+import { SunCurve } from './SunCurve';
 import { Icon } from './Icon';
+import { H, LinkRow, T, V } from './ui';
 import { agendaRows, dayName, inTime, nextShabbat, type AgendaRow } from './dayinfo';
 
 type Z = ReturnType<typeof zmanim>;
@@ -44,54 +49,52 @@ export function ZmanimTab({ selected, now, city, settings, fmt, items, z, onSele
     [dateKey(selected), city, settings.candleMins, settings.havdalah, settings.useElevation],
   );
 
-  return (
-    <div className="tab zmanim-tab">
-      <header className="tab-head">
-        <h1 className="tab-title">{tr('זמני היום', 'Zmanim')}</h1>
-      </header>
+  const alt = (r: AgendaRow) => sunAltitude(r.time.getTime(), city);
 
-      <button className="place-row" onClick={onLocation}>
+  return (
+    <V className="tab zmanim-tab">
+      <Heading level={1} className="tab-title">
+        {tr('זמני היום', 'Zmanim')}
+      </Heading>
+      <button className="z-place" onClick={onLocation} aria-label={tr(`מיקום: ${city.name}. שינוי מיקום`, `Location: ${city.name}. Change location`)}>
         <Icon name={city.id === 'gps' ? 'locate' : 'pin'} size={18} />
-        <span className="pr-text">
-          <b>{city.name}</b>
-        </span>
-        <span className="pr-link">{tr('שינוי', 'Change')}</span>
+        <T>{city.name}</T>
+        <T className="z-change">{tr('שינוי', 'Change')}</T>
       </button>
 
-      <div className="day-switch">
-        <button className="icon-btn" onClick={() => onSelect(addDays(selected, -1))} aria-label={tr('היום הקודם', 'Previous day')}>
-          <Icon name="prev" />
-        </button>
+      <H className="day-switch" align="center" gap={1}>
+        <IconButton variant="ghost" icon={<Icon name="prev" size={24} />} label={tr('היום הקודם', 'Previous day')} onClick={() => onSelect(addDays(selected, -1))} />
         <button className="ds-mid" onClick={onJump} aria-label={tr('מעבר לתאריך אחר', 'Go to another date')}>
           <b>
             {dayName(selected)}, {hebDateStr(hd, false)}
           </b>
           <small>{isToday ? `${tr('היום', 'Today')} · ${gregDateStr(selected)}` : gregDateStr(selected)}</small>
         </button>
-        <button className="icon-btn" onClick={() => onSelect(addDays(selected, 1))} aria-label={tr('היום הבא', 'Next day')}>
-          <Icon name="next" />
-        </button>
-      </div>
+        <IconButton variant="ghost" icon={<Icon name="next" size={24} />} label={tr('היום הבא', 'Next day')} onClick={() => onSelect(addDays(selected, 1))} />
+      </H>
 
-      <div className="zmanim-cols">
-        <div className="z-table">
+      <V className="zmanim-cols">
+        <V className="z-table">
+          <SunCurve alts={rows.map(alt)} at={isToday ? { row: next ? rows.indexOf(next) : rows.length, alt: sunAltitude(t, city) } : undefined} />
           {groups.map(([name, list]) =>
             list.length ? (
-              <section key={name} className="z-group" aria-label={name}>
-                <h3 className="group-label">{name}</h3>
-                <ol className="list">
+              <V as="section" key={name} aria-label={name}>
+                <Heading level={3} className="z-part">
+                  {name}
+                </Heading>
+                <ol>
                   {list.map((r) => {
                     const past = isToday && r.time.getTime() <= t;
                     const isNext = next === r;
                     const mins = r.zmanId ? settings.zmanAlerts[r.zmanId] : undefined;
                     return (
                       <li key={r.key} className={`z-row k-${r.kind} ${past ? 'past' : ''} ${isNext ? 'next' : ''}`}>
-                        <span className="z-name">
+                        <time className="z-time">{fmt.format(r.time)}</time>
+                        <T className="z-name">
                           {r.name}
                           {r.hint && <small>{r.hint}</small>}
                           {isNext && <small className="z-count">{inTime(r.time.getTime() - t)}</small>}
-                        </span>
-                        <time className="z-time">{fmt.format(r.time)}</time>
+                        </T>
                         {r.zmanId ? (
                           <button
                             className={`bell ${mins !== undefined ? 'on' : ''}`}
@@ -102,53 +105,47 @@ export function ZmanimTab({ selected, now, city, settings, fmt, items, z, onSele
                                 : tr(`הוספת התראה ל${r.name}`, `Add an alert for ${r.name}`)
                             }
                           >
-                            <Icon name="bell" size={18} />
-                            {mins !== undefined && <span>{mins === 0 ? tr('בזמן', 'on time') : `${mins}′`}</span>}
+                            <Icon name="bell" size={20} solid={mins !== undefined} />
+                            {mins !== undefined && <T>{mins === 0 ? tr('בזמן', 'on time') : `${mins}′`}</T>}
                           </button>
-                        ) : (
-                          <span className="bell-gap" />
-                        )}
+                        ) : null}
                       </li>
                     );
                   })}
                 </ol>
-              </section>
+              </V>
             ) : null,
           )}
-        </div>
+        </V>
 
-        <div className="z-side">
+        <V className="z-side">
           {sh && (
-            <section className="card shabbat-card" aria-label={tr('שבת וחג', 'Shabbat & Yom Tov')}>
-              <div className="eyebrow">
+            <V as="section" className="now now-kodesh" aria-label={tr('שבת וחג', 'Shabbat & Yom Tov')}>
+              <T className="now-eyebrow">
                 {sh.isChag ? (sh.isShabbat ? tr('שבת וחג', 'Shabbat & Yom Tov') : tr('החג הקרוב', 'Coming Yom Tov')) : tr('שבת הקרובה', 'This Shabbat')}
-              </div>
-              <h3 className="sc-title">{itemTitle(sh)}</h3>
-              <div className="pair">
-                <button className="pair-cell" onClick={() => onSelect(sh.candle.d)}>
-                  <span className="pc-label">{tr('הדלקת נרות', 'Candle lighting')}</span>
-                  <span className="pc-time candle">{fmt.format(sh.candle.it.time!)}</span>
-                  <span className="pc-sub">{dayName(sh.candle.d)}</span>
+              </T>
+              <Heading level={3} className="now-title" color="inherit">
+                {itemTitle(sh)}
+              </Heading>
+              <H className="pair">
+                <button className="pair-cell candle" onClick={() => onSelect(sh.candle.d)}>
+                  <T className="pc-label">{tr('הדלקת נרות', 'Candle lighting')}</T>
+                  <time className="pc-time">{fmt.format(sh.candle.it.time!)}</time>
+                  <T className="pc-sub">{dayName(sh.candle.d)}</T>
                 </button>
                 <button className="pair-cell" onClick={() => onSelect(sh.havdalah.d)}>
-                  <span className="pc-label">{tr('יציאה', 'Havdalah')}</span>
-                  <span className="pc-time">{fmt.format(sh.havdalah.it.time!)}</span>
-                  <span className="pc-sub">{sh.havdalah.d.getDay() === 6 ? tr('מוצאי שבת', 'Saturday night') : dayName(sh.havdalah.d)}</span>
+                  <T className="pc-label">{tr('יציאה', 'Havdalah')}</T>
+                  <time className="pc-time">{fmt.format(sh.havdalah.it.time!)}</time>
+                  <T className="pc-sub">{sh.havdalah.d.getDay() === 6 ? tr('מוצאי שבת', 'Saturday night') : dayName(sh.havdalah.d)}</T>
                 </button>
-              </div>
-            </section>
+              </H>
+            </V>
           )}
-
-          <button className="link-row" onClick={() => onAlerts()}>
-            <Icon name="bell" size={18} />
-            <span>
-              {tr('התראות לזמנים', 'Zmanim alerts')}
-            </span>
-            <Icon name="next" size={16} />
-          </button>
-
-        </div>
-      </div>
-    </div>
+          <V className="card-list">
+            <LinkRow icon="bell" label={tr('התראות לזמנים', 'Zmanim alerts')} onClick={() => onAlerts()} />
+          </V>
+        </V>
+      </V>
+    </V>
   );
 }

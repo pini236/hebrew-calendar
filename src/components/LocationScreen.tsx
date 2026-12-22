@@ -4,7 +4,9 @@ import { loadPlaces, placeSub, placeToCity, searchPlaces, type PlaceDB } from '.
 import { locateDevice, locateMessage } from '../lib/locate';
 import type { Settings } from '../lib/store';
 import { Screen } from './Screen';
+import { Button } from '@astryxdesign/core/Button';
 import { Icon } from './Icon';
+import { H, SecHead, T, V } from './ui';
 import { isHe, tr } from '../lib/i18n';
 import { track } from '../lib/telemetry';
 
@@ -62,9 +64,9 @@ export function LocationScreen({ settings, city, onChange, onClose }: Props) {
 
   return (
     <Screen title={tr('מיקום', 'Location')} onClose={onClose}>
-      <div className="loc-now">
+      <H className="loc-now" align="center" gap={3}>
         <Icon name={settings.gps ? 'locate' : 'pin'} size={20} />
-        <span className="pr-text">
+        <T className="pr-text">
           {settings.gps && <small className="loc-kicker">GPS</small>}
           <b>{city.name}</b>
           <small>
@@ -73,18 +75,14 @@ export function LocationScreen({ settings, city, onChange, onClose }: Props) {
             </bdi>
             {city.elev ? tr(` · ${city.elev} מ׳`, ` · ${city.elev} m`) : ''}
           </small>
-        </span>
+        </T>
         {settings.gps && (
-          <button className="text-btn" onClick={() => onChange({ ...settings, gps: null })}>
-            {tr('ביטול', 'Cancel')}
-          </button>
+          <Button variant="ghost" label={tr('ביטול', 'Cancel')} onClick={() => onChange({ ...settings, gps: null })} />
         )}
-      </div>
-      <div className="row-btns">
-        <button className="ghost-btn" onClick={locate}>
-          <Icon name="locate" size={16} /> {settings.gps ? tr('איתור מחדש לפי GPS', 'Locate again by GPS') : tr('איתור לפי GPS', 'Locate by GPS')}
-        </button>
-      </div>
+      </H>
+      <V className="row-btns">
+        <Button variant="primary" icon={<Icon name="locate" size={18} />} label={settings.gps ? tr('איתור מחדש לפי GPS', 'Locate again by GPS') : tr('איתור לפי GPS', 'Locate by GPS')} onClick={locate} />
+      </V>
       {gpsMsg && (
         <p className="fine" role="status">
           {gpsMsg}
@@ -113,11 +111,11 @@ export function LocationScreen({ settings, city, onChange, onClose }: Props) {
             return (
               <li key={(h.place ? h.place.rank : c.id) + ':' + i}>
                 <button className={current(c) ? 'on' : ''} onClick={() => pick(c)}>
-                  <span className="pl-name">
+                  <T className="pl-name">
                     {cityLabel(c)}
                     {he && h.place && <small> · {h.place.name}</small>}
-                  </span>
-                  <span className="pl-sub">{h.place ? placeSub(h.place) : c.il ? tr('ישראל', 'Israel') : tr('חו״ל', 'Outside Israel')}</span>
+                  </T>
+                  <T className="pl-sub">{h.place ? placeSub(h.place) : c.il ? tr('ישראל', 'Israel') : tr('חו״ל', 'Outside Israel')}</T>
                 </button>
               </li>
             );
@@ -135,27 +133,27 @@ export function LocationScreen({ settings, city, onChange, onClose }: Props) {
       ) : (
         <>
           {settings.recentPlaces.length > 0 && (
-            <section className="set-sec">
-              <h3>{tr('אחרונים', 'Recent')}</h3>
-              <div className="city-list">
+            <V as="section" className="set-sec">
+              <SecHead>{tr('אחרונים', 'Recent')}</SecHead>
+              <V className="city-list">
                 {settings.recentPlaces.map((c) => (
                   <button key={c.id} className={current(c) ? 'on' : ''} onClick={() => pick(c)}>
                     {cityLabel(c)}
                     </button>
                 ))}
-              </div>
-            </section>
+              </V>
+            </V>
           )}
-          <section className="set-sec">
-            <h3>{tr('ערים נפוצות', 'Popular cities')}</h3>
-            <div className="city-list">
+          <V as="section" className="set-sec">
+            <SecHead>{tr('ערים נפוצות', 'Popular cities')}</SecHead>
+            <V className="city-list">
               {CITIES.map((c) => (
                 <button key={c.id} className={current(c) ? 'on' : ''} onClick={() => pick(c)}>
                   {cityLabel(c)}
                 </button>
               ))}
-            </div>
-          </section>
+            </V>
+          </V>
         </>
       )}
     </Screen>

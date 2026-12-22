@@ -1,159 +1,83 @@
-/* Chanukah on היום (ChanukahCard.tsx): loaded with the card, only during Chanukah */
-
-/* the card is the app's "what matters now" card; its top is a window, edge to edge */
+/* ---------- the chanukiah on היום ---------- */
 .ch-card {
-  padding: 0;
   overflow: hidden;
+  border-radius: var(--radius-container);
+  background: var(--yr-tekhelet-deep);
+  color: var(--yr-on-field);
 }
 .ch-stage {
+  --ch-gold: #f2b01e;
+  --ch-core: #fff6da;
+  --ch-wax: #ffffff;
   position: relative;
-  /* the scene's own shape (816:678, about 6:5; the card also sets it inline). The painter never stretches
-     the art: in any other shape it covers the box and keeps the chanukiah in view */
-  aspect-ratio: 816 / 678;
-  isolation: isolate;
-  overflow: hidden;
-  /* the window's colour before the first paint: night ink, as the sky's own */
-  background: #0b1230;
+  inline-size: 100%;
 }
 .ch-stage canvas {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
+  /* read by the painter: night, cut line, metal */
+  background-color: var(--yr-tekhelet-deep);
+  outline: 0 solid #f2b01e;
+  color: var(--yr-on-field);
 }
-/* the flames: a band across the picture, and the light: the art's rectangle (both placed by the painter) */
-.ch-flames {
-  bottom: auto;
-}
-/* the flicker of the flames' light: a small canvas stretched over the picture and added to it */
-.ch-light {
-  mix-blend-mode: plus-lighter;
+.ch-stage canvas + canvas {
+  background-color: transparent;
 }
 .ch-body {
-  padding: 16px 20px 8px;
+  gap: var(--spacing-1);
+  padding: var(--spacing-4) var(--spacing-5) var(--spacing-3);
 }
-.ch-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-.ch-words {
-  min-width: 0;
-}
-.ch-lit {
-  flex: none;
-}
+.ch-body .now-eyebrow,
 .ch-line {
-  margin-top: 4px;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
+  color: var(--yr-on-field-2);
 }
 .ch-count {
-  color: var(--ribbon-ink);
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--yr-on-field);
+}
+:root .ch-card .ch-lit {
+  align-self: flex-start;
+  margin-block-start: var(--spacing-3);
+  background: var(--yr-on-field);
+  color: var(--yr-tekhelet-deep);
 }
 .ch-links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 8px -8px 0;
+  margin-inline: calc(-1 * var(--spacing-4));
+}
+:root .ch-links button {
+  color: var(--yr-on-field);
 }
 .ch-set {
   margin-inline-start: auto;
 }
-
-/* ---------------- the sheet ---------------- */
-
-.ch-sheet {
-  width: 100%;
-  max-width: 640px;
-  max-height: min(86vh, 780px);
-  margin: auto auto 0;
-  padding: 0;
-  border: 0;
-  border-radius: 20px 20px 0 0;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow-float);
-  overflow: hidden;
-}
-.ch-sheet::backdrop {
-  background: rgb(12 12 10 / 0.42);
-}
-.ch-sheet[open] {
-  animation: ch-sheet-in 320ms var(--ease);
-}
-@keyframes ch-sheet-in {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-}
-@media (min-width: 720px) {
-  .ch-sheet {
-    margin: auto;
-    border-radius: 20px;
-  }
-}
-.ch-sheet-in {
-  display: flex;
-  flex-direction: column;
-  max-height: inherit;
-}
-.ch-sheet-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 12px 8px 12px 16px;
-  border-bottom: 1px solid var(--line);
-}
-[dir='rtl'] .ch-sheet-bar {
-  padding: 12px 16px 12px 8px;
-}
-.ch-sheet-bar .seg.tabs {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-}
-.ch-sheet-bar .seg.tabs button {
-  padding: 0 4px;
-  font-size: 0.8125rem;
-}
-.ch-sheet-body {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 20px 20px calc(28px + env(safe-area-inset-bottom));
-}
 .ch-text {
-  font-family: var(--f-display);
-  font-size: 1.3125rem;
-  line-height: 1.9;
-  text-align: start;
+  font-size: 1.375rem;
+  line-height: 1.65;
 }
-.ch-text + .ch-text {
-  margin-top: 20px;
+.ch-en {
+  margin-block-start: var(--spacing-1);
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
 }
 .ch-verse span {
   display: block;
 }
-.ch-en {
-  margin-top: 6px;
-  color: var(--ink-2);
-  font-family: var(--f-body);
-  font-size: 0.9375rem;
-  line-height: 1.55;
-}
 .ch-note {
-  margin: 0 0 12px;
-  color: var(--muted);
-  font-size: 0.875rem;
+  color: var(--color-text-secondary);
 }
-.ch-text + .ch-note {
-  margin-top: 20px;
+.ch-form > * + * {
+  border-block-start: 0.0625rem solid var(--color-border);
 }
-.ch-form .field.stack .sub {
-  margin-top: 0;
+:root .ch-form > .field,
+:root .ch-form > .toggle {
+  padding-inline: 0;
+}
+@media (min-width: 60rem) {
+  .ch-stage {
+    max-inline-size: 30rem;
+    margin-inline: auto;
+  }
 }

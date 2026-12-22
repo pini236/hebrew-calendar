@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home-screen widget, dark: the same page at night (the app's dark ramp). -->
+<!-- Home-screen widget, dark: the same page at night (the app's dark colours). -->
 <resources>
-    <color name="widget_paper">#FF1B1A18</color>
-    <color name="widget_edge">#FF353331</color>
-    <color name="widget_line">#1FEEEBE4</color>
-    <color name="widget_ink">#FFEEEBE4</color>
-    <color name="widget_muted">#FF9A958B</color>
-    <color name="widget_date">#FFF3ECDD</color>
-    <color name="widget_ribbon">#FFE2AE4C</color>
-    <color name="widget_ribbon_ink">#FFEBBD62</color>
-    <color name="widget_chag">#FFFF8D7F</color>
-    <color name="widget_green">#FF79C9A6</color>
+    <color name="widget_paper">#FF121A3C</color>
+    <color name="widget_edge">#FF2C3868</color>
+    <color name="widget_line">#1FEEF2FF</color>
+    <color name="widget_ink">#FFEEF2FF</color>
+    <color name="widget_muted">#FFA9B6DD</color>
+    <color name="widget_date">#FFEEF2FF</color>
+    <color name="widget_ribbon">#FFF2B01E</color>
+    <color name="widget_ribbon_ink">#FFFFCB5C</color>
+    <color name="widget_chag">#FFFF9CC0</color>
+    <color name="widget_green">#FF9DB8FF</color>
 </resources>

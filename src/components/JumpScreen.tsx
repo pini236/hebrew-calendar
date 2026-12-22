@@ -21,7 +21,9 @@ import type { City } from '../lib/cities';
 import { isHe, tr } from '../lib/i18n';
 import type { MyEvent, Settings } from '../lib/store';
 import { Screen } from './Screen';
+import { Button } from '@astryxdesign/core/Button';
 import { Icon } from './Icon';
+import { H, SecHead, T, V } from './ui';
 import { DatePicker, type PickMode } from './DatePicker';
 import { dayName, relWords } from './dayinfo';
 
@@ -129,32 +131,30 @@ export function JumpScreen({ selected, city, settings, myEvents, onGo, onClose }
         <SoonList list={filtered} t0={t0} onPick={choose} />
       ) : (
         <>
-          <div className="quick">
-            <button onClick={() => choose(t0)}>{tr('היום', 'Today')}</button>
-            <button onClick={() => choose(addDays(t0, 1))}>{tr('מחר', 'Tomorrow')}</button>
-            <button onClick={() => choose(nextSat)}>{tr('שבת הבאה', 'Next Shabbat')}</button>
-            <button onClick={() => choose(nextRC)}>{tr('ראש חודש', 'Rosh Chodesh')}</button>
-          </div>
+          <H className="quick" gap={2} wrap="wrap">
+            <Button size="sm" label={tr('היום', 'Today')} onClick={() => choose(t0)} />
+            <Button size="sm" label={tr('מחר', 'Tomorrow')} onClick={() => choose(addDays(t0, 1))} />
+            <Button size="sm" label={tr('שבת הבאה', 'Next Shabbat')} onClick={() => choose(nextSat)} />
+            <Button size="sm" label={tr('ראש חודש', 'Rosh Chodesh')} onClick={() => choose(nextRC)} />
+          </H>
           <DatePicker value={pick} mode={mode} onMode={setMode} onPick={setPick} />
-          <h3 className="jump-h">{tr('מועדים קרובים', 'Coming up')}</h3>
+          <SecHead>{tr('מועדים קרובים', 'Coming up')}</SecHead>
           <SoonList list={upcoming.slice(0, 8)} t0={t0} onPick={choose} />
         </>
       )}
 
-      <div className="preview">
-        <div className="p-text">
-          <div className="p-heb">{hebDateStr(new HDate(pick))}</div>
-          <div className="p-greg">
+      <H className="preview" align="center" justify="between" gap={3}>
+        <V className="p-text">
+          <V className="p-heb">{hebDateStr(new HDate(pick))}</V>
+          <V className="p-greg">
             {dayName(pick)} · {gregDateStr(pick)}
-          </div>
+          </V>
           {(pickLabel || pickMine.length > 0) && (
-            <div className="p-what">{[pickLabel ? itemTitle(pickLabel) : '', ...pickMine.map((m) => m.ev.title)].filter(Boolean).join(' · ')}</div>
+            <V className="p-what">{[pickLabel ? itemTitle(pickLabel) : '', ...pickMine.map((m) => m.ev.title)].filter(Boolean).join(' · ')}</V>
           )}
-        </div>
-        <button className="primary" onClick={() => onGo(pick)}>
-          {daysBetween(t0, pick) === 0 ? tr('להיום', 'Today') : tr('הצגה', 'Show')}
-        </button>
-      </div>
+        </V>
+        <Button variant="primary" size="lg" label={daysBetween(t0, pick) === 0 ? tr('להיום', 'Today') : tr('הצגה', 'Show')} onClick={() => onGo(pick)} />
+      </H>
     </Screen>
   );
 }
@@ -169,19 +169,19 @@ function SoonList({ list, t0, onPick }: { list: Soon[]; t0: Date; onPick: (d: Da
         return (
           <li key={i}>
             <button onClick={() => onPick(u.d)}>
-              <span className="s-date">
+              <T className="s-date">
                 <b>{hebDateStr(hd, false)}</b>
                 <small>
                   {isHe()
                     ? `${WEEKDAYS[u.d.getDay()]}, ${gregDateStr(u.d, u.d.getFullYear() !== t0.getFullYear())}`
                     : `${WEEKDAYS_SHORT[u.d.getDay()]}, ${GREG_MONTHS_SHORT[u.d.getMonth()]} ${u.d.getDate()}${u.d.getFullYear() !== t0.getFullYear() ? ', ' + u.d.getFullYear() : ''}`}
                 </small>
-              </span>
-              <span className={`s-title k-${u.kind}`}>
+              </T>
+              <T className={`s-title k-${u.kind}`}>
                 {u.color && <i style={{ background: u.color }} />}
                 {shortItem(u)}
-              </span>
-              <span className="s-in">{relWords(daysBetween(t0, u.d))}</span>
+              </T>
+              <T className="s-in">{relWords(daysBetween(t0, u.d))}</T>
             </button>
           </li>
         );

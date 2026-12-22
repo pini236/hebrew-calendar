@@ -3,7 +3,7 @@
  * design previews (design/omer). The same sizes in dp (1 dp = 1 CSS px), the same colours as
  * android/app/src/main/res/values{,-night}/widget_colors.xml, the same layouts as res/layout/omer_widget_*.xml
  * (each box below is a LinearLayout there), and the same bitmaps: the large figure and the title in
- * Frank Ruhl Libre with the baseline at 0.82 em, the field and the sky (omerWidgetDraw.ts, the twin of
+ * Suez One with the baseline at 0.82 em, the field and the sky (omerWidgetDraw.ts, the twin of
  * OmerWidgetDraw.java). The decisions are omerWidgetModel() in src/lib/widget.ts, which OmerWidgetModel.java
  * mirrors line for line.
  */
@@ -26,14 +26,14 @@ export const OW_SIZES: Record<OmerWidgetSize, { w: number; h: number; field: num
 };
 
 const PALETTE = {
-  light: { paper: '#faf6ec', edge: '#dfdcd2', ink: '#1d1c19', muted: '#6c685f', date: '#1e5a45', green: '#1e5a45', ribbon: '#e3a73a', ribbonInk: '#8a5807' },
-  dark: { paper: '#1b1a18', edge: '#353331', ink: '#eeebe4', muted: '#9a958b', date: '#f3ecdd', green: '#79c9a6', ribbon: '#e2ae4c', ribbonInk: '#ebbd62' },
+  light: { paper: '#ffffff', edge: '#d3dbee', ink: '#12183a', muted: '#525c7e', date: '#17409b', green: '#17409b', ribbon: '#f2b01e', ribbonInk: '#855800' },
+  dark: { paper: '#121a3c', edge: '#2c3868', ink: '#eef2ff', muted: '#a9b6dd', date: '#eef2ff', green: '#9db8ff', ribbon: '#f2b01e', ribbonInk: '#ffcb5c' },
 };
 
 /** the widget's own font file (assets/fonts/widget_date.ttf) where the page declares it (the previews), else the app's */
-const FACE = "WDate, 'Geresh Serif', 'Frank Ruhl Libre', serif";
+const FACE = "WDate, 'Suez One', serif";
 
-/** WidgetDraw.date: one line of Frank Ruhl Libre, em tall, the baseline at 0.82 em */
+/** WidgetDraw.date: one line of Suez One, em tall, the baseline at 0.82 em */
 function Serif({ text, em, color, he, className, baseline }: { text: string; em: number; color: string; he: boolean; className?: string; baseline?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
@@ -43,19 +43,19 @@ function Serif({ text, em, color, he, className, baseline }: { text: string; em:
     const draw = () => {
       if (!live) return;
       const k = cv.getContext('2d')!;
-      k.font = `500 ${em * dpr}px ${FACE}`;
+      k.font = `400 ${em * dpr}px ${FACE}`;
       const w = Math.ceil(k.measureText(text).width) + 2 * dpr;
       cv.width = w;
       cv.height = Math.round(em * dpr);
       cv.style.width = `${w / dpr}px`;
-      k.font = `500 ${em * dpr}px ${FACE}`;
+      k.font = `400 ${em * dpr}px ${FACE}`;
       k.direction = he ? 'rtl' : 'ltr';
       k.textAlign = 'left';
       k.fillStyle = color;
       k.fillText(text, dpr, em * dpr * 0.82);
     };
     draw();
-    document.fonts.load(`500 ${em}px ${FACE}`, text).then(draw, () => {});
+    document.fonts.load(`400 ${em}px ${FACE}`, text).then(draw, () => {});
     document.fonts.ready.then(draw, () => {});
     return () => {
       live = false;

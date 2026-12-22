@@ -6,3 +6,7 @@ dist-single
 *.tsbuildinfo
 dist-native
 .claude/worktrees/
+
+# pictures of the theme, made again by: npx astryx experimental theme editor show <name> --png
+themes/*/preview*
+themes/*/sheet*

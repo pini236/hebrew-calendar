@@ -150,7 +150,7 @@ const CSS = (theme: 'light' | 'dark') => {
   .sky{flex:none;position:relative;height:10px;margin:6px 0}
   .sky .band{position:absolute;left:0;right:0;top:2px;height:6px;border-radius:3px}
   .sky .mark{position:absolute;top:2px;width:1px;height:6px;background:rgba(255,255,255,.55);transform:translateX(-.5px)}
-  .sky .now{position:absolute;top:0;width:2px;height:10px;border-radius:1px;background:#E3A73A;transform:translateX(-1px)}
+  .sky .now{position:absolute;top:0;width:2px;height:10px;border-radius:1px;background:#F2B01E;transform:translateX(-1px)}
   .lower{flex:none;display:flex}
   .col{flex:1;min-width:0;display:flex;flex-direction:column}
   .c44{flex:46}.c56{flex:54}

@@ -1,6 +1,7 @@
 import { HDate } from '@hebcal/core';
 import { hebMonthsOfYear, hebNum, hebYear } from '../lib/cal';
 import { isHe, tr } from '../lib/i18n';
+import { T, V } from './ui';
 
 export interface HebParts {
   d: number;
@@ -42,9 +43,9 @@ export function HebDatePicker({ value, onChange, idPrefix }: { value: HebParts; 
   const { d, m, y } = safeHeb(value);
   const maxD = HDate.daysInMonth(m, y);
   return (
-    <div className="picker heb">
+    <V className="picker heb">
       <label>
-        <span>{tr('יום', 'Day')}</span>
+        <T>{tr('יום', 'Day')}</T>
         <select id={`${idPrefix}-hd`} value={d} onChange={(e) => onChange({ ...value, d: +e.target.value })}>
           {Array.from({ length: maxD }, (_, i) => i + 1).map((n) => (
             <option key={n} value={n}>
@@ -54,7 +55,7 @@ export function HebDatePicker({ value, onChange, idPrefix }: { value: HebParts; 
         </select>
       </label>
       <label>
-        <span>{tr('חודש', 'Month')}</span>
+        <T>{tr('חודש', 'Month')}</T>
         <select id={`${idPrefix}-hm`} value={m} onChange={(e) => onChange({ ...value, m: +e.target.value })}>
           {hebMonthsOfYear(y).map((x) => (
             <option key={x.month} value={x.month}>
@@ -64,7 +65,7 @@ export function HebDatePicker({ value, onChange, idPrefix }: { value: HebParts; 
         </select>
       </label>
       <label>
-        <span>{tr('שנה', 'Year')}</span>
+        <T>{tr('שנה', 'Year')}</T>
         <select id={`${idPrefix}-hy`} value={y} onChange={(e) => onChange({ d: value.d, m: value.m, y: +e.target.value })}>
           {years(y).map((n) => (
             <option key={n} value={n}>
@@ -73,6 +74,6 @@ export function HebDatePicker({ value, onChange, idPrefix }: { value: HebParts; 
           ))}
         </select>
       </label>
-    </div>
+    </V>
   );
 }

@@ -2,7 +2,9 @@ import { useState } from 'react';
 import type { City } from '../lib/cities';
 import type { Settings } from '../lib/store';
 import { locateDevice, locateMessage } from '../lib/locate';
+import { Button } from '@astryxdesign/core/Button';
 import { Icon } from './Icon';
+import { H, T, V } from './ui';
 import { tr } from '../lib/i18n';
 import { track } from '../lib/telemetry';
 
@@ -31,36 +33,28 @@ export function LocationCard({ city, settings, onSettings, onLocation }: { city:
   };
 
   return (
-    <section className="card loc-card" aria-label={tr('מיקום', 'Location')}>
-      <div className="loc-card-head">
-        <Icon name="pin" size={20} />
-        <span>
-          <b>{tr(`הזמנים מוצגים לפי ${city.name}`, `Times are shown for ${city.name}`)}</b>
-          <small>{tr('זמני היום והשבת משתנים ממקום למקום', 'Zmanim and Shabbat times differ from place to place')}</small>
-        </span>
-      </div>
-      <div className="loc-card-btns">
-        <button className="primary" onClick={locate} disabled={busy}>
-          <Icon name="locate" size={16} /> {busy ? tr('מאתר…', 'Locating…') : tr('לפי המיקום שלי', 'Use my location')}
-        </button>
-        <button className="ghost-btn" onClick={onLocation}>
-          {tr('בחירת עיר', 'Choose a city')}
-        </button>
-      </div>
+    <V as="section" className="loc-card" aria-label={tr('מיקום', 'Location')}>
+      <T>
+        <b>{tr(`הזמנים מוצגים לפי ${city.name}`, `Times are shown for ${city.name}`)}</b>
+        <small>{tr('זמני היום והשבת משתנים ממקום למקום', 'Zmanim and Shabbat times differ from place to place')}</small>
+      </T>
+      <H gap={2} wrap="wrap">
+        <Button variant="primary" icon={<Icon name="locate" size={18} />} label={busy ? tr('מאתר…', 'Locating…') : tr('לפי המיקום שלי', 'Use my location')} onClick={locate} isDisabled={busy} />
+        <Button variant="secondary" label={tr('בחירת עיר', 'Choose a city')} onClick={onLocation} />
+        <Button
+          variant="ghost"
+          label={tr(`להשאיר ${city.name}`, `Keep ${city.name}`)}
+          onClick={() => {
+            track('location_set', { method: 'keep_default', from: 'first_card' });
+            onSettings({ ...settings, locAsked: true });
+          }}
+        />
+      </H>
       {msg && (
         <p className="fine" role="status">
           {msg}
         </p>
       )}
-      <button
-        className="text-btn loc-card-keep"
-        onClick={() => {
-          track('location_set', { method: 'keep_default', from: 'first_card' });
-          onSettings({ ...settings, locAsked: true });
-        }}
-      >
-        {tr(`להשאיר ${city.name}`, `Keep ${city.name}`)}
-      </button>
-    </section>
+    </V>
   );
 }

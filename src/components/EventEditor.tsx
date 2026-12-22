@@ -5,7 +5,9 @@ import { byLang, tr } from '../lib/i18n';
 import { EVENT_COLORS, REMIND_DEFAULT_TIME, newId, type MyEvent, type Remind, type Repeat } from '../lib/store';
 import { isNative, notificationPermission } from '../lib/native';
 import { Screen } from './Screen';
+import { Button } from '@astryxdesign/core/Button';
 import { Icon } from './Icon';
+import { Seg, T, Toggle, V } from './ui';
 import { listPhoneCalendars } from '../lib/phonecal';
 import { HebDatePicker, hebPartsOf, hebPartsToDate, type HebParts } from './HebDatePicker';
 
@@ -98,47 +100,36 @@ export function EventEditor({ initial, date, onSave, onDelete, onClose, calOutId
     <Screen title={initial ? tr('עריכת אירוע', 'Edit event') : tr('אירוע חדש', 'New event')} onClose={onClose}>
       <form className="editor" onSubmit={save}>
         <label className="field col">
-          <span>{tr('כותרת', 'Title')}</span>
+          <T>{tr('כותרת', 'Title')}</T>
           <input id="ev-title" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr('לדוגמה: יום הולדת לאבא', "e.g. Dad's birthday")} maxLength={80} />
         </label>
 
-        <div className="field col">
-          <span id="lbl-ev-datemode">{tr('תאריך', 'Date')}</span>
-          <div className="seg small" role="group" aria-labelledby="lbl-ev-datemode">
-            <button type="button" className={dateMode === 'greg' ? 'on' : ''} aria-pressed={dateMode === 'greg'} onClick={() => switchMode('greg')}>
-              {tr('לועזי', 'Gregorian')}
-            </button>
-            <button type="button" className={dateMode === 'heb' ? 'on' : ''} aria-pressed={dateMode === 'heb'} onClick={() => switchMode('heb')}>
-              {tr('עברי', 'Hebrew')}
-            </button>
-          </div>
-        </div>
+        <V className="field col">
+          <T id="lbl-ev-datemode">{tr('תאריך', 'Date')}</T>
+          <Seg size="sm" label={tr('תאריך', 'Date')} value={dateMode} options={[['greg', tr('לועזי', 'Gregorian')], ['heb', tr('עברי', 'Hebrew')]]} onChange={switchMode} />
+        </V>
         {dateMode === 'greg' ? (
-          <div className="two">
+          <V className="two">
             <label className="field col">
-              <span>{tr('תאריך לועזי', 'Gregorian date')}</span>
+              <T>{tr('תאריך לועזי', 'Gregorian date')}</T>
               <input id="ev-date" type="date" value={d} onChange={(e) => setD(e.target.value)} />
             </label>
             <label className="field col">
-              <span>{tr('שעה (רשות)', 'Time (optional)')}</span>
+              <T>{tr('שעה (רשות)', 'Time (optional)')}</T>
               <input id="ev-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
             </label>
-          </div>
+          </V>
         ) : (
           <>
             <HebDatePicker idPrefix="ev" value={heb} onChange={setHeb} />
             <label className="field">
-              <span>{tr('שעה (רשות)', 'Time (optional)')}</span>
+              <T>{tr('שעה (רשות)', 'Time (optional)')}</T>
               <input id="ev-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
             </label>
           </>
         )}
         {dateMode === 'greg' && (
-          <label className="toggle" htmlFor="ev-sunset">
-            <span>{tr('אחרי השקיעה', 'After sunset')}</span>
-            <input id="ev-sunset" type="checkbox" checked={afterSunset} onChange={(e) => setAfterSunset(e.target.checked)} />
-            <i aria-hidden="true" />
-          </label>
+          <Toggle id="ev-sunset" label={tr('אחרי השקיעה', 'After sunset')} checked={afterSunset} onChange={setAfterSunset} />
         )}
         {gd && hd && (
           <p className="fine" aria-live="polite">
@@ -148,75 +139,61 @@ export function EventEditor({ initial, date, onSave, onDelete, onClose, calOutId
           </p>
         )}
 
-        <div className="field col">
-          <span id="lbl-ev-repeat">{tr('חזרה', 'Repeat')}</span>
-          <div className="seg small wrap" role="group" aria-labelledby="lbl-ev-repeat">
-            {(
-              [
-                ['none', tr('חד־פעמי', 'Once')],
-                ['heb-yearly', tr('שנתי · עברי', 'Hebrew')],
-                ['greg-yearly', tr('שנתי · לועזי', 'Gregorian')],
-                ['yahrzeit', tr('יארצייט', 'Yahrzeit')],
-              ] as [Repeat, string][]
-            ).map(([k, l]) => (
-              <button
-                type="button"
-                key={k}
-                className={repeat === k ? 'on' : ''}
-                aria-pressed={repeat === k}
-                onClick={() => {
-                  setRepeat(k);
-                  // a yahrzeit is remembered the evening before (the candle is lit then)
-                  if (k === 'yahrzeit' && remind === 'none') {
-                    setRemind('eve');
-                    setRemindTime(REMIND_DEFAULT_TIME.eve);
-                  }
-                }}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-        </div>
+        <V className="field col">
+          <T id="lbl-ev-repeat">{tr('חזרה', 'Repeat')}</T>
+          <Seg<Repeat>
+            size="sm"
+            label={tr('חזרה', 'Repeat')}
+            value={repeat}
+            options={[
+              ['none', tr('חד־פעמי', 'Once')],
+              ['heb-yearly', tr('שנתי · עברי', 'Hebrew')],
+              ['greg-yearly', tr('שנתי · לועזי', 'Gregorian')],
+              ['yahrzeit', tr('יארצייט', 'Yahrzeit')],
+            ]}
+            onChange={(k) => {
+              setRepeat(k);
+              // a yahrzeit is remembered the evening before (the candle is lit then)
+              if (k === 'yahrzeit' && remind === 'none') {
+                setRemind('eve');
+                setRemindTime(REMIND_DEFAULT_TIME.eve);
+              }
+            }}
+          />
+        </V>
 
-        <div className="field col">
-          <span id="lbl-ev-remind">{tr('תזכורת', 'Reminder')}</span>
-          <div className="seg small wrap" role="group" aria-labelledby="lbl-ev-remind">
-            {reminds().map(([k, l]) => (
-              <button
-                type="button"
-                key={k}
-                className={remind === k ? 'on' : ''}
-                aria-pressed={remind === k}
-                onClick={() => {
-                  setRemind(k);
-                  setRemindTime(k === 'none' ? '' : REMIND_DEFAULT_TIME[k]);
-                }}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-        </div>
+        <V className="field col">
+          <T id="lbl-ev-remind">{tr('תזכורת', 'Reminder')}</T>
+          <Seg
+            size="sm"
+            label={tr('תזכורת', 'Reminder')}
+            value={remind}
+            options={reminds()}
+            onChange={(k) => {
+              setRemind(k);
+              setRemindTime(k === 'none' ? '' : REMIND_DEFAULT_TIME[k]);
+            }}
+          />
+        </V>
         {remind !== 'none' && (
           <>
             <label className="field">
-              <span>{tr('שעת התזכורת', 'Reminder time')}</span>
+              <T>{tr('שעת התזכורת', 'Reminder time')}</T>
               <input id="ev-remind-time" type="time" value={remindTime || REMIND_DEFAULT_TIME[remind]} onChange={(e) => e.target.value && setRemindTime(e.target.value)} />
             </label>
           </>
         )}
 
-        <div className="field col">
-          <span>{tr('צבע', 'Color')}</span>
-          <div className="swatches">
+        <V className="field col">
+          <T>{tr('צבע', 'Color')}</T>
+          <V className="swatches">
             {EVENT_COLORS.map((c, i) => (
               <button type="button" key={c} className={color === c ? 'on' : ''} style={{ background: c }} onClick={() => setColor(c)} aria-label={tr(`צבע ${COLOR_NAMES[i] ?? i + 1}`, `Color: ${COLOR_NAMES[i] ?? i + 1}`)} aria-pressed={color === c} />
             ))}
-          </div>
-        </div>
+          </V>
+        </V>
         <label className="field col">
-          <span>{tr('הערה (רשות)', 'Note (optional)')}</span>
+          <T>{tr('הערה (רשות)', 'Note (optional)')}</T>
           <textarea id="ev-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
         </label>
         {calLabel && (
@@ -224,27 +201,19 @@ export function EventEditor({ initial, date, onSave, onDelete, onClose, calOutId
             <Icon name="today" size={14} /> {tr(`יישמר גם ביומן Google של ${calLabel}`, `Also saved to Google Calendar: ${calLabel}`)}
           </p>
         )}
-        <div className="editor-actions">
-          <button className="primary" type="submit" disabled={!valid}>
-            {tr('שמירה', 'Save')}
-          </button>
+        <V className="editor-actions">
+          <Button variant="primary" size="lg" type="submit" label={tr('שמירה', 'Save')} isDisabled={!valid} />
           {initial &&
             (confirmDel ? (
-              <span className="confirm">
+              <T className="confirm">
                 {tr('למחוק את האירוע?', 'Delete this event?')}
-                <button type="button" className="danger" onClick={() => onDelete(initial.id)}>
-                  {tr('כן, למחוק', 'Yes, delete')}
-                </button>
-                <button type="button" className="ghost-btn" onClick={() => setConfirmDel(false)}>
-                  {tr('ביטול', 'Cancel')}
-                </button>
-              </span>
+                <Button variant="destructive" label={tr('כן, למחוק', 'Yes, delete')} onClick={() => onDelete(initial.id)} />
+                <Button variant="ghost" label={tr('ביטול', 'Cancel')} onClick={() => setConfirmDel(false)} />
+              </T>
             ) : (
-              <button type="button" className="ghost-btn danger-text" onClick={() => setConfirmDel(true)}>
-                {tr('מחיקה', 'Delete')}
-              </button>
+              <Button variant="ghost" label={tr('מחיקה', 'Delete')} onClick={() => setConfirmDel(true)} />
             ))}
-        </div>
+        </V>
       </form>
     </Screen>
   );

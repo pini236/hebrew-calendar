@@ -15,8 +15,11 @@ const EventEditor = lazy(() => import('./components/EventEditor').then((m) => ({
 const NotifyScreen = lazy(() => import('./components/NotifyScreen').then((m) => ({ default: m.NotifyScreen })));
 const AlertsScreen = lazy(() => import('./components/AlertsScreen').then((m) => ({ default: m.AlertsScreen })));
 const LocationScreen = lazy(() => import('./components/LocationScreen').then((m) => ({ default: m.LocationScreen })));
-import { BrandMark, Icon } from './components/Icon';
-import { SilkRibbon } from './components/SilkRibbon';
+import { BrandMark, Icon, MoonIcon } from './components/Icon';
+import { H, T, V } from './components/ui';
+import { Theme } from '@astryxdesign/core/theme';
+import { themes } from './astryx-themes';
+import { moonAngle, moonFlipped } from './lib/moon';
 import { isNative, pushWidget, setStatusBar, syncNotifications, takePendingOpen, takePendingTefillin } from './lib/native';
 import { SEASON_SCREENS, SeasonScreen } from './components/seasons';
 import { loadOmer } from './lib/seasons/omer';
@@ -54,7 +57,7 @@ function loadView(): { tab: Tab; selected: Date; anchor: Date } {
   return { tab: 'today', selected: t, anchor: t };
 }
 const TABS: { id: Tab; icon: string }[] = [
-  { id: 'today', icon: 'tabToday' },
+  { id: 'today', icon: 'moon' },
   { id: 'month', icon: 'tabMonth' },
   { id: 'zmanim', icon: 'tabZmanim' },
   { id: 'mine', icon: 'tabMine' },
@@ -90,6 +93,13 @@ const notifyState = (s: Settings) => ({
   tefillin_follow_up: s.tefillinAlert && s.tefillinFollowUp,
 });
 const calState = (s: Settings) => ({ on: s.calOut || s.calIn, shown_count: s.calInIds ? s.calInIds.length : null });
+
+/** The colour behind the date on היום, for the browser's own bar */
+function fieldColor() {
+  const el = document.querySelector('.sky');
+  const c = el && getComputedStyle(el).backgroundColor.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+  return c ? '#' + c.slice(1).map((n) => (+n).toString(16).padStart(2, '0')).join('') : '#17409B';
+}
 
 /** Screens pushed over the tabs */
 type ScreenState = null | { name: 'jump' } | { name: 'event' } | { name: 'notify' } | { name: 'alerts'; focus?: string } | { name: 'location' } | { name: 'season'; id: string };
@@ -140,14 +150,21 @@ export default function App() {
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
     const apply = () => {
       const dark = settings.theme === 'dark' || (settings.theme === 'auto' && !!mq?.matches);
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#131311' : '#F5F4F0');
-      // on היום the sky runs under the status bar: light icons over it
-      setStatusBar(dark || (tab === 'today' && !screen));
+      const onField = tab === 'today' && !screen;
+      const color = onField ? fieldColor() : dark ? '#0B1024' : '#F4F6FB';
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', color);
+      // on היום the day's colour runs under the status bar: light icons over it
+      setStatusBar(dark || onField, color);
     };
     apply();
+    // the day's field changes colour with the kind of day: read it once the screen has it
+    const id = requestAnimationFrame(apply);
     mq?.addEventListener?.('change', apply);
-    return () => mq?.removeEventListener?.('change', apply);
-  }, [settings.theme, tab, screen]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => {
+      cancelAnimationFrame(id);
+      mq?.removeEventListener?.('change', apply);
+    };
+  }, [settings.theme, tab, screen, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const baseCity = settings.gps ?? settings.place ?? findCity(settings.cityId) ?? DEFAULT_CITY;
   // the listed cities carry an English name for the English interface
@@ -481,17 +498,17 @@ export default function App() {
   const location = () => openScreen({ name: 'location' });
 
   return (
-    <div className={`app tab-${tab} ${screen ? 'has-screen' : ''}`}>
+    <Theme theme={themes[settings.highContrast ? 'yareach-contrast' : 'yareach']} mode={settings.theme === 'auto' ? 'system' : settings.theme}>
+    <V className={`app tab-${tab} ${screen ? 'has-screen' : ''}`}>
       <nav className="tabbar" aria-label={tr('ניווט ראשי', 'Main navigation')}>
-        <div className="rail-brand">
-          <BrandMark size={32} />
-          <span>{APP_NAME}</span>
-        </div>
+        <H className="rail-brand" align="center" gap={3}>
+          <BrandMark size={40} />
+          <T>{APP_NAME}</T>
+        </H>
         {TABS.map((t) => (
           <button key={t.id} className={`tabbtn ${tab === t.id ? 'on' : ''}`} aria-current={tab === t.id ? 'page' : undefined} onClick={() => showTab(t.id)}>
-            {tab === t.id && <SilkRibbon className="silk-tab" width={12} length={10} segments={6} sub={3} strips={2} sheen={0.6} scroll={0.3} />}
-            <Icon name={t.icon} size={24} />
-            <span>{tabLabel(t.id)}</span>
+            {t.icon === 'moon' ? <MoonIcon angle={moonAngle(today())} flipped={moonFlipped(city)} /> : <Icon name={t.icon} size={26} solid={tab === t.id} />}
+            <T>{tabLabel(t.id)}</T>
           </button>
         ))}
       </nav>
@@ -639,6 +656,7 @@ export default function App() {
         />
       )}
       </Suspense>
-    </div>
+    </V>
+    </Theme>
   );
 }

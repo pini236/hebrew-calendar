@@ -1,487 +1,210 @@
-/*
- * Sefirat HaOmer (OmerCard, OmerIntro, OmerWidgetMock). The field is the moment: the diary's green
- * for the days counted, the saffron ribbon on the day of now, everything else ink at low strength.
- * The app's tokens only (src/styles.css): 4px grid, radii 6 / 10 / 16 / 20, one easing curve.
- */
-:root {
-  --ribbon-soft: rgba(215, 156, 43, 0.2);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --ribbon-soft: rgba(226, 174, 76, 0.2);
-  }
-}
-:root[data-theme='dark'] {
-  --ribbon-soft: rgba(226, 174, 76, 0.2);
-}
-
-/* ---------------- the card ---------------- */
-
+/* ---------- the Omer on היום ---------- */
 .omer {
-  position: relative;
-  padding: 12px 20px 20px;
-  border-radius: 20px;
-}
-.om-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 36px;
-  margin-inline-end: -8px;
+  padding: var(--spacing-3) var(--spacing-4) var(--spacing-4);
+  background: var(--color-background-surface);
+  border-radius: var(--radius-container);
 }
 .om-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  margin-top: 4px;
+  gap: var(--spacing-4);
 }
 .om-day {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-  padding: 4px 0;
-  border-radius: 10px;
-  text-align: start;
-  color: var(--ink);
-}
-.om-day:disabled {
-  opacity: 1;
-  color: var(--ink);
-  cursor: default;
-}
-.om-day:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--spacing-4);
+  align-items: center;
 }
 .om-num {
-  font-family: var(--f-display);
-  font-size: 4rem;
-  font-weight: 500;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  animation: om-rise 480ms var(--ease) both;
-}
-.om-num:not(.heb) {
-  font-family: var(--f-body);
-  font-size: 3.5rem;
-  letter-spacing: -0.02em;
+  grid-row: 1 / 3;
+  font-family: var(--font-family-heading);
+  font-size: 5rem;
+  line-height: 0.95;
+  color: var(--color-text-accent);
 }
 .om-sefira {
-  margin-top: 8px;
-  font-family: var(--f-display);
-  font-size: 1.1875rem;
-  line-height: 1.3;
+  align-self: end;
+  font-family: var(--font-family-heading);
+  font-size: 1.5rem;
+  line-height: 1.15;
 }
 .om-weeks {
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.4;
+  align-self: start;
+  color: var(--color-text-secondary);
 }
-
-.om-foot {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.om-acts {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-}
-.om-go {
-  min-width: 128px;
-}
-.om-when {
-  color: var(--ribbon-ink);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.om-hint {
-  color: var(--ink-2);
-  font-size: 0.875rem;
-}
-.om-done {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--accent-text);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  animation: om-rise 360ms var(--ease) both;
-}
-.om-done + .text-btn {
-  margin-inline-start: auto;
-}
-.om-acts .om-go + .text-btn {
-  margin-inline-start: auto;
-}
-
-@keyframes om-rise {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
-/* ---------------- the field ---------------- */
-
 .om-field {
-  --c: 18px;
-  --g: 6px;
-  display: grid;
-  direction: inherit;
-}
-.om-large {
-  --c: 30px;
-  --g: 9px;
-}
-@media (max-width: 370px) {
-  .om-field.om-card {
-    --c: 16px;
-  }
+  inline-size: 100%;
+  max-inline-size: 25rem;
+  margin-inline: auto;
 }
 .om-row {
-  display: flex;
-  gap: var(--g);
-  padding: calc(var(--g) / 2);
-  border-radius: 999px;
-  transition: background-color 320ms var(--ease);
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-radius: var(--radius-full);
 }
 .om-row.wk {
-  background: var(--raised);
+  background: var(--color-accent-muted);
 }
 .om-cell {
+  --moon-lit: var(--color-border-emphasized);
+  --moon-dark: var(--color-background-muted);
   position: relative;
-  display: block;
-  flex: none;
-  width: var(--c);
-  height: var(--c);
-  padding: 0;
+  display: grid;
+  place-items: center;
+  block-size: 2.625rem;
+  font-size: 1.75rem;
+}
+.om-cell .moon {
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  transition: box-shadow 240ms var(--ease);
 }
-button.om-cell:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.om-cell .moon path,
+.om-cell .moon circle {
+  transition: fill var(--duration-slow) var(--ease-standard);
 }
-.om-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
+.c-counted {
+  --moon-lit: var(--yr-zahav);
+  --moon-dark: var(--color-accent);
 }
-/* a day that went by unmarked (before the user began marking, or on Shabbat and Yom Tov) */
-.om-cell.c-passed {
-  box-shadow: none;
+.c-byDay {
+  --moon-lit: var(--yr-zahav-soft);
+  --moon-dark: var(--color-accent-muted);
 }
-.om-cell.c-passed .om-fill {
-  background: var(--line-strong);
-  opacity: 0.55;
+.c-byDay .moon {
+  box-shadow: 0 0 0 0.125rem var(--yr-zahav);
 }
-/* counted: the day fills with the diary's green (in order, once, when the card appears) */
-.om-cell.c-counted,
-.om-cell.c-byDay {
-  box-shadow: none;
+.c-assumed {
+  --moon-lit: var(--yr-zahav-soft);
+  --moon-dark: var(--color-accent);
 }
-.om-cell.c-counted .om-fill,
-.om-cell.c-byDay .om-fill {
-  background: var(--accent);
-  animation: om-fill 520ms var(--ease) both;
-  animation-delay: calc(var(--i) * 7ms);
-}
-.om-cell.c-assumed {
-  box-shadow: none;
-}
-.om-cell.c-assumed .om-fill {
-  background: var(--accent);
-  opacity: 0.4;
-}
-.om-cell.here.c-counted .om-fill,
-.om-cell.here.c-byDay .om-fill {
-  animation-duration: 760ms;
-  animation-delay: 60ms;
-}
-@keyframes om-fill {
-  from {
-    transform: scale(0.3);
-    opacity: 0;
-  }
-}
-/* a whole day missed after the user began marking: a small dot, nothing louder */
-.om-cell.c-missed .om-fill::after {
+.c-missed::after {
   content: '';
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  margin: -2px 0 0 -2px;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
   border-radius: 50%;
-  background: var(--muted);
+  background: var(--color-text-secondary);
 }
-/* the count of now carries only the ribbon: no ring or tint of its own */
-.silk-omer {
-  top: -2px;
-  left: calc(50% - var(--silk-half));
+.c-future,
+.c-due {
+  --moon-lit: var(--color-background-surface);
+  --moon-dark: var(--color-background-muted);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .om-cell .om-fill,
-  .om-num,
-  .om-done {
-    animation: none !important;
+.c-future .moon,
+.c-due .moon {
+  box-shadow: 0 0 0 0.0625rem var(--color-border-emphasized);
+}
+.om-cell.here .moon {
+  box-shadow: 0 0 0 0.1875rem var(--yr-shani);
+}
+.om-cell.just .moon {
+  animation: om-just 0.7s var(--ease-entrance);
+}
+@keyframes om-just {
+  from {
+    transform: scale(0.6) rotate(-30deg);
   }
 }
-
-/* ---------------- the sheets ---------------- */
-
-.om-sheet-wrap {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
+.om-large .om-cell {
+  block-size: 3rem;
+  font-size: 2.125rem;
+}
+.om-foot {
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: rgba(16, 16, 14, 0.32);
-  animation: om-fade 220ms var(--ease) both;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin-block-start: var(--spacing-3);
 }
-.om-sheet {
-  width: 100%;
-  max-width: 560px;
-  max-height: 88vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 4px 20px calc(24px + env(safe-area-inset-bottom));
-  border-radius: 20px 20px 0 0;
-  background: var(--surface);
-  box-shadow: var(--shadow-float);
-  outline: none;
-  animation: om-sheet-in 320ms var(--ease) both;
+.om-acts {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-2);
 }
-.om-sheet-wrap.leaving {
-  opacity: 0;
-  transition: opacity 180ms var(--ease);
+.om-go {
+  min-inline-size: 9rem;
 }
-.om-sheet-wrap.leaving .om-sheet {
-  transform: translateY(24px);
-  transition: transform 180ms var(--ease);
-}
-@keyframes om-fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes om-sheet-in {
-  from {
-    transform: translateY(32px);
-    opacity: 0;
-  }
-}
-@media (min-width: 960px) {
-  .om-sheet-wrap {
-    align-items: center;
-  }
-  .om-sheet {
-    border-radius: 20px;
-    padding-bottom: 24px;
-  }
-}
-.om-sheet-head {
+.om-done {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 52px;
-  margin-inline-end: -8px;
+  gap: var(--spacing-2);
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--color-text-accent);
 }
-.om-sheet-head h2 {
-  font-size: 1.0625rem;
-  font-weight: 600;
+.om-hint {
+  font-weight: 700;
 }
-.om-nusach {
-  display: flex;
-  width: 100%;
-  margin-top: 4px;
-}
-.om-nusach button {
-  flex: 1;
-  padding: 0 8px;
+.om-when {
+  color: var(--color-text-secondary);
 }
 .om-why {
-  margin-top: 16px;
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: var(--raised);
-  color: var(--ink-2);
-  font-size: 0.875rem;
-  line-height: 1.55;
+  padding: var(--spacing-3);
+  border-radius: var(--radius-element);
+  background: var(--color-accent-muted);
 }
 .om-text {
-  display: grid;
-  gap: 16px;
-  margin-top: 24px;
-}
-.om-bless {
-  color: var(--ink-2);
-  font-family: var(--f-display);
-  font-size: 1.25rem;
-  line-height: 1.75;
-}
-.om-count {
-  font-family: var(--f-display);
-  font-size: 1.625rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  font-size: 1.5rem;
   line-height: 1.6;
 }
+.om-count {
+  font-weight: 700;
+}
 .om-sef {
-  color: var(--muted);
-  font-family: var(--f-display);
-  font-size: 1.0625rem;
+  color: var(--color-text-secondary);
+  font-size: 1.25rem;
 }
 .om-latin {
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.om-latin i {
-  display: block;
-  color: var(--ink-2);
-  font-style: normal;
-  font-weight: 500;
+  gap: var(--spacing-3);
 }
 .om-latin span {
   display: block;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.om-sheet-act {
-  width: 100%;
-  margin-top: 24px;
-}
-.om-set h3 {
-  margin: 24px 0 8px;
-  padding: 0 4px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-.om-set h3:first-child {
-  margin-top: 8px;
-}
-.om-set-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.om-set-row .toggle {
-  flex: 1;
-  min-width: 0;
-}
-.om-set-row select,
-.om-set-row input[type='time'] {
-  flex: none;
-  width: 116px;
-}
-.om-set .fine {
-  margin-top: 8px;
-  padding: 0 4px;
-}
-.om-set-link {
-  margin-top: 16px;
-  padding-inline: 4px;
-  border-radius: 10px;
+  color: var(--color-text-secondary);
 }
 
-/* ---------------- the introduction ---------------- */
-
-.oi-hero {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 24px 0 32px;
-  text-align: center;
+/* ---------- the introduction ---------- */
+.oi {
+  gap: var(--spacing-6);
 }
-.oi-title {
-  margin-top: 24px;
-  font-family: var(--f-display);
-  font-size: 1.75rem;
-  font-weight: 500;
-  line-height: 1.2;
+:root .oi-title {
+  margin-block-start: var(--spacing-4);
+  font-size: 2rem;
+  line-height: 1.15;
 }
 .oi-lead {
-  max-width: 30ch;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-  line-height: 1.5;
+  margin-block-start: var(--spacing-2);
+  font-size: 1.125rem;
+  color: var(--color-text-secondary);
+}
+.oi-facts {
+  gap: var(--spacing-3);
 }
 .oi-when {
-  display: flex;
-  align-items: flex-end;
+  flex-direction: row;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 0;
+  gap: var(--spacing-4);
 }
 .oi-when small {
   display: block;
-  margin-bottom: 2px;
-  color: var(--muted);
-  font-size: 0.8125rem;
 }
 .oi-when b {
-  font-size: 1.0625rem;
-  font-weight: 500;
+  font-size: 1.1875rem;
 }
 .oi-time {
   text-align: end;
 }
-.oi-time b {
-  font-size: 1.75rem;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
 .oi-nusach {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  min-height: 56px;
-  padding: 8px 0;
-  font-size: 0.9375rem;
-  font-weight: 500;
-}
-.oi-nusach .om-nusach {
-  width: auto;
-  flex: 1;
-  max-width: 320px;
-  margin: 0;
+  gap: var(--spacing-2);
 }
 .oi-widget {
-  margin-top: 32px;
+  gap: var(--spacing-3);
+  align-items: flex-start;
 }
 .oi-plate {
-  display: grid;
-  place-items: center;
-  padding: 32px 16px;
-  border-radius: 16px;
-  background: var(--raised);
-}
-.oi-pin {
-  width: 100%;
-  margin-top: 16px;
-}
-.oi-note {
-  margin-top: 12px;
-  padding: 0 4px;
-  text-align: center;
+  align-items: center;
+  align-self: stretch;
+  padding: var(--spacing-6) var(--spacing-3);
+  border-radius: var(--radius-container);
+  background: var(--color-accent-muted);
 }
 
 /* ---------------- the widget, as Android draws it (OmerWidgetMock; android/.../res/layout/omer_widget_*.xml) ---------------- */

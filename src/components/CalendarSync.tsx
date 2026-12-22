@@ -3,7 +3,9 @@ import { defaultCalendar, shownCalendars, type PhoneCalendar } from '../lib/cals
 import { tr } from '../lib/i18n';
 import { calendarPermission, calendarPlatform, listPhoneCalendars, refreshPhoneEvents, useLastRead, useSyncStatus } from '../lib/phonecal';
 import type { Settings } from '../lib/store';
+import { Heading } from '@astryxdesign/core/Heading';
 import { Icon } from './Icon';
+import { T, Toggle, V } from './ui';
 
 type Update = (f: (s: Settings) => Settings) => void;
 
@@ -127,22 +129,19 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
 
   const account = target ? accountOf(target) : '';
   return (
-    <section className="set-group" aria-labelledby="sg-gcal">
-      <h3 className="group-label" id="sg-gcal">
+    <V as="section" className="set-group" aria-labelledby="sg-gcal">
+      <Heading level={3} className="group-label" id="sg-gcal">
         {tr('יומן', 'Calendar')}
-      </h3>
-      <div className="card-list form-list">
-        <label className="toggle gcal-main" htmlFor="set-cal">
-          <span className="gcal-icon" aria-hidden="true">
-            <Icon name="today" size={20} />
-          </span>
-          <span className="gcal-text">
-            {tr('סנכרון עם יומן Google', 'Sync with Google Calendar')}
-            <small className="sub">{tr('האירועים שלך ביומן, ואירועי היומן בלוח', 'Your events in the calendar, and its events in the app')}</small>
-          </span>
-          <input id="set-cal" type="checkbox" checked={on} disabled={busy} onChange={(e) => (e.target.checked ? turnOn() : onUpdate((s) => ({ ...s, calOut: false, calIn: false })))} />
-          <i aria-hidden="true" />
-        </label>
+      </Heading>
+      <V className="card-list form-list">
+        <Toggle
+          id="set-cal"
+          label={tr('סנכרון עם יומן Google', 'Sync with Google Calendar')}
+          sub={tr('האירועים שלך ביומן, ואירועי היומן בלוח', 'Your events in the calendar, and its events in the app')}
+          checked={on}
+          disabled={busy}
+          onChange={(v) => (v ? turnOn() : onUpdate((s) => ({ ...s, calOut: false, calIn: false })))}
+        />
         {on && (status || account) && (
           <p className={`fine cal-note ${st.phase === 'denied' || st.phase === 'error' ? 'warn' : ''}`} role="status">
             {[account && tr(`מחובר ל־${account}`, `Connected to ${account}`), status].filter(Boolean).join(' · ')}
@@ -156,7 +155,7 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
             </summary>
             {settings.calOut && writable.length > 0 && (
               <label className="field">
-                <span>{tr('היומן לאירועים שלי', 'Calendar for my events')}</span>
+                <T>{tr('היומן לאירועים שלי', 'Calendar for my events')}</T>
                 <select id="set-cal-out-id" value={target?.id ?? ''} onChange={(e) => e.target.value && onUpdate((s) => ({ ...s, calOutId: e.target.value }))}>
                   {/* the chosen calendar is gone (its account was removed from the phone) */}
                   {!target && <option value="">{tr('בחרו יומן', 'Choose a calendar')}</option>}
@@ -169,13 +168,13 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
               </label>
             )}
             <p className="gcal-sub">{tr('יומנים שמופיעים בלוח', 'Calendars shown in the app')}</p>
-            <div className="cal-groups">
+            <V className="cal-groups">
               {groups.map((g) => {
                 const on = g.cals.filter((c) => shown.has(c.id)).length;
                 const open = openAcc.has(g.key);
                 return (
-                  <div key={g.key} className="cal-group">
-                    <div className="cal-acc">
+                  <V key={g.key} className="cal-group">
+                    <V className="cal-acc">
                       <input
                         id={`cal-acc-${g.key}`}
                         type="checkbox"
@@ -187,40 +186,40 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
                         aria-label={g.label}
                       />
                       <button className="cal-acc-btn" aria-expanded={open} onClick={() => toggleOpen(g.key)}>
-                        <span className="cp-name">
+                        <T className="cp-name">
                           <bdi>{g.label}</bdi>
                           <small className="sub">
                             {g.cals.length === 1 ? tr('יומן אחד', '1 calendar') : tr(`${g.cals.length} יומנים`, `${g.cals.length} calendars`)}
                             {on > 0 && on < g.cals.length && tr(` · ${on} מוצגים`, ` · ${on} shown`)}
                           </small>
-                        </span>
+                        </T>
                         <Icon name="down" size={16} />
                       </button>
-                    </div>
+                    </V>
                     {open && (
                       <ul className="cal-picks">
                         {g.cals.map((c) => (
                           <li key={c.id}>
                             <label className="cal-pick" htmlFor={`cal-in-${c.id}`}>
                               <input id={`cal-in-${c.id}`} type="checkbox" checked={shown.has(c.id)} onChange={(e) => toggleShown(c.id, e.target.checked)} />
-                              <span className="swatch" style={{ borderColor: c.color }} aria-hidden="true" />
-                              <span className="cp-name">{inGroupName(c)}</span>
+                              <i className="swatch" style={{ borderColor: c.color }} aria-hidden="true" />
+                              <T className="cp-name">{inGroupName(c)}</T>
                             </label>
                           </li>
                         ))}
                       </ul>
                     )}
-                  </div>
+                  </V>
                 );
               })}
-            </div>
+            </V>
             {read && (read.error || read.failed.length > 0) && (
               <p className="gcal-sub warn" role="status">
                 {read.error && tr(`לא הצלחנו לקרוא את היומן: ${read.error}`, `Couldn't read the calendar: ${read.error}`)}
                 {read.failed.map((f) => (
-                  <span key={f.name} className="gcal-fail">
+                  <T key={f.name} className="gcal-fail">
                     {tr(`לא נקרא: ${f.name}`, `Not read: ${f.name}`)}
-                  </span>
+                  </T>
                 ))}
               </p>
             )}
@@ -236,7 +235,7 @@ export function CalendarSync({ settings, onUpdate }: { settings: Settings; onUpd
             {tr('באייפון: חשבון Google צריך להיות מחובר בהגדרות › יומן.', 'On iPhone: your Google account needs to be added in Settings › Calendar.')}
           </p>
         )}
-      </div>
-    </section>
+      </V>
+    </V>
   );
 }

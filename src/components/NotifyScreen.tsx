@@ -5,7 +5,9 @@ import type { City } from '../lib/cities';
 import { alertText, buildShabbatIcs, shabbatAlerts } from '../lib/ics';
 import type { Settings } from '../lib/store';
 import { Screen } from './Screen';
+import { Button } from '@astryxdesign/core/Button';
 import { Icon } from './Icon';
+import { H, T, Toggle, V } from './ui';
 import { cancelGroups, isNative, notificationPermission } from '../lib/native';
 import { isHe, tr } from '../lib/i18n';
 import { track } from '../lib/telemetry';
@@ -68,13 +70,9 @@ function NativeNotify({ city, settings, onChange, onClose }: Props) {
 
   return (
     <Screen title={tr('התראה בכל יום שישי', 'Every Friday alert')} onClose={onClose}>
-      <label className="toggle big" htmlFor="native-alerts">
-        <span>{tr('התראה בכל יום שישי', 'Every Friday alert')}</span>
-        <input id="native-alerts" type="checkbox" checked={settings.nativeAlerts} disabled={busy} onChange={(e) => toggle(e.target.checked)} />
-        <i aria-hidden="true" />
-      </label>
+      <Toggle id="native-alerts" label={tr('התראה בכל יום שישי', 'Every Friday alert')} checked={settings.nativeAlerts} disabled={busy} onChange={toggle} />
       <label className="field">
-        <span>{tr('שעת ההתראה', 'Alert time')}</span>
+        <T>{tr('שעת ההתראה', 'Alert time')}</T>
         <input id="alert-time" type="time" value={settings.alertTime} onChange={(e) => e.target.value && set({ alertTime: e.target.value })} />
       </label>
       <Preview alerts={alerts} city={city} time={settings.alertTime} />
@@ -89,26 +87,26 @@ function NativeNotify({ city, settings, onChange, onClose }: Props) {
 
 function Preview({ alerts, city, time }: { alerts: ReturnType<typeof shabbatAlerts>; city: City; time: string }) {
   return (
-    <div className="alert-preview" aria-label={tr('דוגמה להתראות הקרובות', 'Preview of upcoming alerts')}>
+    <V className="alert-preview" aria-label={tr('דוגמה להתראות הקרובות', 'Preview of upcoming alerts')}>
       {alerts.slice(0, 3).map((a) => {
         const t = alertText(a, city);
         return (
-          <div className="notif" key={a.friday.getTime()}>
-            <div className="notif-head">
-              <span className="notif-app">
+          <V className="notif" key={a.friday.getTime()}>
+            <H className="notif-head" justify="between" gap={2}>
+              <T className="notif-app">
                 <Icon name="candle" size={14} /> {APP_NAME}
-              </span>
-              <span>
+              </T>
+              <T>
                 {tr('יום ', '')}
                 {WEEKDAYS[5]}, {gregDateStr(a.friday, false)} · {time}
-              </span>
-            </div>
-            <div className="notif-body">{t.summary.replace(/^🕯️\s*/, '')}</div>
-          </div>
+              </T>
+            </H>
+            <V className="notif-body">{t.summary.replace(/^🕯️\s*/, '')}</V>
+          </V>
         );
       })}
       {alerts.length === 0 && <p className="empty">{tr('לא נמצאו זמני שבת לטווח הזה.', 'No Shabbat times found for this range.')}</p>}
-    </div>
+    </V>
   );
 }
 
@@ -173,13 +171,13 @@ function WebNotify({ city, settings, onChange, onClose }: Props) {
   return (
     <Screen title={tr('התראה בכל יום שישי', 'Every Friday alert')} onClose={onClose}>
 
-      <div className="two">
+      <V className="two">
         <label className="field col">
-          <span>{tr('שעת ההתראה ביום שישי', 'Friday alert time')}</span>
+          <T>{tr('שעת ההתראה ביום שישי', 'Friday alert time')}</T>
           <input id="alert-time" type="time" value={settings.alertTime} onChange={(e) => e.target.value && set({ alertTime: e.target.value })} />
         </label>
         <label className="field col">
-          <span>{tr('לכמה זמן קדימה', 'How far ahead')}</span>
+          <T>{tr('לכמה זמן קדימה', 'How far ahead')}</T>
           <select id="alert-weeks" value={settings.alertWeeks} onChange={(e) => set({ alertWeeks: +e.target.value })}>
             <option value={13}>{tr('3 חודשים', '3 months')}</option>
             <option value={26}>{tr('חצי שנה', '6 months')}</option>
@@ -187,39 +185,35 @@ function WebNotify({ city, settings, onChange, onClose }: Props) {
             <option value={104}>{tr('שנתיים', '2 years')}</option>
           </select>
         </label>
-      </div>
+      </V>
 
-      <div className="alert-preview" aria-label={tr('דוגמה להתראות הקרובות', 'Preview of upcoming alerts')}>
+      <V className="alert-preview" aria-label={tr('דוגמה להתראות הקרובות', 'Preview of upcoming alerts')}>
         {preview.map((a) => {
           const t = alertText(a, city);
           return (
-            <div className="notif" key={a.friday.getTime()}>
-              <div className="notif-head">
-                <span className="notif-app">
+            <V className="notif" key={a.friday.getTime()}>
+              <H className="notif-head" justify="between" gap={2}>
+                <T className="notif-app">
                   <Icon name="candle" size={14} /> {tr('יומן', 'Calendar')}
-                </span>
-                <span>
+                </T>
+                <T>
                   {tr('יום ', '')}
                   {WEEKDAYS[5]}, {gregDateStr(a.friday, false)} · {settings.alertTime}
-                </span>
-              </div>
-              <div className="notif-body">{t.summary.replace(/^🕯️\s*/, '')}</div>
-            </div>
+                </T>
+              </H>
+              <V className="notif-body">{t.summary.replace(/^🕯️\s*/, '')}</V>
+            </V>
           );
         })}
         {alerts.length === 0 && <p className="empty">{tr('לא נמצאו זמני שבת לטווח הזה.', 'No Shabbat times found for this range.')}</p>}
-      </div>
+      </V>
 
-      <div className="row-btns">
-        <button className="primary" onClick={addToCalendar} disabled={!alerts.length}>
-          <Icon name="today" size={18} /> {tr(`הוספה ליומן (${alerts.length} שבתות)`, `Add to calendar (${alerts.length} ${alerts.length === 1 ? 'week' : 'weeks'})`)}
-        </button>
+      <V className="row-btns">
+        <Button variant="primary" icon={<Icon name="today" size={18} />} label={tr(`הוספה ליומן (${alerts.length} שבתות)`, `Add to calendar (${alerts.length} ${alerts.length === 1 ? 'week' : 'weeks'})`)} onClick={addToCalendar} isDisabled={!alerts.length} />
         {canShare && (
-          <button className="ghost-btn" onClick={share} disabled={!alerts.length}>
-            <Icon name="share" size={16} /> {tr('שיתוף הקובץ', 'Share file')}
-          </button>
+          <Button icon={<Icon name="share" size={18} />} label={tr('שיתוף הקובץ', 'Share file')} onClick={share} isDisabled={!alerts.length} />
         )}
-      </div>
+      </V>
       {__SINGLE__ && (
         <p className="fine" role="note">
           {tr(

@@ -1,12 +1,11 @@
 /**
- * Chanukah on היום: a deep window of an old Jerusalem stone house at night with a brass oil chanukiah on its
- * sill (rendered in Blender, composited live by chanukahPaint.ts), tonight's light in a few words, and the
+ * Chanukah on היום: tonight's chanukiah (drawn from code, chanukahPaint.ts), tonight's light in a few words, and the
  * blessings, הנרות הללו and מעוז צור a tap away in a sheet.
  *
- * Before the lighting time tonight's cups hold oil (as many as tonight, from the right) and wait, with a live
- * countdown. At the lighting time, or when "הדלקתי" is tapped, the shamash catches, is lifted, and lights them
- * one by one, the newest first; once an evening on each device, then they simply burn, the oil going down
- * until the next sunrise (see src/lib/seasons/chanukah.ts). With reduced motion they are lit at once and still.
+ * Before the lighting time tonight's bowls hold oil (as many as tonight, from the right) and wait, with a live
+ * countdown. At the lighting time, or when "הדלקתי" is tapped, the shamash catches and lights them one by one, the
+ * newest first; once an evening on each device, then they simply burn, the oil going down until the next sunrise
+ * (see src/lib/seasons/chanukah.ts). With reduced motion they are lit at once and still.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { addDays, dateKey, roundTo, sameDay, timeFmt } from '../../lib/cal';
@@ -24,11 +23,15 @@ import {
   type ChanukahPrefs,
   type ChanukahState,
 } from '../../lib/seasons/chanukah';
-import { skyAt } from '../../lib/sky';
+import { sunAltitude } from '../../lib/moon';
 import { inTime } from '../dayinfo';
+import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '../Icon';
-import { ChanukiahPainter, canAddLayers, type RGB, type StageState } from './chanukahPaint';
-import { SCENE } from './chanukahScene';
+import { H, Seg, T, Toggle, V } from '../ui';
+import { ChanukiahPainter, type StageState } from './chanukahPaint';
+import { VIEW } from './chanukahScene';
 import { BLESSINGS, HANEROT_HALALU, MAOZ_TZUR } from './chanukahTexts';
 import type { SeasonCardProps } from './index';
 import './chanukah.css';
@@ -36,7 +39,6 @@ import './chanukah.css';
 type Phase = 'before' | 'lit' | 'after' | 'future' | 'past' | 'eighth';
 type Tab = 'blessings' | 'halalu' | 'maoz' | 'settings';
 
-const rgbOf = (css: string): RGB[] => (css.match(/rgb\((\d+),(\d+),(\d+)\)/g) ?? []).map((m) => m.slice(4, -1).split(',').map(Number) as RGB);
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
 function useSeasonState() {
@@ -59,7 +61,7 @@ function useSeasonState() {
   return [st, save] as const;
 }
 
-export default function ChanukahCard({ day, now, city, settings, z, setPrefs }: SeasonCardProps) {
+export default function ChanukahCard({ day, now, city, settings, setPrefs }: SeasonCardProps) {
   const prefs = prefsOf(seasonContext('chanukah', city, settings));
   const [state, saveState] = useSeasonState();
   const night = useMemo(() => chanukahNight(day, city, settings, prefs), [dateKey(day), city, settings.candleMins, settings.havdalah, settings.useElevation, prefs.basis]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -85,40 +87,27 @@ export default function ChanukahCard({ day, now, city, settings, z, setPrefs }: 
   const skyMoment = phase === 'future' ? night!.at.getTime() : phase === 'past' ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), 21).getTime() : t;
   const skyMin = Math.floor(skyMoment / 60000);
   const stage = useMemo<StageState>(() => {
-    const sky = rgbOf(skyAt(skyMin * 60000, z).background) as [RGB, RGB, RGB];
-    const m = sky[1];
-    const lum = (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255;
     // what burns in the window: tonight's lights once lit; before that (and on the eighth day) last night's
     const carry = (phase === 'before' || phase === 'eighth') && !!prev && skyMin * 60000 >= pFrom && skyMin * 60000 < pTo;
     const burning = phase === 'lit' || phase === 'past' || phase === 'future' || carry;
     const [a, b] = carry ? [pFrom, pTo] : [from, to];
     const burnt = phase === 'lit' || carry ? clamp01((skyMin * 60000 - a) / Math.max(1, b - a)) : phase === 'past' || phase === 'future' ? 0.3 : phase === 'after' || phase === 'eighth' ? 1 : 0;
-    // the window across the alley: lit from a while after sunset (a little later each evening of the week,
-    // as people come home) until 23:00
-    const set = z.sunset.getTime();
-    const on = set + (25 + ((day.getDate() * 7) % 30)) * 60000;
-    const off = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 23).getTime();
-    const at = skyMin * 60000;
     return {
-      sky,
       placed: carry ? prev!.candles : night ? night.candles : 8,
       lit: burning,
       burnt: Math.round(burnt * 200) / 200,
-      night: 1 - Math.min(1, Math.max(0, (lum - 0.08) / 0.32)),
-      window: at >= on && at < off ? 1 : 0,
+      night: 1 - clamp01((sunAltitude(skyMin * 60000, city) + 8) / 12),
     };
-  }, [skyMin, z, phase, night, prev, from, to, pFrom, pTo, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [skyMin, city, phase, night, prev, from, to, pFrom, pTo, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------------- the canvases and their loop ---------------- */
 
   const host = useRef<HTMLDivElement>(null);
-  const base = useRef<HTMLCanvasElement>(null);
   const lightC = useRef<HTMLCanvasElement>(null);
-  const flamesC = useRef<HTMLCanvasElement>(null);
-  const [layers] = useState(canAddLayers);
+  const artC = useRef<HTMLCanvasElement>(null);
   const engine = useRef<ReturnType<typeof startStage> | null>(null);
   useLayoutEffect(() => {
-    engine.current = startStage(base.current!, lightC.current, flamesC.current!, host.current!);
+    engine.current = startStage(lightC.current!, artC.current!, host.current!);
     return () => engine.current?.stop();
   }, []);
   useEffect(() => {
@@ -184,51 +173,43 @@ export default function ChanukahCard({ day, now, city, settings, z, setPrefs }: 
   const label = phase === 'lit' ? tr(`חנוכייה, ${candleName(n)} דולק`, `A chanukiah, ${candleName(n)} burning`) : tr(`חנוכייה, ${phase === 'eighth' ? 'הנרות כבו' : `${n === 1 ? 'נר אחד' : `${n} נרות`} במקומם`}`, `A chanukiah, ${n} ${n === 1 ? 'candle' : 'candles'} in place`);
 
   return (
-    <section className="hero ch-card" aria-label={tr('חנוכה', 'Chanukah')}>
-      {/* the stage holds the art's own shape (6:5) from the first paint, before its stylesheet or pictures arrive */}
-      <div className="ch-stage" ref={host} role="img" aria-label={label} style={{ aspectRatio: `${SCENE.size[0]} / ${SCENE.size[1]}` }}>
-        <canvas ref={base} aria-hidden="true" />
-        {layers && <canvas ref={lightC} className="ch-light" aria-hidden="true" />}
-        <canvas ref={flamesC} className="ch-flames" aria-hidden="true" />
-      </div>
-      <div className="ch-body">
-        <div className="ch-head">
-          <div className="ch-words">
-            <div className="eyebrow">{eyebrow}</div>
-            <h2 className="hero-title">{title}</h2>
-          </div>
-          {canLight && (
-            <button
-              className="primary ch-lit"
-              onClick={() => {
-                track('chanukah_lit_tap');
-                saveState({ lit: { ...state.lit, [key]: Date.now() } });
-              }}
-            >
-              {tr('הדלקתי', 'I lit them')}
-            </button>
-          )}
-        </div>
+    <V as="section" className="ch-card" aria-label={tr('חנוכה', 'Chanukah')}>
+      {/* the stage holds its shape from the first paint, before its stylesheet arrives */}
+      <V className="ch-stage" ref={host} role="img" aria-label={label} style={{ aspectRatio: `${VIEW[0]} / ${VIEW[1]}` }}>
+        <canvas ref={lightC} aria-hidden="true" />
+        <canvas ref={artC} aria-hidden="true" />
+      </V>
+      <V className="ch-body">
+        <T className="now-eyebrow">{eyebrow}</T>
+        <Heading level={2} className="now-title" color="inherit">
+          {title}
+        </Heading>
         {(line || count) && (
           <p className="ch-line">
             {line}
-            {count && <span className="ch-count"> · {count}</span>}
+            {count && <T className="ch-count"> · {count}</T>}
           </p>
         )}
-        <div className="ch-links">
-          <button className="text-btn" onClick={() => setTab('blessings')}>
-            {tr('ברכות', 'Blessings')}
-          </button>
-          <button className="text-btn" onClick={() => setTab('maoz')}>
-            {tr('מעוז צור', 'Maoz Tzur')}
-          </button>
-          <button className="icon-btn sm ch-set" onClick={() => setTab('settings')} aria-label={tr('הגדרות חנוכה: זמן ההדלקה ותזכורת', 'Chanukah settings: lighting time and reminder')}>
-            <Icon name="bell" size={18} />
-          </button>
-        </div>
-      </div>
+        {canLight && (
+          <Button
+            variant="primary"
+            size="lg"
+            className="ch-lit"
+            label={tr('הדלקתי', 'I lit them')}
+            onClick={() => {
+              track('chanukah_lit_tap');
+              saveState({ lit: { ...state.lit, [key]: Date.now() } });
+            }}
+          />
+        )}
+        <H className="ch-links" align="center" gap={1}>
+          <Button variant="ghost" label={tr('ברכות', 'Blessings')} onClick={() => setTab('blessings')} />
+          <Button variant="ghost" label={tr('מעוז צור', 'Maoz Tzur')} onClick={() => setTab('maoz')} />
+          <IconButton variant="ghost" className="ch-set" icon={<Icon name="bell" size={20} />} label={tr('הגדרות חנוכה: זמן ההדלקה ותזכורת', 'Chanukah settings: lighting time and reminder')} onClick={() => setTab('settings')} />
+        </H>
+      </V>
       {tab && <ChanukahSheet tab={tab} setTab={setTab} first={n === 1 && phase !== 'eighth'} prefs={prefs} setPrefs={setPrefs} onClose={() => setTab(null)} />}
-    </section>
+    </V>
   );
 }
 
@@ -278,7 +259,7 @@ function ChanukahSheet({ tab, setTab, first, prefs, setPrefs, onClose }: { tab: 
   return (
     <dialog
       ref={ref}
-      className="ch-sheet"
+      className="sheet"
       aria-label={tr('חנוכה', 'Chanukah')}
       onCancel={(e) => {
         e.preventDefault();
@@ -288,30 +269,22 @@ function ChanukahSheet({ tab, setTab, first, prefs, setPrefs, onClose }: { tab: 
         if (e.target === ref.current) close();
       }}
     >
-      <div className="ch-sheet-in">
-        <header className="ch-sheet-bar">
-          <div className="seg tabs" role="tablist">
-            {tabs.map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
-                {l}
-              </button>
-            ))}
-          </div>
-          <button className="icon-btn" onClick={close} aria-label={tr('סגירה', 'Close')}>
-            <Icon name="close" size={20} />
-          </button>
-        </header>
-        <div className="ch-sheet-body" ref={body} role="tabpanel">
+      <V className="sheet-in">
+        <H as="header" className="sheet-bar" align="center" gap={2}>
+          <Seg label={tr('חנוכה', 'Chanukah')} value={tab} onChange={setTab} options={tabs} size="sm" hug />
+          <IconButton variant="ghost" icon={<Icon name="close" size={22} />} label={tr('סגירה', 'Close')} onClick={close} />
+        </H>
+        <V className="sheet-body" ref={body}>
           {tab === 'blessings' && (
             <>
               <p className="ch-note">{tr('לפני ההדלקה מברכים:', 'Before lighting:')}</p>
               {BLESSINGS.filter((b) => first || !b.firstNight).map((b, i) => (
-                <div key={i} className="ch-text">
+                <V key={i} className="ch-text">
                   <p lang="he" dir="rtl">
                     {b.he}
                   </p>
                   {!he && <p className="ch-en">{b.en}</p>}
-                </div>
+                </V>
               ))}
               {!first && <p className="ch-note">{tr('בלילה הראשון מוסיפים שהחיינו.', 'On the first night, Shehecheyanu is added.')}</p>}
             </>
@@ -319,25 +292,25 @@ function ChanukahSheet({ tab, setTab, first, prefs, setPrefs, onClose }: { tab: 
           {tab === 'halalu' && (
             <>
               <p className="ch-note">{tr('אחרי הדלקת הנר הראשון:', 'After lighting the first candle:')}</p>
-              <div className="ch-text">
+              <V className="ch-text">
                 <p lang="he" dir="rtl">
                   {HANEROT_HALALU.he}
                 </p>
                 {!he && <p className="ch-en">{HANEROT_HALALU.en}</p>}
-              </div>
+              </V>
             </>
           )}
           {tab === 'maoz' &&
             MAOZ_TZUR.map((st, i) => (
               <p key={i} className="ch-text ch-verse" lang="he" dir="rtl">
                 {st.map((l, j) => (
-                  <span key={j}>{l}</span>
+                  <T key={j}>{l}</T>
                 ))}
               </p>
             ))}
           {tab === 'settings' && <ChanukahSettings prefs={prefs} setPrefs={setPrefs} />}
-        </div>
-      </div>
+        </V>
+      </V>
     </dialog>
   );
 }
@@ -345,66 +318,55 @@ function ChanukahSheet({ tab, setTab, first, prefs, setPrefs, onClose }: { tab: 
 function ChanukahSettings({ prefs, setPrefs }: { prefs: ChanukahPrefs; setPrefs: (p: Partial<ChanukahPrefs>) => void }) {
   const native = isNative();
   return (
-    <div className="form-list ch-form">
-      <div className="field stack">
-        <span id="ch-basis">{tr('זמן ההדלקה', 'Lighting time')}</span>
-        <div className="seg" role="group" aria-labelledby="ch-basis">
-          {(
-            [
-              ['tzeit', tr('צאת הכוכבים', 'Nightfall')],
-              ['sunset', tr('שקיעה', 'Sunset')],
-            ] as const
-          ).map(([k, l]) => (
-            <button key={k} className={prefs.basis === k ? 'on' : ''} aria-pressed={prefs.basis === k} onClick={() => setPrefs({ basis: k })}>
-              {l}
-            </button>
-          ))}
-        </div>
+    <V className="form-list ch-form">
+      <V className="field stack">
+        <T id="ch-basis">{tr('זמן ההדלקה', 'Lighting time')}</T>
+        <Seg
+          label={tr('זמן ההדלקה', 'Lighting time')}
+          value={prefs.basis}
+          onChange={(k) => setPrefs({ basis: k })}
+          options={[
+            ['tzeit', tr('צאת הכוכבים', 'Nightfall')],
+            ['sunset', tr('שקיעה', 'Sunset')],
+          ]}
+        />
         <small className="sub">{tr('בערב שבת לפני הדלקת נרות שבת, ובמוצאי שבת אחרי הבדלה.', 'On Friday before the Shabbat candles; on Saturday night after havdalah.')}</small>
-      </div>
+      </V>
       {native ? (
         <>
-          <label className="toggle" htmlFor="ch-remind">
-            <span>
-              {tr('תזכורת בכל ערב', 'A reminder each evening')}
-              <small className="sub">{tr('בזמן ההדלקה. בערב שבת לפני נרות שבת.', 'At lighting time; on Friday before the Shabbat candles.')}</small>
-            </span>
-            <input
-              id="ch-remind"
-              type="checkbox"
-              checked={prefs.remind}
-              onChange={(e) => {
-                const on = e.target.checked;
-                setPrefs({ remind: on });
-                if (on) notificationPermission(true).catch(() => {});
-              }}
-            />
-            <i aria-hidden="true" />
-          </label>
+          <Toggle
+            id="ch-remind"
+            label={tr('תזכורת בכל ערב', 'A reminder each evening')}
+            sub={tr('בזמן ההדלקה. בערב שבת לפני נרות שבת.', 'At lighting time; on Friday before the Shabbat candles.')}
+            checked={prefs.remind}
+            onChange={(on) => {
+              setPrefs({ remind: on });
+              if (on) notificationPermission(true).catch(() => {});
+            }}
+          />
           {prefs.remind && (
-            <div className="field stack">
-              <span id="ch-fri">{tr('בערב שבת, כמה לפני נרות שבת', 'On Friday, how long before the Shabbat candles')}</span>
-              <div className="seg" role="group" aria-labelledby="ch-fri">
-                {[10, 20, 30, 45].map((m) => (
-                  <button key={m} className={prefs.fridayMins === m ? 'on' : ''} aria-pressed={prefs.fridayMins === m} onClick={() => setPrefs({ fridayMins: m })}>
-                    {tr(`${m} דק׳`, `${m} min`)}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <V className="field stack">
+              <T id="ch-fri">{tr('בערב שבת, כמה לפני נרות שבת', 'On Friday, how long before the Shabbat candles')}</T>
+              <Seg
+                label={tr('בערב שבת, כמה לפני נרות שבת', 'On Friday, how long before the Shabbat candles')}
+                value={String(prefs.fridayMins)}
+                onChange={(m) => setPrefs({ fridayMins: +m })}
+                options={[10, 20, 30, 45].map((m) => [String(m), tr(`${m} דק׳`, `${m} min`)])}
+              />
+            </V>
           )}
         </>
       ) : (
         <p className="ch-note">{tr('תזכורת להדלקה בכל ערב יש באפליקציה לטלפון.', 'An evening reminder is available in the phone app.')}</p>
       )}
-    </div>
+    </V>
   );
 }
 
 /* ---------------- the loop: 30 fps while the candles burn, 60 while the shamash moves, only while seen ---------------- */
 
-function startStage(base: HTMLCanvasElement, light: HTMLCanvasElement | null, flames: HTMLCanvasElement, host: HTMLElement) {
-  const painter = new ChanukiahPainter(base, light, flames);
+function startStage(light: HTMLCanvasElement, art: HTMLCanvasElement, host: HTMLElement) {
+  const painter = new ChanukiahPainter(light, art);
   const reducedMq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let reduced = !!reducedMq?.matches;
   let inView = true;
@@ -508,7 +470,10 @@ function startStage(base: HTMLCanvasElement, light: HTMLCanvasElement | null, fl
         go();
       };
       if (seen && !document.hidden) run();
-      else pending = run;
+      else {
+        painter.wait();
+        pending = run;
+      }
     },
     stop() {
       cancelAnimationFrame(raf);

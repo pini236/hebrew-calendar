@@ -1,0 +1,292 @@
+/*
+ * לוח עברי לועזי — "Yareach". Colours, spacing, radii and type come from the theme (themes/yareach);
+ * here is only what the app draws itself: the shell, the day's field, the moon, the sun and the tables.
+ * Sizes are in rem, so the text-size setting scales everything together.
+ */
+
+:root[data-text='large'] {
+  font-size: 112.5%;
+}
+:root[data-text='xlarge'] {
+  font-size: 128%;
+}
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: 1rem;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* element defaults stay in the reset layer, so the components keep their own look */
+@layer reset {
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 0.1875rem solid var(--color-accent);
+  outline-offset: 0.125rem;
+}
+ul,
+ol,
+dl,
+dd,
+p {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+time,
+.num {
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+}
+small {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+.ic {
+  flex: none;
+  display: block;
+}
+:root .astryx-heading {
+  text-wrap: balance;
+}
+
+/* ---------- shell ---------- */
+.app {
+  min-height: 100dvh;
+  padding-block-end: calc(4.25rem + env(safe-area-inset-bottom));
+}
+.tabbar {
+  position: fixed;
+  z-index: 20;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding-block-end: env(safe-area-inset-bottom);
+  background: var(--color-background-surface);
+  border-block-start: 0.0625rem solid var(--color-border);
+}
+.rail-brand {
+  display: none;
+}
+.tabbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  block-size: 4.25rem;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+.tabbtn.on {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.tabbtn.on .ic {
+  animation: tab-in var(--duration-medium) var(--ease-entrance);
+}
+@keyframes tab-in {
+  from {
+    transform: translateY(0.25rem);
+  }
+}
+.main {
+  display: block;
+  min-width: 0;
+}
+.tab {
+  padding: var(--spacing-5) var(--spacing-4) var(--spacing-8);
+}
+.tab:not(.today-tab) {
+  padding-block-start: calc(env(safe-area-inset-top) + var(--spacing-5));
+}
+.tab-title,
+:root .tab-title {
+  font-family: var(--font-family-heading);
+  font-size: 2.125rem;
+  line-height: 1.15;
+}
+.tab-head {
+  flex-wrap: wrap;
+  margin-block-end: var(--spacing-5);
+}
+.sec-head {
+  min-block-size: 2.75rem;
+  margin-block-end: var(--spacing-1);
+}
+:root .sec-head h3 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+.group-label,
+:root .group-label {
+  display: block;
+  margin-block: var(--spacing-6) var(--spacing-2);
+  font-family: var(--font-family-heading);
+  font-size: 1.1875rem;
+  line-height: 1.25;
+}
+
+/* rows on one surface: settings, links, lists */
+.card-list {
+  background: var(--color-background-surface);
+  border-radius: var(--radius-container);
+  overflow: hidden;
+}
+.card-list > * + *,
+.list > * + * {
+  border-block-start: 0.0625rem solid var(--color-border);
+}
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: var(--spacing-2) var(--spacing-4);
+}
+.link-row > .ic:first-child {
+  color: var(--color-icon-accent);
+}
+.link-row > .ic:last-child {
+  color: var(--color-icon-secondary);
+}
+.lr-text {
+  flex: 1;
+  min-inline-size: 0;
+}
+.lr-text small,
+.sub {
+  display: block;
+  color: var(--color-text-secondary);
+}
+.lr-end {
+  color: var(--color-text-secondary);
+  text-align: end;
+}
+.fine {
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+}
+.warn {
+  color: var(--color-text-error);
+}
+@media (hover: hover) {
+  .link-row:hover,
+  button.tl-body:hover,
+  .place-pick:hover {
+    background: var(--color-overlay-hover);
+  }
+}
+
+/* ---------- the moon ---------- */
+.moon {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: visible;
+}
+.moon-dark {
+  fill: var(--moon-dark, var(--yr-moon-dark));
+}
+.moon-lit {
+  fill: var(--moon-lit, var(--yr-moon-lit));
+}
+.moon-cut {
+  position: relative;
+  display: block;
+}
+.moon-cut .moon,
+.moon-cut canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.moon-cut canvas {
+  opacity: 0;
+  color: var(--moon-lit, var(--yr-moon-lit));
+  outline: 0 solid var(--moon-dark, var(--yr-moon-dark));
+}
+.moon-cut canvas[data-ready] {
+  opacity: 1;
+}
+.moon-cut:has(canvas[data-ready]) .moon {
+  visibility: hidden;
+}
+
+/* ---------- wide screens: the tabs move to a rail ---------- */
+@media (min-width: 60rem) {
+  .app {
+    padding-block-end: 0;
+    padding-inline-start: 15rem;
+  }
+  .tabbar {
+    inset-block: 0;
+    inset-inline: 0 auto;
+    inline-size: 15rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    padding: var(--spacing-5) var(--spacing-3);
+    border-block-start: 0;
+    border-inline-end: 0.0625rem solid var(--color-border);
+  }
+  .rail-brand {
+    display: flex;
+    padding: 0 var(--spacing-2) var(--spacing-6);
+    font-family: var(--font-family-heading);
+    font-size: 1.25rem;
+    line-height: 1.15;
+  }
+  .tabbtn {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--spacing-3);
+    block-size: 3.25rem;
+    padding-inline: var(--spacing-3);
+    border-radius: var(--radius-element);
+    font-size: 1.0625rem;
+  }
+  .tabbtn.on {
+    background: var(--color-accent-muted);
+  }
+  .tab {
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    padding-inline: var(--spacing-8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

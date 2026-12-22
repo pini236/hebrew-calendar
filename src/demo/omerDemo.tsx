@@ -8,12 +8,13 @@
  */
 import { StrictMode, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/frank-ruhl-libre/500.css';
-import '@fontsource/ibm-plex-sans-hebrew/hebrew-400.css';
-import '@fontsource/ibm-plex-sans-hebrew/hebrew-500.css';
-import '@fontsource/ibm-plex-sans-hebrew/latin-400.css';
-import '@fontsource/ibm-plex-sans-hebrew/latin-500.css';
-import '../styles.css';
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
+import '@fontsource/suez-one/hebrew-400.css';
+import '@fontsource/suez-one/latin-400.css';
+import '@fontsource/miriam-libre/hebrew-400.css';
+import '@fontsource/miriam-libre/hebrew-700.css';
+import '../styles/base.css';
 import { findCity } from '../lib/cities';
 import { setLang } from '../lib/i18n';
 import { DEFAULT_SETTINGS } from '../lib/store';

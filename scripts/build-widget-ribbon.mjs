@@ -23,7 +23,7 @@ const REST = 40; // still frames before each gust (~3.6 s)
 const MAX_GUST = 48; // at most this many moving frames (~4.4 s)
 // One set of frames: the widget follows the app's colour scheme, not the phone's, so a night-qualified
 // resource set would show the wrong frames; the saffron is the same on both papers.
-const THEMES = [['', '#E3A73A', '#FFFEFB']];
+const THEMES = [['', '#F2B01E', '#FFFEFB']];
 
 const server = await createServer({ server: { port: 5199, strictPort: true }, logLevel: 'error' });
 await server.listen();

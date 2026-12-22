@@ -59,13 +59,13 @@ export function takePendingOpen() {
   return s;
 }
 
-/** Status bar icons to match the page: light icons on the dark theme, dark icons on the light one */
-export async function setStatusBar(dark: boolean) {
+/** The status bar in the colour behind it (#rrggbb): light icons over a dark page or the day's field, dark icons on the light one */
+export async function setStatusBar(dark: boolean, color: string) {
   if (!isNative()) return;
   try {
     const { StatusBar, Style } = await import('@capacitor/status-bar');
     await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light });
-    if (Capacitor.getPlatform() === 'android') await StatusBar.setBackgroundColor({ color: dark ? '#131311' : '#f5f4f0' });
+    if (Capacitor.getPlatform() === 'android') await StatusBar.setBackgroundColor({ color });
   } catch {
     /* status bar plugin unavailable */
   }

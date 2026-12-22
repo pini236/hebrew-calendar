@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { HDate } from '@hebcal/core';
 import { GREG_MONTHS, WEEKDAYS_SHORT, hebMonthName, hebMonthsOfYear, hebNum, hebYear, sameDay, today } from '../lib/cal';
 import { isHe, tr } from '../lib/i18n';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from './Icon';
+import { H, Seg, T, V } from './ui';
 
 export type PickMode = 'heb' | 'greg';
 
@@ -125,36 +128,30 @@ export function DatePicker({ value, mode, onMode, onPick }: Props) {
   const nextLabel = view === 'days' ? tr('החודש הבא', 'Next month') : view === 'months' ? tr('השנה הבאה', 'Next year') : tr('שנים הבאות', 'Later years');
 
   return (
-    <section className="dp" aria-label={tr('בחירת תאריך', 'Pick a date')}>
-      <div className="dp-top">
-        <div className="seg small" role="group" aria-label={tr('לוח', 'Calendar')}>
-          <button type="button" className={mode === 'heb' ? 'on' : ''} aria-pressed={mode === 'heb'} onClick={() => switchMode('heb')}>
-            {tr('עברי', 'Hebrew')}
-          </button>
-          <button type="button" className={mode === 'greg' ? 'on' : ''} aria-pressed={mode === 'greg'} onClick={() => switchMode('greg')}>
-            {tr('לועזי', 'Gregorian')}
-          </button>
-        </div>
+    <V as="section" className="dp" aria-label={tr('בחירת תאריך', 'Pick a date')}>
+      <H className="dp-top" align="center" justify="between" gap={2}>
+        <Seg
+          size="sm"
+          label={tr('לוח', 'Calendar')}
+          value={mode}
+          onChange={switchMode}
+          options={[
+            ['heb', tr('עברי', 'Hebrew')],
+            ['greg', tr('לועזי', 'Gregorian')],
+          ]}
+        />
         {!(view === 'days' && isThisPage(page)) && (
-          <button
-            type="button"
-            className="text-btn"
-            onClick={() => {
+          <Button variant="ghost" size="sm" label={tr('לחודש הנוכחי', 'This month')} onClick={() => {
               const p = pageOf(t0, mode);
               setPage(p);
               setYearsFrom(p.y - (p.y % 12));
               setView('days');
-            }}
-          >
-            {tr('לחודש הנוכחי', 'This month')}
-          </button>
+            }} />
         )}
-      </div>
+      </H>
 
-      <header className="dp-head">
-        <button type="button" className="icon-btn" onClick={() => step(-1)} aria-label={prevLabel}>
-          <Icon name="prev" size={20} />
-        </button>
+      <H as="header" className="dp-head" align="center" gap={1}>
+        <IconButton variant="ghost" icon={<Icon name="prev" size={22} />} label={prevLabel} onClick={() => step(-1)} />
         {view === 'days' && (
           <button type="button" className="dp-title" onClick={() => setView('months')} aria-label={tr(`${monthTitle} ${yearTitle}. בחירת חודש ושנה`, `${monthTitle} ${yearTitle}. Choose month and year`)}>
             <b>
@@ -182,27 +179,25 @@ export function DatePicker({ value, mode, onMode, onPick }: Props) {
           </button>
         )}
         {view === 'years' && (
-          <div className="dp-title static">
+          <V className="dp-title static">
             <b>
               {mode === 'greg' ? years[0] : hebYear(years[0])}–{mode === 'greg' ? years[11] : hebYear(years[11])}
             </b>
             <small>{tr('בחרו שנה', 'Choose a year')}</small>
-          </div>
+          </V>
         )}
-        <button type="button" className="icon-btn" onClick={() => step(1)} aria-label={nextLabel}>
-          <Icon name="next" size={20} />
-        </button>
-      </header>
+        <IconButton variant="ghost" icon={<Icon name="next" size={22} />} label={nextLabel} onClick={() => step(1)} />
+      </H>
 
       {view === 'days' && (
-        <div className="dp-days" role="grid">
+        <V className="dp-days" role="grid">
           {WEEKDAYS_SHORT.map((w, i) => (
-            <span key={i} className="dp-wd" aria-hidden="true">
+            <T key={i} className="dp-wd" aria-hidden="true">
               {w}
-            </span>
+            </T>
           ))}
           {cells.map((d, i) => {
-            if (!d) return <span key={i} />;
+            if (!d) return <i key={i} />;
             const h = new HDate(d);
             const main = mode === 'greg' ? String(d.getDate()) : hebNum(h.getDate());
             const sub = mode === 'greg' ? hebNum(h.getDate()) : String(d.getDate());
@@ -214,11 +209,11 @@ export function DatePicker({ value, mode, onMode, onPick }: Props) {
               </button>
             );
           })}
-        </div>
+        </V>
       )}
 
       {view === 'months' && (
-        <div className="dp-grid months">
+        <V className="dp-grid months">
           {months.map((x) => (
             <button
               key={x.month}
@@ -232,11 +227,11 @@ export function DatePicker({ value, mode, onMode, onPick }: Props) {
               {x.name}
             </button>
           ))}
-        </div>
+        </V>
       )}
 
       {view === 'years' && (
-        <div className="dp-grid years">
+        <V className="dp-grid years">
           {years.map((y) => (
             <button
               key={y}
@@ -253,8 +248,8 @@ export function DatePicker({ value, mode, onMode, onPick }: Props) {
               <small>{mode === 'greg' ? hebYear(y + 3760) : `${y - 3761}–${String(y - 3760).slice(-2)}`}</small>
             </button>
           ))}
-        </div>
+        </V>
       )}
-    </section>
+    </V>
   );
 }

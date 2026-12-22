@@ -98,7 +98,7 @@ final class WidgetDraw {
             c.drawRect(x - hair / 2, top, x + hair / 2, top + bandH, p);
         }
 
-        p.setColor(0xFFE3A73A);
+        p.setColor(0xFFF2B01E);
         float tick = 2 * density;
         float x = Math.min(w - tick / 2, Math.max(tick / 2, (1 - m.frac(now)) * w));
         c.drawRoundRect(new RectF(x - tick / 2, 0, x + tick / 2, h), density, density, p);

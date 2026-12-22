@@ -22,7 +22,12 @@ import {
 import type { City } from '../lib/cities';
 import { isHe, tr } from '../lib/i18n';
 import type { MyEvent, Settings } from '../lib/store';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { moonAngle, moonFlipped } from '../lib/moon';
 import { Icon } from './Icon';
+import { MoonPhase } from './Moon';
+import { H, Seg, T, V } from './ui';
 import { dayName } from './dayinfo';
 import { usePhoneEvents } from '../lib/phonecal';
 import { dayHillulot, hillulaLine } from '../lib/hillulot';
@@ -118,55 +123,42 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
   const hillulot = dayHillulot(selected, settings);
 
   return (
-    <div className="tab month-tab">
-      <header className="tab-head month-head">
-        <button className="icon-btn" onClick={() => move(-1)} aria-label={tr('החודש הקודם', 'Previous month')}>
-          <Icon name="prev" size={22} />
+    <V className="tab month-tab">
+      <H as="header" className="month-head" align="center" gap={1}>
+        <IconButton variant="ghost" icon={<Icon name="prev" size={24} />} label={tr('החודש הקודם', 'Previous month')} onClick={() => move(-1)} />
+        <button className="month-title" onClick={onJump} aria-label={tr(`${title}. מעבר לתאריך אחר`, `${title}. Go to another date`)}>
+          <T className="mt-main">{title}</T>
+          <T className="mt-sub">{sub}</T>
         </button>
-        <button className="date-title center" onClick={onJump} aria-label={tr(`${title}. מעבר לתאריך אחר`, `${title}. Go to another date`)}>
-          <span className="dt-main">
-            {title}
-            <Icon name="down" size={18} />
-          </span>
-          <span className="dt-sub">{sub}</span>
-        </button>
-        <button className="icon-btn" onClick={() => move(1)} aria-label={tr('החודש הבא', 'Next month')}>
-          <Icon name="next" size={22} />
-        </button>
-      </header>
+        <IconButton variant="ghost" icon={<Icon name="next" size={24} />} label={tr('החודש הבא', 'Next month')} onClick={() => move(1)} />
+      </H>
 
-      <div className="month-tools">
-        <div className="seg" role="group" aria-label={tr('סוג חודש', 'Calendar')}>
-          <button aria-pressed={mode === 'greg'} className={mode === 'greg' ? 'on' : ''} onClick={() => onMode('greg')}>
-            {tr('לועזי', 'Gregorian')}
-          </button>
-          <button aria-pressed={mode === 'heb'} className={mode === 'heb' ? 'on' : ''} onClick={() => onMode('heb')}>
-            {tr('עברי', 'Hebrew')}
-          </button>
-        </div>
-        <div className="tools-end">
-          {!nowInMonth && (
-            <button className="text-btn" onClick={onToday}>
-              {tr('להיום', 'Today')}
-            </button>
-          )}
-          <button className="place-chip jump-chip" onClick={onJump}>
-            <Icon name="today" size={16} />
-            <span>{tr('תאריך אחר', 'Other date')}</span>
-          </button>
-        </div>
-      </div>
+      <H className="month-tools" align="center" justify="between" gap={2}>
+        <Seg
+          label={tr('סוג חודש', 'Calendar')}
+          value={mode}
+          onChange={onMode}
+          options={[
+            ['greg', tr('לועזי', 'Gregorian')],
+            ['heb', tr('עברי', 'Hebrew')],
+          ]}
+        />
+        <H align="center" gap={1}>
+          {!nowInMonth && <Button variant="ghost" label={tr('להיום', 'Today')} onClick={onToday} />}
+          <Button variant="ghost" icon={<Icon name="today" size={18} />} label={tr('תאריך אחר', 'Other date')} onClick={onJump} />
+        </H>
+      </H>
 
-      <div className="month-body">
-        <section className="wall" aria-label={tr('לוח חודשי', 'Month calendar')}>
-          <div className="weekdays" aria-hidden="true">
+      <V className="month-body">
+        <V as="section" className="wall" aria-label={tr('לוח חודשי', 'Month calendar')}>
+          <H className="weekdays" aria-hidden="true">
             {WEEKDAYS_SHORT.map((w, i) => (
-              <span key={w} className={i === 6 ? 'sat' : ''}>
+              <T key={w} className={i === 6 ? 'sat' : ''}>
                 {i === 6 ? tr('שבת', w) : w}
-              </span>
+              </T>
             ))}
-          </div>
-          <div
+          </H>
+          <V
             className={`grid rows-${total / 7} slide-${dir}`}
             key={monthId}
             role="grid"
@@ -207,40 +199,40 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
                   }
                   aria-pressed={isSel}
                 >
-                  <span className={`c-big ${mode === 'heb' ? 'heb' : ''}`}>{big}</span>
-                  <span className={`c-small ${mode === 'greg' ? 'heb' : ''}`}>
+                  <T className={`c-big ${mode === 'heb' ? 'heb' : ''}`}>
+                    <MoonPhase angle={moonAngle(d)} flipped={moonFlipped(city)} />
+                    <T>{big}</T>
+                  </T>
+                  <T className={`c-small ${mode === 'greg' ? 'heb' : ''}`}>
                     {firstOfOther ? (mode === 'greg' ? hebMonthName(hd.getMonth(), hd.getFullYear()) : tr(GREG_MONTHS[d.getMonth()], GREG_MONTHS_SHORT[d.getMonth()])) : small}
-                  </span>
-                  {lab && <span className={`c-label k-${lab.kind}`}>{shortItem(lab)}</span>}
+                  </T>
+                  {lab && <T className={`c-label k-${lab.kind}`}>{shortItem(lab)}</T>}
                   {mine.length + ph.length > 0 && (
-                    <span className="c-dots">
+                    <T className="c-dots">
                       {mine.slice(0, 3).map((m) => (
                         <i key={m.ev.id} style={{ background: m.ev.color }} />
                       ))}
                       {ph.slice(0, Math.max(0, 3 - mine.length)).map((p) => (
                         <i key={'ph' + p.id + p.start} className="ph" style={{ borderColor: p.color }} />
                       ))}
-                    </span>
+                    </T>
                   )}
                 </button>
               );
             })}
-          </div>
-        </section>
+          </V>
+        </V>
 
-        <section className="day-sum" aria-label={tr('היום הנבחר', 'Selected day')} aria-live="polite">
-          <div className="ds-head">
-            <div>
-              <div className="ds-date">{hebDateStr(selHd, false)}</div>
-              <div className="ds-sub">
+        <V as="section" className="day-sum" aria-label={tr('היום הנבחר', 'Selected day')} aria-live="polite">
+          <V className="ds-head">
+            <V>
+              <V className="ds-date">{hebDateStr(selHd, false)}</V>
+              <V className="ds-sub">
                 {dayName(selected)} · {gregDateStr(selected)}
-              </div>
-            </div>
-            <button className="btn" onClick={() => onOpenDay(selected)}>
-              {tr('סדר היום', 'Schedule')}
-              <Icon name="next" size={16} />
-            </button>
-          </div>
+              </V>
+            </V>
+            <Button label={tr('סדר היום', 'Schedule')} onClick={() => onOpenDay(selected)} />
+          </V>
           {(labels.length > 0 || candles || havdalah || hillulot.length > 0 || selMine.length > 0 || selPhone.length > 0) && (
             <ul className="ds-list">
               {labels.map((l, i) => (
@@ -260,10 +252,10 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
               )}
               {hillulot.map((h) => (
                 <li key={h.id} className="k-hillula">
-                  <span>
+                  <T>
                     {tr(`הילולת ${h.he}`, `Yahrzeit: ${h.en}`)}
                     <small>{hillulaLine(h)}</small>
-                  </span>
+                  </T>
                 </li>
               ))}
               {selMine.map((m) => (
@@ -282,8 +274,8 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
               ))}
             </ul>
           )}
-        </section>
-      </div>
-    </div>
+        </V>
+      </V>
+    </V>
   );
 }

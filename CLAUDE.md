@@ -7,6 +7,7 @@ Name: "לוח עברי לועזי" everywhere (src/lib/brand.ts): Google Play/An
 - Zmanim come from kosher-zmanim (KosherJava); calendar, holidays, candle lighting from @hebcal/core. Never hand-write astronomy.
 - Before committing: `npx tsc -b`, `npm run verify` (accuracy cross-check, must pass), `npm test`, `npm run build`, `npm run build:native`.
 - Android builds run in GitHub Actions (`.github/workflows/android.yml`); the local Gradle build is blocked by Maven rate limits in the cloud sandbox.
+- The design is "Yareach" (design/yareach/README.md): the moon is the date, the sun is the time. Colours come from themes/yareach, sizes in rem.
 - Design: no "AI slop". Use the unslop skill (.claude/skills/unslop) when reviewing screens.
 
 <!-- ASTRYX:START -->

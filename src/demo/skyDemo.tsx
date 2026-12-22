@@ -5,14 +5,13 @@
  */
 import { StrictMode, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/frank-ruhl-libre/500.css';
-import '@fontsource/ibm-plex-sans-hebrew/hebrew-400.css';
-import '@fontsource/ibm-plex-sans-hebrew/hebrew-500.css';
-import '@fontsource/ibm-plex-sans-hebrew/hebrew-600.css';
-import '@fontsource/ibm-plex-sans-hebrew/latin-400.css';
-import '@fontsource/ibm-plex-sans-hebrew/latin-500.css';
-import '@fontsource/ibm-plex-sans-hebrew/latin-600.css';
-import '../styles.css';
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
+import '@fontsource/suez-one/hebrew-400.css';
+import '@fontsource/suez-one/latin-400.css';
+import '@fontsource/miriam-libre/hebrew-400.css';
+import '@fontsource/miriam-libre/hebrew-700.css';
+import '../styles/base.css';
 import './skyDemo.css';
 import { addDays, dateKey, dayItems, fromKey, timeFmt, zmanim } from '../lib/cal';
 import { CITIES, cityLabel } from '../lib/cities';

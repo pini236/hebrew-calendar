@@ -26,8 +26,13 @@ import type { City } from '../lib/cities';
 import { isHe, tr } from '../lib/i18n';
 import type { MyEvent, Settings } from '../lib/store';
 import { Icon } from './Icon';
-import { SilkRibbon } from './SilkRibbon';
-import { SkyHeader, SkyScene } from './SkyScene';
+import { NowCard, type NowCell } from './NowCard';
+import { DayField } from './DayField';
+import { MoonPhase } from './Moon';
+import { SunBand } from './SunBand';
+import { H, SecHead, T, V } from './ui';
+import { moonAngle, moonFlipped } from '../lib/moon';
+import { Button } from '@astryxdesign/core/Button';
 import { LocationCard } from './LocationCard';
 import { SeasonCards } from './seasons';
 import { agendaRows, dayName, daysBetween, inTime, nextShabbat, relWords, splitPhone, weekParasha, yearsWord, type ShabbatInfo } from './dayinfo';
@@ -75,39 +80,43 @@ export function TodayTab(p: Props) {
   const phone = usePhoneEvents(weekStart, addDays(weekStart, 6), settings);
 
   return (
-    <>
-      <div className="today-sky">
-        <SkyScene selected={selected} now={now} city={city} settings={settings} z={z} items={items} className="card">
-          <SkyHeader selected={selected} city={city} onJump={p.onJump} onLocation={p.onLocation} />
-        </SkyScene>
-      </div>
-    <div className="tab today-tab sky-sheet">
-      {afterSunset && (
-        <p className="tonight">
-          {tr(
-            `מהשקיעה כבר ${hebDateStr(tonight, false)}, אור ל${tonightDow === 6 ? 'שבת' : `יום ${tonightDay}`}`,
-            `Since sunset it's ${hebDateStr(tonight, false)}, the eve of ${tonightDay}`,
-          )}
-        </p>
-      )}
+    <V className="today">
+      <DayField
+        selected={selected}
+        city={city}
+        items={items}
+        theme={settings.theme + settings.highContrast}
+        onJump={p.onJump}
+        onLocation={p.onLocation}
+        note={
+          afterSunset
+            ? tr(
+                `מהשקיעה כבר ${hebDateStr(tonight, false)}, אור ל${tonightDow === 6 ? 'שבת' : `יום ${tonightDay}`}`,
+                `Since sunset it's ${hebDateStr(tonight, false)}, the eve of ${tonightDay}`,
+              )
+            : undefined
+        }
+      >
+        <WeekStrip {...p} phone={phone} />
+      </DayField>
 
-      <LocationCard city={city} settings={settings} onSettings={p.onSettings} onLocation={p.onLocation} />
+      <V className="tab today-tab">
+        <LocationCard city={city} settings={settings} onSettings={p.onSettings} onLocation={p.onLocation} />
 
-      <WeekStrip {...p} phone={phone} />
+        <SeasonCards day={selected} now={now} city={city} settings={settings} z={z} onSettings={p.onSettings} />
 
-      <SeasonCards day={selected} now={now} city={city} settings={settings} z={z} onSettings={p.onSettings} />
-
-      <div className="today-grid">
-        <div className="today-main">
-          <NowHero {...p} isToday={isToday} />
-          <Agenda {...p} isToday={isToday} phone={phone} />
-        </div>
-        <div className="today-side">
-          <Notes date={selected} il={city.il} jerusalem={isWalledCity(city)} items={items} showLearning={settings.showLearning} hillulot={dayHillulot(selected, settings)} />
-        </div>
-      </div>
-    </div>
-    </>
+        <V className="today-grid">
+          <V className="today-main">
+            <NowHero {...p} isToday={isToday} />
+            <Agenda {...p} isToday={isToday} phone={phone} />
+          </V>
+          <V className="today-side">
+            <SunBand selected={selected} now={now} city={city} z={z} fmt={p.fmt} live={isToday} />
+            <Notes date={selected} il={city.il} jerusalem={isWalledCity(city)} items={items} showLearning={settings.showLearning} hillulot={dayHillulot(selected, settings)} />
+          </V>
+        </V>
+      </V>
+    </V>
   );
 }
 
@@ -133,25 +142,25 @@ function WeekStrip({ selected, now, city, settings, myEvents, phone, onSelect, o
       : `${hebMonthName(h0.getMonth(), h0.getFullYear())}–${hebMonthName(h6.getMonth(), h6.getFullYear())}`;
 
   return (
-    <section className="week" aria-label={tr('השבוע', 'Week')}>
-      <div className="week-head">
-        <button className="icon-btn sm" onClick={() => onSelect(addDays(selected, -7))} aria-label={tr('השבוע הקודם', 'Previous week')}>
+    <V as="section" className="week" aria-label={tr('השבוע', 'Week')}>
+      <H className="week-head" align="center" gap={1}>
+        <button className="sky-btn round" onClick={() => onSelect(addDays(selected, -7))} aria-label={tr('השבוע הקודם', 'Previous week')}>
           <Icon name="prev" />
         </button>
-        <span className="week-name">
+        <T className="week-name">
           {parasha ? tr(`שבוע ${parasha.title}`, itemTitle(parasha)) : months}
-          {parasha && <small> · {months}</small>}
-        </span>
+          {parasha && <small>{months}</small>}
+        </T>
         {!sameDay(selected, now) && (
-          <button className="text-btn" onClick={onToday}>
+          <button className="sky-btn week-today" onClick={onToday}>
             {thisWeek ? tr('היום', 'Today') : tr('חזרה להיום', 'Back to today')}
           </button>
         )}
-        <button className="icon-btn sm" onClick={() => onSelect(addDays(selected, 7))} aria-label={tr('השבוע הבא', 'Next week')}>
+        <button className="sky-btn round" onClick={() => onSelect(addDays(selected, 7))} aria-label={tr('השבוע הבא', 'Next week')}>
           <Icon name="next" />
         </button>
-      </div>
-      <div
+      </H>
+      <H
         className="week-days"
         role="group"
         aria-label={tr('ימי השבוע', 'Days of the week')}
@@ -183,15 +192,16 @@ function WeekStrip({ selected, now, city, settings, myEvents, phone, onSelect, o
                 `${WEEKDAYS[d.getDay()]}, ${hebDateStr(h, false)}, ${gregDateStr(d, false)}${tod ? ', today' : ''}`,
               )}
             >
-              <span className="wd-name">{WEEKDAYS_SHORT[d.getDay()]}</span>
-              <span className={`wd-num ${heb ? 'heb' : ''}`}>{heb ? hebNum(h.getDate()) : d.getDate()}</span>
-              <span className={`wd-sub ${heb ? '' : 'heb'}`}>{heb ? d.getDate() : hebNum(h.getDate())}</span>
+              <T className="wd-name">{WEEKDAYS_SHORT[d.getDay()]}</T>
+              <MoonPhase angle={moonAngle(d)} flipped={moonFlipped(city)} />
+              <T className={`wd-num ${heb ? 'heb' : ''}`}>{heb ? hebNum(h.getDate()) : d.getDate()}</T>
+              <T className={`wd-sub ${heb ? '' : 'heb'}`}>{heb ? d.getDate() : hebNum(h.getDate())}</T>
               <i className={`wd-dot ${has ? 'on' : ''}`} aria-hidden="true" />
             </button>
           );
         })}
-      </div>
-    </section>
+      </H>
+    </V>
   );
 }
 
@@ -247,129 +257,87 @@ function NowHero({ selected, now, city, settings, fmt, z, isToday }: Props & { i
   const ykAhead = !!shab && shab.isYk;
 
   const fastStarted = !!fast && isToday && t >= fast.start.getTime();
-  const fastName = fast ? (isHe() ? fast.title : fast.en) : '';
 
+  if (fast) {
+    const name = isHe() ? fast.title : fast.en;
+    return (
+      <NowCard
+        tone="fast"
+        label={name}
+        eyebrow={`${tr('צום', 'Fast')} · ${fastStarted ? tr('עכשיו', 'now') : tr(`מתחיל ${relWords(daysBetween(selected, fast.startDay))}`, `begins ${relWords(daysBetween(selected, fast.startDay))}`)}`}
+        title={name}
+        count={isToday ? (fastStarted ? [tr('סיום הצום', 'Fast ends'), fast.end.getTime() - t] : [tr('תחילת הצום', 'Fast begins'), fast.start.getTime() - t]) : undefined}
+        big={fastStarted}
+        run={fastStarted ? (t - fast.start.getTime()) / (fast.end.getTime() - fast.start.getTime()) : undefined}
+        cells={[
+          {
+            label: tr('תחילת הצום', 'Fast begins'),
+            time: fmt.format(fast.start),
+            sub: fast.candles
+              ? `${tr('הדלקת נרות', 'Candle lighting')} ${fmt.format(fast.candles)}`
+              : fast.major
+                ? `${dayName(fast.startDay)} · ${tr('בשקיעה', 'at sunset')}`
+                : `${dayName(fast.startDay)} · ${tr('עלות השחר', 'dawn')}`,
+            done: fastStarted,
+          },
+          { label: tr('סיום הצום', 'Fast ends'), time: fmt.format(fast.end), sub: fast.endDay.getDay() === 6 ? tr('מוצאי שבת', 'Saturday night') : dayName(fast.endDay) },
+        ]}
+      />
+    );
+  }
+  if (chametz) {
+    const ate = isToday && t >= chametz.eat.getTime();
+    return (
+      <NowCard
+        tone="chametz"
+        label={tr('ערב פסח', 'Erev Pesach')}
+        eyebrow={tr('ערב פסח', 'Erev Pesach')}
+        title={tr('זמני חמץ', 'Chametz deadlines')}
+        count={isToday ? (ate ? [tr('סוף ביעור חמץ', 'Burn chametz by'), chametz.burn.getTime() - t] : [tr('סוף אכילת חמץ', 'Stop eating chametz'), chametz.eat.getTime() - t]) : undefined}
+        cells={[
+          { label: tr('סוף אכילת חמץ', 'Stop eating chametz'), time: fmt.format(chametz.eat), sub: tr('הגר״א', 'GRA'), done: ate },
+          { label: tr('סוף ביעור חמץ', 'Burn chametz by'), time: fmt.format(chametz.burn), sub: tr('הגר״א', 'GRA') },
+        ]}
+      />
+    );
+  }
+  if (shab) {
+    const chagOnly = shab.isChag && !shab.isShabbat;
+    const kind = ykAhead ? tr('צום', 'Fast') : shab.isChag ? (shab.isShabbat ? tr('שבת וחג', 'Shabbat & Yom Tov') : tr('החג', 'Yom Tov')) : tr('שבת', 'Shabbat');
+    const candlesToday = daysBetween(selected, shab.candle.d) === 0;
+    const ends = ykAhead ? tr('סיום הצום', 'Fast ends') : chagOnly ? tr('צאת החג', 'Yom Tov ends') : tr('צאת השבת', 'Shabbat ends');
+    const cells: NowCell[] = [
+      { label: tr('הדלקת נרות', 'Candle lighting'), time: fmt.format(shab.candle.it.time!), sub: dayName(shab.candle.d), done: inShabbat, candle: true },
+      { label: ends, time: fmt.format(shab.havdalah.it.time!), sub: shab.havdalah.d.getDay() === 6 ? tr('מוצאי שבת', 'Saturday night') : dayName(shab.havdalah.d) },
+    ];
+    return (
+      <NowCard
+        tone="kodesh"
+        candles={inShabbat ? 'lit' : 'ready'}
+        label={shab.isChag ? tr('החג', 'Yom Tov') : tr('שבת', 'Shabbat')}
+        eyebrow={`${kind} · ${
+          inShabbat
+            ? tr('עכשיו', 'now')
+            : tr(`${ykAhead ? 'מתחיל' : chagOnly ? 'נכנס' : 'נכנסת'} ${candlesToday ? 'היום' : 'מחר'}`, `begins ${candlesToday ? 'today' : 'tomorrow'}`)
+        }`}
+        title={ykAhead ? tr('יום הכיפורים', 'Yom Kippur') : itemTitle(shab)}
+        count={isToday ? (inShabbat ? [ends, shab.havdalah.it.time!.getTime() - t] : [tr('הדלקת נרות', 'Candle lighting'), shab.candle.it.time!.getTime() - t]) : undefined}
+        cells={cells}
+      />
+    );
+  }
+  // another day: its date is above and its times are below, so there is nothing to count here
+  if (!next) return null;
   return (
-    <section
-      className={`hero ${shab ? 'is-shabbat' : ''}`}
-      aria-label={fast ? fastName : chametz ? tr('ערב פסח', 'Erev Pesach') : shab ? (shab.isChag ? tr('החג', 'Yom Tov') : tr('שבת', 'Shabbat')) : tr('הזמן הבא', 'Next zman')}
-    >
-      {/* the bookmark: sewn at the top edge, near the inline-end corner, as in a diary */}
-      <SilkRibbon className="silk-hero" width={18} length={46} segments={14} sub={4} strips={4} wind={1} scroll={1} motion delay={220} nudge={dateKey(selected)} />
-      {fast ? (
-        <div className="hero-shabbat">
-          <div className="eyebrow">
-            {tr('צום', 'Fast')}
-            {' · '}
-            {fastStarted ? tr('עכשיו', 'now') : tr(`מתחיל ${relWords(daysBetween(selected, fast.startDay))}`, `begins ${relWords(daysBetween(selected, fast.startDay))}`)}
-          </div>
-          <h2 className="hero-title">{fastName}</h2>
-          <div className="pair">
-            <div className={`pair-cell ${fastStarted ? 'done' : ''}`}>
-              <span className="pc-label">{tr('תחילת הצום', 'Fast begins')}</span>
-              <span className={`pc-time ${fastStarted ? '' : 'candle'}`}>{fmt.format(fast.start)}</span>
-              <span className="pc-sub">
-                {fast.candles ? `${tr('הדלקת נרות', 'Candle lighting')} ${fmt.format(fast.candles)}` : fast.major ? `${dayName(fast.startDay)} · ${tr('בשקיעה', 'at sunset')}` : `${dayName(fast.startDay)} · ${tr('עלות השחר', 'dawn')}`}
-              </span>
-            </div>
-            <div className="pair-cell">
-              <span className="pc-label">{tr('סיום הצום', 'Fast ends')}</span>
-              <span className={`pc-time ${fastStarted ? 'candle' : ''}`}>{fmt.format(fast.end)}</span>
-              <span className="pc-sub">{fast.endDay.getDay() === 6 ? tr('מוצאי שבת', 'Saturday night') : dayName(fast.endDay)}</span>
-            </div>
-          </div>
-          {isToday && (
-            <p className="hero-count">
-              {fastStarted ? `${tr('סיום הצום', 'Fast ends')} ${inTime(fast.end.getTime() - t)}` : `${tr('תחילת הצום', 'Fast begins')} ${inTime(fast.start.getTime() - t)}`}
-            </p>
-          )}
-        </div>
-      ) : chametz ? (
-        <div className="hero-shabbat">
-          <div className="eyebrow">{tr('ערב פסח', 'Erev Pesach')}</div>
-          <h2 className="hero-title">{tr('זמני חמץ', 'Chametz deadlines')}</h2>
-          <div className="pair">
-            <div className={`pair-cell ${isToday && t >= chametz.eat.getTime() ? 'done' : ''}`}>
-              <span className="pc-label">{tr('סוף אכילת חמץ', 'Stop eating chametz')}</span>
-              <span className={`pc-time ${isToday && t >= chametz.eat.getTime() ? '' : 'candle'}`}>{fmt.format(chametz.eat)}</span>
-              <span className="pc-sub">{tr('הגר״א', 'GRA')}</span>
-            </div>
-            <div className="pair-cell">
-              <span className="pc-label">{tr('סוף ביעור חמץ', 'Burn chametz by')}</span>
-              <span className={`pc-time ${isToday && t >= chametz.eat.getTime() ? 'candle' : ''}`}>{fmt.format(chametz.burn)}</span>
-              <span className="pc-sub">{tr('הגר״א', 'GRA')}</span>
-            </div>
-          </div>
-          {isToday && (
-            <p className="hero-count">
-              {t < chametz.eat.getTime()
-                ? `${tr('סוף אכילת חמץ', 'Stop eating chametz')} ${inTime(chametz.eat.getTime() - t)}`
-                : `${tr('סוף ביעור חמץ', 'Burn chametz by')} ${inTime(chametz.burn.getTime() - t)}`}
-            </p>
-          )}
-        </div>
-      ) : shab ? (
-        <div className="hero-shabbat">
-          <div className="eyebrow">
-            {ykAhead ? tr('צום', 'Fast') : shab.isChag ? (shab.isShabbat ? tr('שבת וחג', 'Shabbat & Yom Tov') : tr('החג', 'Yom Tov')) : tr('שבת', 'Shabbat')}
-            {' · '}
-            {inShabbat
-              ? tr('עכשיו', 'now')
-              : tr(
-                  `${ykAhead ? 'מתחיל' : shab.isChag && !shab.isShabbat ? 'נכנס' : 'נכנסת'} ${daysBetween(selected, shab.candle.d) === 0 ? 'היום' : 'מחר'}`,
-                  `begins ${daysBetween(selected, shab.candle.d) === 0 ? 'today' : 'tomorrow'}`,
-                )}
-          </div>
-          <h2 className="hero-title">{ykAhead ? tr('יום הכיפורים', 'Yom Kippur') : itemTitle(shab)}</h2>
-          <div className="pair">
-            <div className={`pair-cell ${inShabbat ? 'done' : ''}`}>
-              <span className="pc-label">{tr('הדלקת נרות', 'Candle lighting')}</span>
-              <span className="pc-time candle">{fmt.format(shab.candle.it.time!)}</span>
-              <span className="pc-sub">{dayName(shab.candle.d)}</span>
-            </div>
-            <div className="pair-cell">
-              <span className="pc-label">{ykAhead ? tr('סיום הצום', 'Fast ends') : shab.isChag && !shab.isShabbat ? tr('צאת החג', 'Yom Tov ends') : tr('צאת השבת', 'Shabbat ends')}</span>
-              <span className="pc-time">{fmt.format(shab.havdalah.it.time!)}</span>
-              <span className="pc-sub">{shab.havdalah.d.getDay() === 6 ? tr('מוצאי שבת', 'Saturday night') : dayName(shab.havdalah.d)}</span>
-            </div>
-          </div>
-          {isToday && (
-            <p className="hero-count">
-              {!inShabbat
-                ? `${tr('הדלקת נרות', 'Candle lighting')} ${inTime(shab.candle.it.time!.getTime() - t)}`
-                : `${ykAhead ? tr('סיום הצום', 'Fast ends') : shab.isChag && !shab.isShabbat ? tr('צאת החג', 'Yom Tov ends') : tr('צאת השבת', 'Shabbat ends')} ${inTime(shab.havdalah.it.time!.getTime() - t)}`}
-            </p>
-          )}
-        </div>
-      ) : next ? (
-        <div className="hero-next">
-          <div className="eyebrow">{next.tomorrow ? tr('הזמן הבא · מחר', 'Next zman · tomorrow') : tr('הזמן הבא', 'Next zman')}</div>
-          <div className="hn-row">
-            <h2 className="hero-title">
-              {next.name}
-              {next.hint && <small>{next.hint}</small>}
-            </h2>
-            <span className="hn-time">{fmt.format(next.time)}</span>
-          </div>
-          <p className="hero-count">{inTime(next.time.getTime() - t)}</p>
-        </div>
-      ) : (
-        <div className="hero-next">
-          <div className="eyebrow">{dayName(selected)}</div>
-          <h2 className="hero-title">{hebDateStr(new HDate(selected))}</h2>
-        </div>
-      )}
-
-      {/* the colours of the day are in the sky above; here just its two edges */}
-      <div className="sun-times">
-        <span>
-          {tr('זריחה', 'Sunrise')} <b>{fmt.format(roundTo(z.sunrise, 'round'))}</b>
-        </span>
-        <span>
-          {tr('שקיעה', 'Sunset')} <b>{fmt.format(roundTo(z.sunset, 'floor'))}</b>
-        </span>
-      </div>
-    </section>
+    <NowCard
+      tone="next"
+      label={tr('הזמן הבא', 'Next zman')}
+      eyebrow={next.tomorrow ? tr('הזמן הבא · מחר', 'Next zman · tomorrow') : tr('הזמן הבא', 'Next zman')}
+      title={next.name}
+      hint={next.hint}
+      time={fmt.format(next.time)}
+      count={['', next.time.getTime() - t]}
+    />
   );
 }
 
@@ -403,20 +371,15 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
   const mineById = new Map(mine.map((m) => [m.ev.id, m.ev]));
 
   return (
-    <section className="agenda" aria-label={tr('סדר היום', 'Schedule')}>
-      <header className="sec-head">
-        <h3>{tr('סדר היום', 'Schedule')}</h3>
-        <button className="text-btn" onClick={onAllZmanim}>
-          {tr('כל הזמנים', 'All zmanim')}
-        </button>
-      </header>
+    <V as="section" className="agenda" aria-label={tr('סדר היום', 'Schedule')}>
+      <SecHead end={<Button variant="ghost" size="sm" label={tr('כל הזמנים', 'All zmanim')} onClick={onAllZmanim} />}>{tr('סדר היום', 'Schedule')}</SecHead>
 
       {allDay.length > 0 && (
         <ul className="allday">
           {allDay.map((a) => (
             <li key={a.key} className={`ad-row k-${a.kind}`}>
               <i className="mk" />
-              <span className="ad-title">{a.title}</span>
+              <T className="ad-title">{a.title}</T>
             </li>
           ))}
         </ul>
@@ -426,12 +389,12 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
         {dayShown.map((d, i) => {
           const body = (
             <>
-              <span className="tl-time tl-allday">{i === 0 ? tr('כל היום', 'All day') : ''}</span>
+              <T className="tl-time tl-allday">{i === 0 ? tr('כל היום', 'All day') : ''}</T>
               <i className="tl-dot" style={d.phone ? { borderColor: d.color } : d.color ? { background: d.color, borderColor: d.color } : undefined} aria-hidden="true" />
-              <span className="tl-name">
+              <T className="tl-name">
                 {d.title}
                 {d.sub && <small>{d.sub}</small>}
-              </span>
+              </T>
             </>
           );
           return (
@@ -441,7 +404,7 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
                   {body}
                 </button>
               ) : (
-                <div className="tl-body">{body}</div>
+                <H className="tl-body">{body}</H>
               )}
             </li>
           );
@@ -449,9 +412,9 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
         {dayFold && (
           <li className="tl-row folded k-day">
             <button className="tl-body" onClick={() => setShowDay(true)}>
-              <span className="tl-time" />
+              <T className="tl-time">{''}</T>
               <i className="tl-dot" aria-hidden="true" />
-              <span className="tl-name">{tr(`עוד ${dayRows.length - 2} לכל היום`, `${dayRows.length - 2} more all-day`)}</span>
+              <T className="tl-name">{tr(`עוד ${dayRows.length - 2} לכל היום`, `${dayRows.length - 2} more all-day`)}</T>
               <Icon name="down" size={16} />
             </button>
           </li>
@@ -459,11 +422,11 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
         {fold && (
           <li className="tl-row folded">
             <button className="tl-body" onClick={() => setShowPast(true)}>
-              <span className="tl-time">{fmt.format(rows[0].time)}</span>
+              <T className="tl-time">{fmt.format(rows[0].time)}</T>
               <i className="tl-dot" aria-hidden="true" />
-              <span className="tl-name">
+              <T className="tl-name">
                 {tr(`${pastCount} זמנים שעברו`, `${pastCount} earlier zmanim`)}
-              </span>
+              </T>
               <Icon name="down" size={16} />
             </button>
           </li>
@@ -476,53 +439,53 @@ function Agenda({ selected, now, items, z, mine, settings, city, fmt, isToday, p
             <>
               <time className="tl-time">{fmt.format(r.time)}</time>
               <i className="tl-dot" style={r.kind === 'phone' ? { borderColor: r.color } : r.color ? { background: r.color, borderColor: r.color } : undefined} aria-hidden="true" />
-              <span className="tl-name">
+              <T className="tl-name">
                 {r.name}
                 {r.hint && <small>{r.hint}</small>}
-              </span>
+              </T>
               {r.zmanId && alerted[r.zmanId] !== undefined && (
-                <span className="tl-bell" aria-label={tr('יש התראה', 'Alert on')}>
-                  <Icon name="bell" size={16} />
-                </span>
+                <T className="tl-bell" aria-label={tr('יש התראה', 'Alert on')}>
+                  <Icon name="bell" size={18} />
+                </T>
               )}
             </>
           );
           return (
             <li key={r.key} className={`tl-row k-${r.kind} ${past ? 'past' : ''}`}>
               {i === nextIdx && (
-                <div className="now-line" aria-label={tr(`עכשיו ${fmt.format(now)}`, `Now ${fmt.format(now)}`)}>
-                  <span className="nl-time">{fmt.format(now)}</span>
+                <H className="now-line" aria-label={tr(`עכשיו ${fmt.format(now)}`, `Now ${fmt.format(now)}`)}>
+                  <T className="nl-time">{fmt.format(now)}</T>
                   <i />
-                  <span className="nl-text">
+                  <T className="nl-text">
                     {r.name.split(' — ')[0]} {inTime(r.time.getTime() - t)}
-                  </span>
-                </div>
+                  </T>
+                </H>
               )}
               {ev ? (
                 <button className="tl-body" onClick={() => onEditEvent(ev)}>
                   {body}
                 </button>
               ) : (
-                <div className="tl-body">{body}</div>
+                <H className="tl-body">{body}</H>
               )}
             </li>
           );
         })}
         {isToday && nextIdx === -1 && rows.length > 0 && (
           <li className="tl-row">
-            <div className="now-line">
-              <span className="nl-time">{fmt.format(now)}</span>
+            <H className="now-line">
+              <T className="nl-time">{fmt.format(now)}</T>
               <i />
-              <span className="nl-text">{tr('הזמנים של היום עברו', "Today's zmanim have passed")}</span>
-            </div>
+              <T className="nl-text">{tr('הזמנים של היום עברו', "Today's zmanim have passed")}</T>
+            </H>
           </li>
         )}
       </ol>
       <button className="add-row" onClick={onAddEvent}>
         <Icon name="plus" size={18} />
-        <span>{tr('הוספת אירוע ביום הזה', 'Add an event on this day')}</span>
+        <T>{tr('הוספת אירוע ביום הזה', 'Add an event on this day')}</T>
       </button>
-    </section>
+    </V>
   );
 }
 
@@ -533,45 +496,43 @@ function Notes({ date, il, jerusalem, items, showLearning, hillulot }: { date: D
   const omer = items.find((i) => i.kind === 'omer');
   const learning = showLearning ? items.filter((i) => i.kind === 'learning') : [];
   return (
-    <section className="notes" aria-label={tr('בתפילה ובלימוד', 'Prayer and learning')}>
-      <header className="sec-head">
-        <h3>{learning.length ? tr('בתפילה ובלימוד', 'Prayer & learning') : tr('בתפילה', 'Prayer')}</h3>
-      </header>
+    <V as="section" className="notes" aria-label={tr('בתפילה ובלימוד', 'Prayer and learning')}>
+      <SecHead>{learning.length ? tr('בתפילה ובלימוד', 'Prayer & learning') : tr('בתפילה', 'Prayer')}</SecHead>
       <dl className="facts">
-        <div>
+        <V>
           <dt>{tr('בתפילה', 'Prayer')}</dt>
           <dd>
             {notes.map((n) => (
-              <span key={n}>{n}</span>
+              <T key={n}>{n}</T>
             ))}
           </dd>
-        </div>
+        </V>
         {omer && (
-          <div>
+          <V>
             <dt>{tr('ספירת העומר', 'Omer count')}</dt>
             <dd>{itemTitle(omer)}</dd>
-          </div>
+          </V>
         )}
         {hillulot.length > 0 && (
-          <div className="f-hillula">
+          <V className="f-hillula">
             <dt>{tr('יום הילולא', 'Yahrzeit')}</dt>
             <dd>
               {hillulot.map((h) => (
-                <span key={h.id} className="hl">
+                <T key={h.id} className="hl">
                   {hillulaName(h)}
                   <small>{hillulaLine(h)}</small>
-                </span>
+                </T>
               ))}
             </dd>
-          </div>
+          </V>
         )}
         {learning.map((x, i) => (
-          <div key={i}>
+          <V key={i}>
             <dt>{learningLabel(x)}</dt>
             <dd>{itemTitle(x)}</dd>
-          </div>
+          </V>
         ))}
       </dl>
-    </section>
+    </V>
   );
 }

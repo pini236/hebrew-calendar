@@ -11,7 +11,10 @@ import { tr } from '../../lib/i18n';
 import { canPinOmerWidget, isNative, notificationPermission, pinOmerWidget } from '../../lib/native';
 import { dayNumber, firstEve, omerCells, omerNow, omerPrefs, type OmerPrefs } from '../../lib/seasons/omer';
 import { omerWidgetModel, widgetOmer, type WidgetData } from '../../lib/widget';
+import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
 import { Screen } from '../Screen';
+import { T, Toggle, V } from '../ui';
 import { useOmerState } from './OmerCard';
 import { OmerField } from './OmerField';
 import { NusachPicker } from './OmerSheets';
@@ -63,65 +66,57 @@ export default function OmerIntro({ now, city, settings, onSettings, onClose }: 
 
   return (
     <Screen title={tr('ספירת העומר', 'Sefirat HaOmer')} onClose={onClose}>
-      <div className="oi">
-        <div className="oi-hero">
-          <OmerField cells={cells} current={inSeason ? m.n : 1} week={inSeason ? Math.floor((m.n - 1) / 7) + 1 : 0} size="large" />
-          <h1 className="oi-title">{tr('49 ימים עד שבועות', '49 days to Shavuot')}</h1>
+      <V className="oi">
+        <V className="oi-hero">
+          <OmerField cells={cells} current={inSeason ? m.n : 1} week={inSeason ? Math.floor((m.n - 1) / 7) + 1 : 0} year={year} size="large" />
+          <Heading level={3} className="oi-title">{tr('49 ימים עד שבועות', '49 days to Shavuot')}</Heading>
           <p className="oi-lead">
             {tr('מליל שני של פסח, בכל ערב בצאת הכוכבים, סופרים עוד יום', 'From the second night of Pesach, each evening at nightfall, one more day is counted')}
           </p>
-        </div>
+        </V>
 
-        <div className="plain oi-facts">
-          <div className="oi-when">
-            <span>
+        <V className="plain oi-facts">
+          <V className="oi-when">
+            <T>
               <small>{when.label}</small>
               <b>{when.value}</b>
-            </span>
-            <span className="oi-time">
+            </T>
+            <T className="oi-time">
               <small>{when.timeLabel}</small>
               <b>{when.time}</b>
-            </span>
-          </div>
+            </T>
+          </V>
           {native && (
-            <label className="toggle">
-              <span>{tr('תזכורת בכל ערב', 'A reminder every evening')}</span>
-              <input
-                type="checkbox"
-                checked={prefs.remind}
-                onChange={(e) => {
-                  set({ remind: e.target.checked });
-                  if (e.target.checked && isNative()) notificationPermission(true).catch(() => {});
-                }}
-              />
-              <i />
-            </label>
+            <Toggle
+              id="oi-remind"
+              label={tr('תזכורת בכל ערב', 'A reminder every evening')}
+              checked={prefs.remind}
+              onChange={(on) => {
+                set({ remind: on });
+                if (on && isNative()) notificationPermission(true).catch(() => {});
+              }}
+            />
           )}
-          <div className="oi-nusach">
-            <span>{tr('נוסח', 'Nusach')}</span>
+          <V className="oi-nusach">
+            <T>{tr('נוסח', 'Nusach')}</T>
             <NusachPicker value={prefs.nusach} onChange={(nusach) => set({ nusach })} />
-          </div>
-        </div>
+          </V>
+        </V>
 
         {plat !== 'ios' && wm && (
-          <section className="oi-widget" aria-label={tr('ווידג׳ט למסך הבית', 'Home-screen widget')}>
-            <h2 className="group-label">{tr('על מסך הבית', 'On your home screen')}</h2>
-            <div className="oi-plate">
+          <V as="section" className="oi-widget" aria-label={tr('ווידג׳ט למסך הבית', 'Home-screen widget')}>
+            <Heading level={3} className="group-label">{tr('על מסך הבית', 'On your home screen')}</Heading>
+            <V className="oi-plate">
               <OmerWidgetMock m={wm} size="m" theme={dark ? 'dark' : 'light'} />
-            </div>
+            </V>
             {plat === 'android' ? (
               canPin ? (
                 <>
-                  <button
-                    className="primary oi-pin"
-                    onClick={() =>
+                  <Button variant="primary" size="lg" label={tr('הוספה למסך הבית', 'Add to home screen')} onClick={() =>
                       pinOmerWidget().then((ok) => {
                         setPinned(ok);
                       })
-                    }
-                  >
-                    {tr('הוספה למסך הבית', 'Add to home screen')}
-                  </button>
+                    } />
                   {pinned !== null && (
                     <p className="fine oi-note">
                       {pinned ? tr('אשרו במסך הבית שנפתח', 'Confirm on the home screen') : tr('המסך הזה לא מאפשר הוספה מהאפליקציה. לחיצה ארוכה על מסך הבית ← ווידג׳טים ← לוח עברי לועזי', "This launcher can't add it from the app. Long-press the home screen → Widgets → Luach")}
@@ -134,9 +129,9 @@ export default function OmerIntro({ now, city, settings, onSettings, onClose }: 
             ) : (
               <p className="fine oi-note">{tr('הווידג׳ט נמצא באפליקציה לאנדרואיד', 'The widget comes with the Android app')}</p>
             )}
-          </section>
+          </V>
         )}
-      </div>
+      </V>
     </Screen>
   );
 }

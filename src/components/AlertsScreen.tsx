@@ -6,7 +6,9 @@ import type { City } from '../lib/cities';
 import type { MyEvent, Settings } from '../lib/store';
 import { isNative, notificationPermission } from '../lib/native';
 import { Screen } from './Screen';
+import { Button } from '@astryxdesign/core/Button';
 import { Icon } from './Icon';
+import { H, SecHead, T, Toggle, V } from './ui';
 import { tr } from '../lib/i18n';
 
 interface Props {
@@ -89,10 +91,10 @@ export function AlertsScreen({ city, settings, myEvents, onChange, onFriday, onC
   return (
     <Screen title={tr('התראות', 'Alerts')} onClose={onClose}>
       {!native && (
-        <div className="notice" role="note">
+        <V className="notice" role="note">
           <Icon name="bell" size={20} />
-          <div>{tr('ההתראות פועלות באפליקציה לאנדרואיד ולאייפון', 'Alerts work in the Android and iPhone app')}</div>
-        </div>
+          <V>{tr('ההתראות פועלות באפליקציה לאנדרואיד ולאייפון', 'Alerts work in the Android and iPhone app')}</V>
+        </V>
       )}
       {msg && (
         <p className="fine warn" role="alert">
@@ -100,23 +102,21 @@ export function AlertsScreen({ city, settings, myEvents, onChange, onFriday, onC
         </p>
       )}
 
-      <section className="set-sec">
-        <h3>{tr('שבת, חג וצום', 'Shabbat, holidays & fasts')}</h3>
-        <div className="field">
-          <span>
+      <V as="section" className="set-sec">
+        <SecHead>{tr('שבת, חג וצום', 'Shabbat, holidays & fasts')}</SecHead>
+        <V className="field">
+          <T>
             {tr('התראה בכל יום שישי', 'Every Friday alert')}
             {native && <small className="sub">{settings.nativeAlerts ? settings.alertTime : tr('כבויה', 'Off')}</small>}
-          </span>
-          <button className="ghost-btn" onClick={onFriday}>
-            <Icon name="candle" size={16} /> {tr('הגדרה', 'Set up')}
-          </button>
-        </div>
+          </T>
+          <Button icon={<Icon name="candle" size={18} />} label={tr('הגדרה', 'Set up')} onClick={onFriday} />
+        </V>
         <fieldset className="plain" disabled={!native}>
-          <div className="za-row">
-            <Switch
+          <V className="za-row">
+            <Toggle
               id="al-candle"
               label={tr('תזכורת להדלקת נרות', 'Candle lighting reminder')}
-              on={settings.candleAlert}
+              checked={settings.candleAlert}
               onChange={(v) => (v ? enable(() => set({ candleAlert: true })) : set({ candleAlert: false }))}
             />
             <select
@@ -132,34 +132,35 @@ export function AlertsScreen({ city, settings, myEvents, onChange, onFriday, onC
                 </option>
               ))}
             </select>
-          </div>
-          <Switch
+          </V>
+          <Toggle
             id="al-havdalah"
             label={tr('צאת השבת והחג', 'End of Shabbat & Yom Tov')}
-            on={settings.havdalahAlert}
+            checked={settings.havdalahAlert}
             onChange={(v) => (v ? enable(() => set({ havdalahAlert: true })) : set({ havdalahAlert: false }))}
           />
-          <Switch
+          <Toggle
             id="al-fast"
             label={tr('תחילת הצום וסיומו', 'Start and end of fasts')}
-            on={settings.fastAlerts}
+            checked={settings.fastAlerts}
             onChange={(v) => (v ? enable(() => set({ fastAlerts: true })) : set({ fastAlerts: false }))}
           />
         </fieldset>
-      </section>
+      </V>
 
-      <section className="set-sec">
-        <h3>{tr('תפילין', 'Tefillin')}</h3>
+      <V as="section" className="set-sec">
+        <SecHead>{tr('תפילין', 'Tefillin')}</SecHead>
+        <TefillinTimes from={zt('misheyakir')} sunrise={zt('sunrise')} until={zt('shma')} />
         <fieldset className="plain" disabled={!native}>
-          <Switch
+          <Toggle
             id="al-tefillin"
             label={tr('תזכורת להנחת תפילין', 'Tefillin reminder')}
-            hint={tr('רק בימים שמניחים, לא בשבת ובחג', 'Only on days tefillin are worn, not on Shabbat or Yom Tov')}
-            on={tef}
+            sub={tr('רק בימים שמניחים, לא בשבת ובחג', 'Only on days tefillin are worn, not on Shabbat or Yom Tov')}
+            checked={tef}
             onChange={(v) => (v ? enable(() => set({ tefillinAlert: true })) : set({ tefillinAlert: false }))}
           />
           <label className="field" htmlFor="al-tefillin-at">
-            <span>{tr('מתי', 'When')}</span>
+            <T>{tr('מתי', 'When')}</T>
             <select id="al-tefillin-at" value={settings.tefillinAt} disabled={!tef} onChange={(e) => set({ tefillinAt: e.target.value as Settings['tefillinAt'] })}>
               <option value="misheyakir">{tr(`במשיכיר · ${zt('misheyakir')}`, `At Misheyakir · ${zt('misheyakir')}`)}</option>
               <option value="sunrise">{tr(`בהנץ החמה · ${zt('sunrise')}`, `At sunrise · ${zt('sunrise')}`)}</option>
@@ -168,20 +169,20 @@ export function AlertsScreen({ city, settings, myEvents, onChange, onFriday, onC
           </label>
           {settings.tefillinAt === 'fixed' && (
             <label className="field" htmlFor="al-tefillin-time">
-              <span>{tr('שעה', 'Time')}</span>
+              <T>{tr('שעה', 'Time')}</T>
               <input id="al-tefillin-time" type="time" value={settings.tefillinTime} disabled={!tef} onChange={(e) => e.target.value && set({ tefillinTime: e.target.value })} />
             </label>
           )}
-          <Switch
+          <Toggle
             id="al-tefillin-follow"
             label={tr('תזכורת נוספת לפני סוף זמן ק״ש', 'Second reminder before the latest Shema')}
-            hint={tr(`${TEFILLIN_FOLLOW_MINS} דק׳ לפני, אם לא לחצת "הנחתי"`, `${TEFILLIN_FOLLOW_MINS} min before, unless you tapped "Done"`)}
-            on={tef && settings.tefillinFollowUp}
+            sub={tr(`${TEFILLIN_FOLLOW_MINS} דק׳ לפני, אם לא לחצת "הנחתי"`, `${TEFILLIN_FOLLOW_MINS} min before, unless you tapped "Done"`)}
+            checked={tef && settings.tefillinFollowUp}
             disabled={!tef}
             onChange={(v) => set({ tefillinFollowUp: v })}
           />
           <label className="field" htmlFor="al-tefillin-chm">
-            <span>{tr('בחול המועד', 'On Chol HaMoed')}</span>
+            <T>{tr('בחול המועד', 'On Chol HaMoed')}</T>
             <select
               id="al-tefillin-chm"
               value={tefillinOnCholHamoed(settings, city) ? 'on' : 'off'}
@@ -193,22 +194,22 @@ export function AlertsScreen({ city, settings, myEvents, onChange, onFriday, onC
             </select>
           </label>
         </fieldset>
-      </section>
+      </V>
 
-      <section className="set-sec">
-        <h3>{tr('זמני היום', 'Zmanim')}</h3>
+      <V as="section" className="set-sec">
+        <SecHead>{tr('זמני היום', 'Zmanim')}</SecHead>
         <fieldset className="plain" disabled={!native}>
           {ZMAN_ALERTS.map((z) => {
             const mins = settings.zmanAlerts[z.id];
             const on = mins !== undefined;
             const row = todayRows.find((r) => r.id === z.id);
             return (
-              <div className="za-row" key={z.id}>
-                <Switch
+              <V className="za-row" key={z.id}>
+                <Toggle
                   id={`al-z-${z.id}`}
                   label={z.label}
-                  hint={row ? fmt.format(roundTo(row.time, row.round)) : '—'}
-                  on={on}
+                  sub={row ? fmt.format(roundTo(row.time, row.round)) : '—'}
+                  checked={on}
                   onChange={(v) => (v ? enable(() => setZman(z.id, 15)) : setZman(z.id, null))}
                 />
                 <select id={`al-zm-${z.id}`} aria-label={tr(`כמה זמן לפני ${z.label}`, `How long before ${z.label}`)} value={mins ?? 15} disabled={!on} onChange={(e) => setZman(z.id, +e.target.value)}>
@@ -218,16 +219,16 @@ export function AlertsScreen({ city, settings, myEvents, onChange, onFriday, onC
                     </option>
                   ))}
                 </select>
-              </div>
+              </V>
             );
           })}
         </fieldset>
-      </section>
+      </V>
 
-      <section className="set-sec">
-        <h3>{native ? tr('ההתראות הקרובות', 'Upcoming alerts') : tr('כך זה ייראה באפליקציה', 'How it looks in the app')}</h3>
+      <V as="section" className="set-sec">
+        <SecHead>{native ? tr('ההתראות הקרובות', 'Upcoming alerts') : tr('כך זה ייראה באפליקציה', 'How it looks in the app')}</SecHead>
         <Preview list={sample.slice(0, 4)} fmt={timeFmt(Intl.DateTimeFormat().resolvedOptions().timeZone)} />
-      </section>
+      </V>
     </Screen>
   );
 }
@@ -235,35 +236,47 @@ export function AlertsScreen({ city, settings, myEvents, onChange, onFriday, onC
 function Preview({ list, fmt }: { list: PlannedNotification[]; fmt: Intl.DateTimeFormat }) {
   if (!list.length) return <p className="empty">{tr('עוד לא נבחרה אף התראה.', 'No alerts chosen yet.')}</p>;
   return (
-    <div className="alert-preview" aria-label={tr('דוגמה להתראות הקרובות', 'Preview of upcoming alerts')}>
+    <V className="alert-preview" aria-label={tr('דוגמה להתראות הקרובות', 'Preview of upcoming alerts')}>
       {list.map((n) => (
-        <div className="notif" key={n.id}>
-          <div className="notif-head">
-            <span className="notif-app">
+        <V className="notif" key={n.id}>
+          <H className="notif-head" justify="between" gap={2}>
+            <T className="notif-app">
               <Icon name={n.channel === 'zmanim' || n.channel === 'tefillin' ? 'bell' : n.channel === 'reminders' ? 'today' : 'candle'} size={14} /> {APP_NAME}
-            </span>
-            <span>
+            </T>
+            <T>
               {tr('יום ', '')}
               {WEEKDAYS_SHORT[n.at.getDay()]} · {fmt.format(n.at)}
-            </span>
-          </div>
-          <div className="notif-body">{n.title}</div>
-          <div className="notif-text">{n.body}</div>
-        </div>
+            </T>
+          </H>
+          <V className="notif-body">{n.title}</V>
+          <V className="notif-text">{n.body}</V>
+        </V>
       ))}
-    </div>
+    </V>
   );
 }
 
-function Switch({ id, label, hint, on, disabled, onChange }: { id: string; label: string; hint?: string; on: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
+/** The morning hours for tefillin today: from misheyakir, through sunrise, to the latest Shema */
+function TefillinTimes({ from, sunrise, until }: { from: string; sunrise: string; until: string }) {
   return (
-    <label className="toggle" htmlFor={id}>
-      <span>
-        {label}
-        {hint && <small className="sub">{hint}</small>}
-      </span>
-      <input id={id} type="checkbox" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
-      <i aria-hidden="true" />
-    </label>
+    <H className="tef" align="center" gap={4}>
+      <svg className="tef-box" viewBox="0 0 72 64" aria-hidden="true">
+        <path d="M18 6h36v36H18z" />
+        <path d="M6 44h60v8H6z" />
+        <path className="tef-strap" d="M6 48H0M66 48h6M30 8v32M42 8v32" />
+      </svg>
+      <H className="tef-times">
+        {[
+          [tr('משיכיר', 'Misheyakir'), from],
+          [tr('הנץ', 'Sunrise'), sunrise],
+          [tr('סוף ק״ש', 'Latest Shema'), until],
+        ].map(([n, v]) => (
+          <T key={n}>
+            <small>{n}</small>
+            <b className="num">{v}</b>
+          </T>
+        ))}
+      </H>
+    </H>
   );
 }

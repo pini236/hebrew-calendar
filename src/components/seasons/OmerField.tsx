@@ -1,27 +1,29 @@
 /**
- * The 49 days of the Omer as a 7×7 field: a row for each week, a square for each day (day 1 at the
- * start of the first row). Counted days are filled in the diary's green, a day missed after the
- * user began marking keeps a small dot, the days that went by unmarked are a quiet fill, and the day
- * of now carries the saffron ribbon: the app's mark for "this one". The row of its week sits on a
- * band, since the week is the second half of the day's sefira (הוד שבהוד: the day's Hod in the week of Hod).
+ * The 49 days of the Omer as moons: a row for each week, a moon for each day at its real phase, from the full moon of
+ * Pesach round to the young moon of Sivan (day 1 at the start of the first row). A counted day's moon turns gold; one
+ * counted by day is gold only at its rim; a day missed after the user began marking keeps a small dot; days that went
+ * by unmarked stay pale; the day of now is ringed in shani, the app's mark for "now", in every screen.
  */
-import type { CSSProperties } from 'react';
+import { useMemo } from 'react';
 import { tr } from '../../lib/i18n';
 import type { Cell } from '../../lib/seasons/omer';
-import { SilkRibbon } from '../SilkRibbon';
+import { HDate, months } from '@hebcal/core';
+import { moonAngle } from '../../lib/moon';
+import { MoonPhase } from '../Moon';
+import { V } from '../ui';
 
 export interface OmerFieldProps {
   cells: Cell[];
-  /** the day the ribbon marks (1–49), 0 for none */
+  /** the day of now (1–49), 0 for none */
   current: number;
   /** the week on the band (1–7), 0 for none */
   week: number;
   /** a past day tapped: mark it counted, or take the mark back */
   onCell?: (n: number) => void;
-  /** a value whose change makes the ribbon settle again (a count just made) */
-  nudge?: string | number;
-  /** the ribbon moves (the card) or hangs still (previews) */
-  live?: boolean;
+  /** the Hebrew year, for the moons */
+  year: number;
+  /** when the last count was made: its moon turns gold as you watch */
+  nudge?: number;
   size?: 'card' | 'large';
   className?: string;
 }
@@ -36,36 +38,35 @@ const LABEL: Record<Cell, () => string> = {
   future: () => tr('עוד לא הגיע', 'still ahead'),
 };
 
-export function OmerField({ cells, current, week, onCell, nudge, live = true, size = 'card', className }: OmerFieldProps) {
+export function OmerField({ cells, current, week, year, onCell, nudge = 0, size = 'card', className }: OmerFieldProps) {
+  const moons = useMemo(() => {
+    const first = new HDate(16, months.NISAN, year).greg();
+    return Array.from({ length: 49 }, (_, i) => moonAngle(new Date(first.getFullYear(), first.getMonth(), first.getDate() + i, 12)));
+  }, [year]);
   const rows = Array.from({ length: 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
   return (
-    <div className={`om-field om-${size} ${className ?? ''}`} role="group" aria-label={tr('49 ימי הספירה', 'The 49 days of the count')}>
+    <V className={`om-field om-${size} ${className ?? ''}`} role="group" aria-label={tr('49 ימי הספירה', 'The 49 days of the count')}>
       {rows.map((row, w) => (
-        <div key={w} className={`om-row ${week === w + 1 ? 'wk' : ''}`}>
+        <V key={w} className={`om-row ${week === w + 1 ? 'wk' : ''}`}>
           {row.map((c, i) => {
             const n = w * 7 + i + 1;
             const here = n === current;
             const tappable = !!onCell && c !== 'future' && c !== 'due';
-            const cls = `om-cell c-${c} ${here ? 'here' : ''}`;
+            const cls = `om-cell c-${c} ${here ? 'here' : ''} ${here && nudge ? 'just' : ''}`;
             const label = `${tr('יום', 'Day')} ${n}, ${LABEL[c]()}`;
-            const inner = (
-              <>
-                <i className="om-fill" aria-hidden="true" />
-                {here && <SilkRibbon className="silk-omer" width={size === 'large' ? 12 : 9} length={size === 'large' ? 22 : 16} segments={7} sub={3} strips={2} sheen={0.7} wind={live ? 0.5 : 0} scroll={live ? 0.6 : 0} drop={live} delay={420} nudge={nudge} />}
-              </>
-            );
+            const inner = <MoonPhase angle={moons[n - 1]} />;
             return tappable ? (
-              <button key={n} type="button" className={cls} style={{ '--i': n } as CSSProperties} aria-label={label} aria-pressed={c === 'counted' || c === 'byDay'} onClick={() => onCell!(n)}>
+              <button key={n} type="button" className={cls} aria-label={label} aria-pressed={c === 'counted' || c === 'byDay'} onClick={() => onCell!(n)}>
                 {inner}
               </button>
             ) : (
-              <span key={n} className={cls} style={{ '--i': n } as CSSProperties} role="img" aria-label={label}>
+              <i key={n} className={cls} role="img" aria-label={label}>
                 {inner}
-              </span>
+              </i>
             );
           })}
-        </div>
+        </V>
       ))}
-    </div>
+    </V>
   );
 }

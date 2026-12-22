@@ -9,6 +9,7 @@ import { activeSeasons, type SeasonId } from '../../lib/seasons';
 import type { City } from '../../lib/cities';
 import type { Settings } from '../../lib/store';
 import type { zmanim } from '../../lib/cal';
+import { V } from '../ui';
 
 export interface SeasonCardProps {
   /** the day shown on היום (noon-pinned) */
@@ -37,7 +38,7 @@ export function SeasonCards(p: Omit<SeasonCardProps, 'setPrefs'> & { onSettings:
   const list = activeSeasons(p.day, p.city, p.settings).filter((s) => SEASON_CARDS[s.id]);
   if (!list.length) return null;
   return (
-    <div className="season-cards">
+    <V className="season-cards">
       {list.map((s) => {
         const Card = SEASON_CARDS[s.id]!;
         const setPrefs = (patch: Record<string, unknown>) =>
@@ -48,7 +49,7 @@ export function SeasonCards(p: Omit<SeasonCardProps, 'setPrefs'> & { onSettings:
           </Suspense>
         );
       })}
-    </div>
+    </V>
   );
 }
 

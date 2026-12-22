@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react';
 import type { City } from '../lib/cities';
 import type { MyEvent, Settings } from '../lib/store';
+import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
 import { BrandMark, Icon } from './Icon';
+import { LinkRow, Seg, T, Toggle, V } from './ui';
 import { APP_NAME } from '../lib/brand';
 import { isNative, shareTextFile } from '../lib/native';
 import { isHe, plural, tr } from '../lib/i18n';
@@ -69,53 +72,41 @@ export function SettingsTab({ settings, city, myEvents, onChange, onImport, onNo
   };
 
   return (
-    <div className="tab settings-tab">
-      <header className="tab-head">
-        <h1 className="tab-title">{tr('הגדרות', 'Settings')}</h1>
-      </header>
+    <V className="tab settings-tab">
+      <Heading level={1} className="tab-title">
+        {tr('הגדרות', 'Settings')}
+      </Heading>
 
-      <div className="settings-cols">
-        <div>
-          <section className="set-group" aria-labelledby="sg-place">
-            <h3 className="group-label" id="sg-place">{tr('מיקום', 'Location')}</h3>
-            <ul className="list card-list">
-              <li>
-                <button className="link-row" onClick={onLocation}>
-                  <Icon name={city.id === 'gps' ? 'locate' : 'pin'} size={18} />
-                  <span>{city.name}</span>
-                  <Icon name="next" size={16} />
-                </button>
-              </li>
-            </ul>
-          </section>
+      <V className="settings-cols">
+        <V>
+          <V as="section" className="set-group" aria-labelledby="sg-place">
+            <Heading level={3} className="group-label" id="sg-place">
+              {tr('מיקום', 'Location')}
+            </Heading>
+            <V className="card-list">
+              <LinkRow icon={city.id === 'gps' ? 'locate' : 'pin'} label={city.name} onClick={onLocation} />
+            </V>
+          </V>
 
-          <section className="set-group" aria-labelledby="sg-alerts">
-            <h3 className="group-label" id="sg-alerts">{tr('התראות', 'Alerts')}</h3>
-            <ul className="list card-list">
-              <li>
-                <button className="link-row" onClick={onAlerts}>
-                  <Icon name="bell" size={18} />
-                  <span>{tr('התראות', 'Alerts')}</span>
-                  <Icon name="next" size={16} />
-                </button>
-              </li>
-              <li>
-                <button className="link-row" onClick={onNotify}>
-                  <Icon name="candle" size={18} />
-                  <span>{tr('התראה בכל יום שישי', 'Every Friday alert')}</span>
-                  <Icon name="next" size={16} />
-                </button>
-              </li>
-            </ul>
-          </section>
+          <V as="section" className="set-group" aria-labelledby="sg-alerts">
+            <Heading level={3} className="group-label" id="sg-alerts">
+              {tr('התראות', 'Alerts')}
+            </Heading>
+            <V className="card-list">
+              <LinkRow icon="bell" label={tr('התראות', 'Alerts')} onClick={onAlerts} />
+              <LinkRow icon="candle" label={tr('התראה בכל יום שישי', 'Every Friday alert')} onClick={onNotify} />
+            </V>
+          </V>
 
           {calendarAvailable() && <CalendarSync settings={settings} onUpdate={onChange} />}
 
-          <section className="set-group" aria-labelledby="sg-shabbat">
-            <h3 className="group-label" id="sg-shabbat">{tr('שבת וחג', 'Shabbat & holidays')}</h3>
-            <div className="card-list form-list">
+          <V as="section" className="set-group" aria-labelledby="sg-shabbat">
+            <Heading level={3} className="group-label" id="sg-shabbat">
+              {tr('שבת וחג', 'Shabbat & holidays')}
+            </Heading>
+            <V className="card-list form-list">
               <label className="field">
-                <span>{tr('הדלקת נרות', 'Candle lighting')}</span>
+                <T>{tr('הדלקת נרות', 'Candle lighting')}</T>
                 <select id="set-candle" value={settings.candleMins ?? ''} onChange={(e) => set({ candleMins: e.target.value === '' ? null : +e.target.value })}>
                   <option value="">{tr(`מנהג העיר (${city.candle} דק׳)`, `Local (${city.candle} min)`)}</option>
                   {[15, 18, 20, 22, 24, 30, 40].map((m) => (
@@ -126,7 +117,7 @@ export function SettingsTab({ settings, city, myEvents, onChange, onImport, onNo
                 </select>
               </label>
               <label className="field">
-                <span>{tr('צאת שבת', 'End of Shabbat')}</span>
+                <T>{tr('צאת שבת', 'End of Shabbat')}</T>
                 <select id="set-havdalah" value={settings.havdalah} onChange={(e) => set({ havdalah: e.target.value as Settings['havdalah'] })}>
                   <option value="deg8.5">{tr('צאת הכוכבים (8.5°)', 'Nightfall (8.5°)')}</option>
                   <option value="min42">{tr('42 דקות אחרי השקיעה', '42 min after sunset')}</option>
@@ -134,124 +125,80 @@ export function SettingsTab({ settings, city, myEvents, onChange, onImport, onNo
                   <option value="min72">{tr('רבנו תם (72 דקות)', 'Rabbeinu Tam (72 min)')}</option>
                 </select>
               </label>
-            </div>
-          </section>
+            </V>
+          </V>
 
-          <section className="set-group" aria-labelledby="sg-cal">
-            <h3 className="group-label" id="sg-cal">{tr('לוח וזמנים', 'Calendar & zmanim')}</h3>
-            <div className="card-list form-list">
+          <V as="section" className="set-group" aria-labelledby="sg-cal">
+            <Heading level={3} className="group-label" id="sg-cal">
+              {tr('לוח וזמנים', 'Calendar & zmanim')}
+            </Heading>
+            <V className="card-list form-list">
               <Toggle
                 id="set-elev"
                 label={tr('זריחה ושקיעה לפי גובה המקום', 'Sunrise and sunset by elevation')}
-                on={settings.useElevation} onChange={(v) => set({ useElevation: v })} />
+                checked={settings.useElevation} onChange={(v) => set({ useElevation: v })} />
               <Toggle
                 id="set-learn"
                 label={tr('לימוד יומי', 'Daily learning')}
-                on={settings.showLearning} onChange={(v) => set({ showLearning: v })} />
-              <Toggle id="set-modern" label={tr('ימי זיכרון ומועדים ממלכתיים', 'Israeli national days')} on={settings.showModern} onChange={(v) => set({ showModern: v })} />
+                checked={settings.showLearning} onChange={(v) => set({ showLearning: v })} />
+              <Toggle id="set-modern" label={tr('ימי זיכרון ומועדים ממלכתיים', 'Israeli national days')} checked={settings.showModern} onChange={(v) => set({ showModern: v })} />
               <Toggle
                 id="set-hillulot"
                 label={tr('ימי הילולא', 'Yahrzeits of tzaddikim')}
                 sub={tr('של צדיקים וגדולי ישראל, ביום שבו הם חלים', 'Of tzaddikim and great rabbis, on the day')}
-                on={settings.hillulot} onChange={(v) => set({ hillulot: v })} />
+                checked={settings.hillulot} onChange={(v) => set({ hillulot: v })} />
               {settings.hillulot && (
-                <div className="field stack">
-                  <span id="lbl-hillulot">{tr('של אילו עדות', 'Which communities')}</span>
-                  <div className="seg" role="group" aria-labelledby="lbl-hillulot">
-                    {(
-                      [
-                        ['all', tr('כל העדות', 'All')],
+                <V className="field stack">
+                  <T>{tr('של אילו עדות', 'Which communities')}</T>
+                <Seg label={tr('של אילו עדות', 'Which communities')} value={settings.hillulotFilter} onChange={(k) => set({ hillulotFilter: k })} options={[['all', tr('כל העדות', 'All')],
                         ['sephardi', tr('ספרדים', 'Sephardi')],
                         ['ashkenazi', tr('אשכנזים', 'Ashkenazi')],
-                        ['chassidut', tr('חסידות', 'Chassidic')],
-                      ] as const
-                    ).map(([k, l]) => (
-                      <button key={k} className={settings.hillulotFilter === k ? 'on' : ''} aria-pressed={settings.hillulotFilter === k} onClick={() => set({ hillulotFilter: k })}>
-                        {l}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                        ['chassidut', tr('חסידות', 'Chassidic')],]} />
+                </V>
               )}
-            </div>
-          </section>
-        </div>
+            </V>
+          </V>
+        </V>
 
-        <div>
-          <section className="set-group" aria-labelledby="sg-look">
-            <h3 className="group-label" id="sg-look">{tr('תצוגה וקריאות', 'Display & readability')}</h3>
-            <div className="card-list form-list">
-              <div className="field stack">
-                <span id="lbl-text-size">{tr('גודל טקסט', 'Text size')}</span>
-                <div className="seg" role="group" aria-labelledby="lbl-text-size">
-                  {(
-                    [
-                      ['normal', tr('רגיל', 'Normal')],
+        <V>
+          <V as="section" className="set-group" aria-labelledby="sg-look">
+            <Heading level={3} className="group-label" id="sg-look">
+              {tr('תצוגה וקריאות', 'Display & readability')}
+            </Heading>
+            <V className="card-list form-list">
+              <V className="field stack">
+                <T>{tr('גודל טקסט', 'Text size')}</T>
+                <Seg label={tr('גודל טקסט', 'Text size')} value={settings.textSize} onChange={(k) => set({ textSize: k })} options={[['normal', tr('רגיל', 'Normal')],
                       ['large', tr('גדול', 'Large')],
-                      ['xlarge', tr('גדול מאוד', 'Extra large')],
-                    ] as const
-                  ).map(([k, l]) => (
-                    <button key={k} className={settings.textSize === k ? 'on' : ''} aria-pressed={settings.textSize === k} onClick={() => set({ textSize: k })}>
-                      {l}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="field stack">
-                <span id="lbl-theme">{tr('ערכת צבעים', 'Color scheme')}</span>
-                <div className="seg" role="group" aria-labelledby="lbl-theme">
-                  {(
-                    [
-                      ['light', tr('בהירה', 'Light')],
+                      ['xlarge', tr('גדול מאוד', 'Extra large')],]} />
+              </V>
+              <V className="field stack">
+                <T>{tr('ערכת צבעים', 'Color scheme')}</T>
+                <Seg label={tr('ערכת צבעים', 'Color scheme')} value={settings.theme} onChange={(k) => set({ theme: k })} options={[['light', tr('בהירה', 'Light')],
                       ['dark', tr('כהה', 'Dark')],
-                      ['auto', tr('כמו הטלפון', 'Like phone')],
-                    ] as const
-                  ).map(([k, l]) => (
-                    <button key={k} className={settings.theme === k ? 'on' : ''} aria-pressed={settings.theme === k} onClick={() => set({ theme: k })}>
-                      {l}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="field stack">
-                <span id="lbl-lang">{tr('שפה', 'Language')}</span>
-                <div className="seg" role="group" aria-labelledby="lbl-lang">
-                  {(
-                    [
-                      ['he', 'עברית'],
+                      ['auto', tr('כמו הטלפון', 'Like phone')],]} />
+              </V>
+              <V className="field stack">
+                <T>{tr('שפה', 'Language')}</T>
+                <Seg label={tr('שפה', 'Language')} value={settings.lang} onChange={(k) => set({ lang: k })} options={[['he', 'עברית'],
                       ['en', 'English'],
-                      ['auto', tr('לפי הטלפון', 'Phone language')],
-                    ] as const
-                  ).map(([k, l]) => (
-                    <button
-                      key={k}
-                      className={settings.lang === k ? 'on' : ''}
-                      aria-pressed={settings.lang === k}
-                      lang={k === 'he' ? 'he' : k === 'en' ? 'en' : undefined}
-                      onClick={() => set({ lang: k })}
-                    >
-                      {l}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                      ['auto', tr('לפי הטלפון', 'Phone language')],]} />
+              </V>
               <Toggle
                 id="set-contrast"
                 label={tr('ניגודיות גבוהה', 'High contrast')}
-                on={settings.highContrast} onChange={(v) => set({ highContrast: v })} />
-            </div>
-          </section>
+                checked={settings.highContrast} onChange={(v) => set({ highContrast: v })} />
+            </V>
+          </V>
 
-          <section className="set-group" aria-labelledby="sg-backup" id="backup">
-            <h3 className="group-label" id="sg-backup">{tr('גיבוי', 'Backup')}</h3>
-            <div className="card-list form-list">
-              <div className="row-btns">
-                <button className="btn" onClick={exportEvents}>
-                  <Icon name="download" size={18} /> {tr('ייצוא', 'Export')} ({myEvents.length})
-                </button>
-                <button className="btn" onClick={() => fileRef.current?.click()}>
-                  <Icon name="upload" size={18} /> {tr('ייבוא מקובץ', 'Import file')}
-                </button>
+          <V as="section" className="set-group" aria-labelledby="sg-backup" id="backup">
+            <Heading level={3} className="group-label" id="sg-backup">
+              {tr('גיבוי', 'Backup')}
+            </Heading>
+            <V className="card-list form-list">
+              <V className="row-btns">
+                <Button icon={<Icon name="download" size={18} />} label={`${tr('ייצוא', 'Export')} (${myEvents.length})`} onClick={exportEvents} />
+                <Button icon={<Icon name="upload" size={18} />} label={tr('ייבוא מקובץ', 'Import file')} onClick={() => fileRef.current?.click()} />
                 <input
                   ref={fileRef}
                   id="import-file"
@@ -264,37 +211,39 @@ export function SettingsTab({ settings, city, myEvents, onChange, onImport, onNo
                     e.target.value = '';
                   }}
                 />
-              </div>
+              </V>
               {ioMsg && (
                 <p className="fine" role="status">
                   {ioMsg}
                 </p>
               )}
-            </div>
-          </section>
+            </V>
+          </V>
 
           {telemetryActive() && (
-            <section className="set-group" aria-labelledby="sg-privacy">
-              <h3 className="group-label" id="sg-privacy">{tr('פרטיות', 'Privacy')}</h3>
-              <div className="card-list form-list">
+            <V as="section" className="set-group" aria-labelledby="sg-privacy">
+              <Heading level={3} className="group-label" id="sg-privacy">
+              {tr('פרטיות', 'Privacy')}
+            </Heading>
+              <V className="card-list form-list">
                 <Toggle
                   id="set-analytics"
                   label={tr('שיתוף נתוני שימוש אנונימיים', 'Share anonymous usage data')}
                   sub={tr('כמה משתמשים ובאילו אפשרויות, בלי שמות, בלי מיקום ובלי תוכן האירועים', 'How many people use which options. No names, no location, no event details')}
-                  on={settings.analytics}
+                  checked={settings.analytics}
                   onChange={(v) => set({ analytics: v })}
                 />
                 <a className="privacy-link" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
                   {tr('מדיניות הפרטיות', 'Privacy policy')}
                   <Icon name="next" size={16} />
                 </a>
-              </div>
-            </section>
+              </V>
+            </V>
           )}
 
-          <div className="about">
+          <V className="about">
             <BrandMark size={40} />
-            <div>
+            <V>
               <b>{APP_NAME}</b>
               <p className="fine keys">
                 {isHe() ? (
@@ -307,23 +256,10 @@ export function SettingsTab({ settings, city, myEvents, onChange, onImport, onNo
                   </>
                 )}
               </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Toggle({ id, label, sub, on, onChange }: { id: string; label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="toggle" htmlFor={id}>
-      <span>
-        {label}
-        {sub && <small className="sub">{sub}</small>}
-      </span>
-      <input id={id} type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
-      <i aria-hidden="true" />
-    </label>
+            </V>
+          </V>
+        </V>
+      </V>
+    </V>
   );
 }

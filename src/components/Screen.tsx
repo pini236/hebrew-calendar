@@ -1,6 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { tr } from '../lib/i18n';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Heading } from '@astryxdesign/core/Heading';
 import { Icon } from './Icon';
+import { H, V } from './ui';
 
 /**
  * A pushed full-height screen (location, notifications, go-to-date, event editor).
@@ -21,15 +24,13 @@ export function Screen({ title, onClose, children, action }: { title: string; on
     };
   }, [onClose]);
   return (
-    <div className="screen" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
-      <header className="screen-bar">
-        <button className="icon-btn" onClick={onClose} aria-label={tr('חזרה', 'Back')}>
-          <Icon name="back" size={22} />
-        </button>
-        <h2>{title}</h2>
-        <div className="screen-action">{action}</div>
-      </header>
-      <div className="screen-body">{children}</div>
-    </div>
+    <V className="screen" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
+      <H as="header" className="screen-bar" align="center" gap={1}>
+        <IconButton variant="ghost" icon={<Icon name="back" size={24} />} label={tr('חזרה', 'Back')} onClick={onClose} />
+        <Heading level={2}>{title}</Heading>
+        <V className="screen-action">{action}</V>
+      </H>
+      <V className="screen-body">{children}</V>
+    </V>
   );
 }

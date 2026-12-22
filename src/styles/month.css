@@ -1,0 +1,273 @@
+/* ---------- the month: every date sits on its own moon ---------- */
+.month-tab {
+  padding-inline: 0;
+}
+.month-head {
+  padding-inline: var(--spacing-1);
+}
+.month-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--radius-element);
+}
+.mt-main {
+  font-family: var(--font-family-heading);
+  font-size: 2.125rem;
+  line-height: 1.15;
+}
+.mt-sub {
+  color: var(--color-text-secondary);
+}
+.month-tools {
+  padding: var(--spacing-3) var(--spacing-4) var(--spacing-4);
+}
+.month-tools .seg {
+  inline-size: 11rem;
+}
+[dir='ltr'] .c-label.k-parasha {
+  margin-inline: -0.375rem;
+}
+[dir='ltr'] .month-tools .seg {
+  inline-size: 14rem;
+}
+[dir='ltr'] .month-tools .seg [role='radio'] {
+  padding-inline: var(--spacing-1);
+}
+.wall {
+  background: var(--color-background-muted);
+  padding: var(--spacing-2) var(--spacing-2) var(--spacing-2);
+}
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.weekdays > * {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  padding-block-end: var(--spacing-1);
+}
+.weekdays .sat {
+  color: var(--yr-kodesh);
+  font-weight: 700;
+}
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-block-size: 5rem;
+  padding: var(--spacing-1) 0;
+  min-inline-size: 0;
+  border-radius: var(--radius-element);
+}
+.c-big {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.375rem;
+  block-size: 2.375rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.c-big.heb {
+  font-family: var(--font-family-heading);
+  font-weight: 400;
+  font-size: 1.25rem;
+}
+.c-big .moon {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.c-big > :last-child {
+  position: relative;
+}
+.c-small {
+  margin-block-start: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+}
+.c-small.heb {
+  font-family: var(--font-family-heading);
+}
+.c-label {
+  padding-inline: 0.1875rem;
+  max-inline-size: 100%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+[dir='ltr'] .c-label {
+  margin-inline: -0.1875rem;
+  padding-inline: 0;
+  font-size: 0.6875rem;
+  letter-spacing: -0.01em;
+}
+.c-label.k-erev,
+.c-label.k-modern,
+.c-label.k-parasha {
+  font-weight: 400;
+}
+.c-dots {
+  display: flex;
+  gap: 0.1875rem;
+  margin-block-start: 0.1875rem;
+}
+.c-dots i {
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+}
+.c-dots i.ph {
+  border: 0.09375rem solid;
+}
+.cell.sat .c-big,
+.cell.chag .c-big {
+  color: var(--yr-kodesh);
+}
+.cell.out {
+  color: var(--color-text-secondary);
+}
+.cell.out .moon,
+.cell.out .c-dots {
+  opacity: 0.4;
+}
+.cell.out :is(.c-big, .c-label, .c-small) {
+  font-weight: 400;
+}
+.cell.today::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--spacing-1) - 0.1875rem);
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-full);
+  border: 0.1875rem solid var(--yr-shani);
+}
+.cell.sel .c-big {
+  --moon-lit: var(--color-accent);
+  --moon-dark: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.cell.sel.sat .c-big,
+.cell.sel.chag .c-big {
+  --moon-lit: var(--yr-kodesh);
+  --moon-dark: var(--yr-kodesh);
+}
+.slide-f {
+  animation: page-f var(--duration-medium) var(--ease-entrance);
+}
+.slide-b {
+  animation: page-b var(--duration-medium) var(--ease-entrance);
+}
+[dir='ltr'] .slide-f {
+  animation-name: page-b;
+}
+[dir='ltr'] .slide-b {
+  animation-name: page-f;
+}
+@keyframes page-f {
+  from {
+    transform: translateX(-18%);
+    opacity: 0;
+  }
+}
+@keyframes page-b {
+  from {
+    transform: translateX(18%);
+    opacity: 0;
+  }
+}
+.wall {
+  overflow: hidden;
+}
+
+/* ---------- the chosen day, in short ---------- */
+.day-sum {
+  padding: var(--spacing-4);
+  gap: var(--spacing-2);
+}
+.ds-head {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+.ds-date {
+  font-family: var(--font-family-heading);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.ds-sub {
+  color: var(--color-text-secondary);
+}
+.ds-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+.ds-list li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-2);
+}
+.ds-list li b {
+  font-variant-numeric: tabular-nums;
+}
+.ds-list li i {
+  flex: none;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border: 0.125rem solid transparent;
+}
+.ds-list small {
+  display: block;
+}
+@media (min-width: 60rem) {
+  .month-body {
+    display: grid;
+    grid-template-columns: 1fr 20rem;
+    gap: var(--spacing-6);
+    align-items: start;
+  }
+  .month-tab {
+    padding-inline: var(--spacing-8);
+  }
+  .month-head {
+    justify-content: center;
+  }
+  .month-title {
+    flex: 0 1 24rem;
+  }
+  .wall {
+    border-radius: var(--radius-container);
+    padding: var(--spacing-4);
+  }
+  .cell {
+    min-block-size: 6.5rem;
+  }
+  .c-big {
+    inline-size: 3rem;
+    block-size: 3rem;
+    font-size: 1.375rem;
+  }
+  .cell.today::before {
+    inline-size: 3.375rem;
+    block-size: 3.375rem;
+  }
+  .c-small,
+  .c-label {
+    font-size: 0.9375rem;
+  }
+}

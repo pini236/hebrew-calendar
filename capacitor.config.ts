@@ -5,18 +5,18 @@ const config: CapacitorConfig = {
   appId: 'com.luachyehudi.app',
   appName: 'לוח עברי לועזי',
   webDir: 'dist-native',
-  backgroundColor: '#1E5A45',
+  backgroundColor: '#17409B',
   android: {
-    backgroundColor: '#1E5A45',
+    backgroundColor: '#17409B',
   },
   ios: {
-    backgroundColor: '#1E5A45',
+    backgroundColor: '#17409B',
     contentInset: 'never',
   },
   plugins: {
     LocalNotifications: {
       smallIcon: 'ic_stat_luachi',
-      iconColor: '#E3A73A',
+      iconColor: '#17409B',
     },
   },
 };

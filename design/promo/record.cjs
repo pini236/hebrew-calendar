@@ -50,12 +50,12 @@ const SHOTS = {
   // sunset: the line "מהשקיעה כבר כ׳ טבת" comes in
   s2: { n: 150, line: (f) => ease((f - 68) / 14), time: (f) => dusk1 + (24 * MIN * f) / 149 },
   // the night and the morning, at the hours of scene.py s3
-  s3: { n: 150, time: (f) => { const u = f / 149; return hour(17.02 + (31 - 17.02) * (0.5 * u + 0.5 * ease(u))); } },
+  s3: { n: 150, time: (f) => { const u = f / 149; return hour(17.02 + (31 - 17.02) * (0.5 * u + 0.5 * ease(u))); }, after: hour(24), act: (p) => p.locator('button:not(.tabbar button)', { hasText: /^היום$/ }).first().click() }, // past midnight: today's page, as whoever opens the app then sees it
   s4: { n: 150, time: (f) => (f < 72 ? hour(31) + 1000 * f / 30 : hour(24 + 8 + 19 / 60) + 1000 * f / 30), nt: (f) => (f < 72 ? [TEF, drop(f, 6, 62), f > 48 && f < 60 ? 1 : 0] : [SHMA, drop(f, 80, 999), 0]) },
   s5a: { n: 75, tab: 'זמנים', dark: true, time: () => hour(32.4), scroll: (f) => 330 * ease((f - 12) / 46) },
   s5b: { n: 75, time: () => hour(32.0), from: '.x', scroll: (f, h) => h.learn - 250 + 105 * ease((f - 14) / 46) },
   s5c: { n: 75, tab: 'לוח', dark: true, time: () => hour(32.4), greg: true, act: { 26: (p) => p.getByText('עברי', { exact: true }).first().click() } },
-  s5d: { n: 75, tab: 'שלי', dark: true, time: () => hour(32.4), scroll: () => 0 },
+  s5d: { n: 75, tab: 'שלי', dark: true, time: () => hour(40.7), scroll: () => 0 },
   s7: { n: 90, time: (f) => ISR('2027-01-01T15:36:02') + 1000 * f / 30, nt: (f) => [CAND, drop(f, 8, 999), 0] },
 };
 
@@ -79,11 +79,11 @@ const SHOTS = {
     await p.clock.runFor(1500);
     const h = await p.evaluate(() => ({ learn: [...document.querySelectorAll('h2,h3')].map((e) => [e.textContent, e.getBoundingClientRect().top + scrollY]).find((x) => x[0].includes('בתפילה ובלימוד'))?.[1] ?? 0 }));
     const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
-    let now = s.time(0) + 1500;
+    let now = s.time(0) + 1500, passed = false;
     for (let f = 0; f < s.n; f++) {
       const t = s.time(f);
       if (t - now > 40) { if (t - now > 3000) await p.clock.fastForward(t - now); else await p.clock.runFor(t - now); now = t; }
-      if (s.act?.[f]) await s.act[f](p);
+      if (s.after ? t >= s.after && !passed && (passed = true) : s.act?.[f]) await (s.after ? s.act : s.act[f])(p);
       await p.clock.runFor(33); now += 33;
       const [n, y, press] = s.nt ? s.nt(f) : [null, -300, 0];
       await p.evaluate(([t, dark, n, y, press, sc]) => { window.__sb(t, dark); window.__nt(n, y, press); if (sc != null) scrollTo(0, sc); }, [fmt.format(t), !!s.dark, n, y, press, s.scroll ? s.scroll(f, h) : null]);

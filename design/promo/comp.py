@@ -224,5 +224,5 @@ if __name__ == '__main__':
     with Pool(4) as p: parts = p.map(job, [(i, min(TOTAL, i + step)) for i in range(0, TOTAL, step)], chunksize=1)
     open(f'{WORK}/parts.txt', 'w').write(''.join(f"file '{x}'\n" for x in parts))
     vf = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'
-    subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{WORK}/parts.txt', '-i', f'{WORK}/sound.wav', '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-maxrate', '5M', '-bufsize', '10M', '-profile:v', 'high', '-level', '4.1',
+    subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{WORK}/parts.txt', '-i', f'{WORK}/sound.wav', '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20.5', '-maxrate', '5M', '-bufsize', '10M', '-profile:v', 'high', '-level', '4.1',
                            '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', 'alimiter=limit=0.84:level=disabled', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-t', '45', '-movflags', '+faststart', sys.argv[1]])

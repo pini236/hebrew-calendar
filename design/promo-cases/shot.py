@@ -11,42 +11,21 @@ def lamp(loc, tgt, e, size, c, sy=None):
     l = bpy.data.lights.new('L', 'AREA'); l.energy = e; l.size = size; l.color = c
     if sy: l.shape = 'RECTANGLE'; l.size_y = sy
     o = bpy.data.objects.new('L', l); col.objects.link(o); o.location = loc; o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False; return o
-OFF = np.array([0, .53, -.195])
-def person(phone_at, to_face=(0, -.17, .78), pose=None, left='table', expr=None, hair=1.0, sim=20, side='R', elbow=(-.45, -.10, .15), vest=True):
-    before = set(bpy.data.objects); M = mn.Man(expr=expr); b = M.b
-    for k, v in {**{'neck01': (6, 0, 0), 'neck02': (4, 0, 0), 'head': (9, -3, -4), 'spine03': (6, 0, 0), 'spine01': (5, 0, 0)}, **(pose or {})}.items(): b.rot[k] = mn.deg(*v)
-    P = mn.hold(M, side, phone_at, [0, -.6, .7], to_face, elbow)
-    if left == 'table':
-        b.reach('L', [.17, -.36, .222], [.42, -.10, .20]); mn.orient(b, 'L', [-.8, -.5, .02], [0, .06, -1])
-        for f, c_ in ((2, (12, 20, 12)), (3, (14, 22, 12)), (4, (16, 24, 12)), (5, (16, 24, 14))): mn.curl(b, 'L', f, c_)
-        mn.thumb(b, 'L', 10, -5, (10, 10))
-    b.pose(); eye = (b.at('eye.L') + b.at('eye.R')) / 2; gz = np.asarray(phone_at) + [0, 0, .01] - eye; M.build(hair=hair, sub=2, gaze=gz); M.kippah(); mn.dress(M, sim); mn.tailor(M, vest='#0f0f11' if vest else None)
-    e = bpy.data.objects.new('man', None); col.objects.link(e)
-    for o in set(bpy.data.objects) - before - {e}:
-        if o.parent is None: o.parent = e
-    e.location = OFF; P = P.copy(); P[:3, 3] += OFF
-    # the phone's own axes: x right, z up the long side, y into the back
-    R = np.stack([P[:3, 0], -P[:3, 2], P[:3, 1]], 1); m = np.eye(4); m[:3, :3] = R; m[:3, 3] = P[:3, 3] + P[:3, 2] * PD / 2; root.rotation_mode = 'QUATERNION'; root.matrix_world = Matrix(m.tolist()); M.P = P; M.eye = eye + OFF; return M
-def room(hour, far=True):
-    if far: WD.WY, WD.X0, WD.X1, WD.Z0, WD.Z1 = 1.75, -.92, -.02, .10, 1.45
-    WD.wall(); WD.blocks(); set_time(hour)
-LOOKDOWN = {'eye-left-closure': .22, 'eye-right-closure': .22, 'eyebrows-left-inner-up': .25, 'eyebrows-right-inner-up': .25, 'eyebrows-left-down': .12, 'eyebrows-right-down': .12, 'mouth-depression': .12, 'mouth-compression': .15}
-def table_fast():
-    woodtable(); WD.napkin((.235, -.05, 0), .1); plate((.02, -.10, 0)); 
-def look_up(loc, tgt, up, lens, focus, f):
-    look(loc, tgt, lens, focus, f); z = (Vector(loc) - Vector(tgt)).normalized(); x = Vector(up).cross(z).normalized(); y = z.cross(x); cam.rotation_euler = Matrix(((x.x, y.x, z.x), (x.y, y.y, z.y), (x.z, y.z, z.z))).to_euler()
 SH = {}
 def sh(f): SH[f.__name__] = f; return f
 @sh
-def fast_man():
-    room(15.95); M = person([-.03, -.40, .47], expr=LOOKDOWN); show('ad1', 1.6); table_fast(); WD.cutlery('spoon', (.150, -.10, 0), 0); WD.tumbler((-.20, -.08, 0)); WD.plant((-.62, .16, 0))
-    f = Vector(M.eye); lamp((-1.25, -.15, .85), f, 30, .45, (.86, .92, 1.0), .9); lamp((1.0, 1.0, 1.0), f, 15, .25, (1, .72, .44)); lamp((1.0, -.7, .5), f, 1.3, .9, (1, .82, .64)); lamp(Vector(M.P[:3, 3]) + Vector(M.P[:3, 2]) * .02, f, .35, .07, (1, .84, .66), .14)
-    look((.42, -.72, .46), (-.02, .36, .455), 55, f + Vector((0, -.03, 0)), 2.8)
+def fast_table():
+    """The fast, an hour before it ends: an empty plate, a dry glass turned over, and a phone glowing with somebody else's cholent"""
+    WD.wall(); WD.blocks(); set_time(16.2); woodtable(); see_screen(); show('ad1', 1.15); lean(-17, -.030, -.155, .12, .001); box('prop', (.05, .030, .050), oak, (-.030, -.118, .0255), b=.004)
+    plate((.115, -.005, 0)); WD.cutlery('spoon', (.243, -.015, 0), .06); WD.napkin((-.150, .02, 0), -.12); WD.tumbler((-.135, .115, 0)); WD.plant((.02, .24, 0))
+    lamp((-.6, .5, .55), (0, -.05, .04), 3.2, .45, (.72, .82, 1)); lamp((.75, .1, .5), (.05, -.05, .04), 3.4, .3, (1, .74, .46)); lamp((.5, -.8, .7), (0, -.1, .06), 1.6, .6, (1, .93, .84)).visible_glossy = False
+    look((.050, -.62, .215), (.002, -.05, .068), 48, (-.030, -.155, .08), 3.5)
 @sh
-def fast_hand():
-    room(16.55); M = person([-.03, -.40, .47], expr=LOOKDOWN, hair=.5, sim=12, left=None); show('ad1', 1.0); see_screen(); table_fast(); WD.cutlery('spoon', (.150, -.10, 0), 0); WD.tumbler((-.20, -.08, 0), .0)
-    p = Vector(M.P[:3, 3]); f = Vector(M.eye); lamp((-1.3, .2, 1.0), p, 20, .8, (.62, .76, 1.0), 1.1); lamp((.9, .7, 1.3), p, 16, .35, (1, .76, .5))
-    n, u, x = (Vector(M.P[:3, i]) for i in (2, 1, 0)); look_up(p + n * .42 + u * -.05 + x * .12, p + u * -.006 + x * .004, u + x * .10, 50, p, 3.5)
+def omer_group():
+    """Night, a glass of tea going cold, and the group does not stop"""
+    WD.wall(); WD.blocks(); set_time(21.2); woodtable(); see_screen(); show('group', 1.15); lean(-17, -.030, -.150, .12, .001); box('prop', (.05, .030, .050), oak, (-.030, -.113, .0255), b=.004); tea.location = (.095, -.005, 0); hide(tea, False); WD.plant((-.15, .12, 0))
+    lamp((.55, .15, .42), (0, -.08, .03), 4.6, .12, (1, .70, .42)).visible_glossy = False; lamp((-.7, .3, .6), (0, -.1, .03), 1.3, .5, (.45, .58, 1)); lamp((.4, -.8, .6), (0, -.1, .06), .5, .6, (1, .85, .7)).visible_glossy = False
+    look((.035, -.60, .19), (-.006, -.08, .073), 48, (-.030, -.150, .08), 3.5)
 def challah(loc, rz, L=.27, seed=1):
     """Six strands' worth of plait: three ropes woven, egg-washed, with sesame"""
     import man; q = np.random.default_rng(seed); r = bpy.data.objects.new('ch', None); col.objects.link(r); r.location = loc; r.rotation_euler = (0, 0, rz)
@@ -86,12 +65,6 @@ def friday():
     lamp((-.5, .9, .9), (0, 0, .05), 5, .5, (1, .90, .74)); lamp((.6, -.8, .8), (0, 0, .05), 3.0, .6, (1, .95, .88))
     look((.045, -.70, .27), (-.004, .02, .083), 48, (-.045, -.15, .08), 4.0)
 def flat(x, y, rz): root.rotation_mode = 'XYZ'; root.rotation_euler = (-math.pi / 2, 0, rz); root.location = (x, y, PD + .0004)
-@sh
-def omer_man():
-    """Night: the group's light on his face"""
-    room(21.2); M = person([-.03, -.40, .47], expr={**LOOKDOWN, 'eyebrows-left-down': .7, 'eyebrows-right-down': .7}); show('group', 1.6); woodtable(); tea.location = (.24, -.06, 0); hide(tea, False); flat
-    f = Vector(M.eye); lamp(Vector(M.P[:3, 3]) + Vector(M.P[:3, 2]) * .02, f, 1.5, .07, (.92, .95, 1.0), .14); lamp((1.2, .75, 1.05), f, 16, .22, (1, .66, .36)); lamp((-1.2, 1.0, 1.0), f, 5, .6, (.45, .58, 1.0)); lamp((.6, -1.0, .8), f, .9, .8, (1, .8, .6))
-    look((.40, -.70, .42), (-.02, .36, .455), 55, f + Vector((0, -.03, 0)), 2.4)
 @sh
 def omer_calls():
     """The phone alone on the table, buzzing"""

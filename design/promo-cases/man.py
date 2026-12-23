@@ -360,7 +360,7 @@ def orient(b, side, along, normal):
     v = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]); w = math.sqrt(max(0, 1 + np.trace(R))) * 2; t = 2 * math.atan2(v @ a / max(w, 1e-6), w / 4)   # the twist part of R about the forearm
     t = (t + math.pi) % (2 * math.pi) - math.pi; b.rot[f'lowerarm02.{side}'] = rod(a, t * .72); b.rot[f'wrist.{side}'] = rod(a, -t * .72) @ R; b._m = {}
 
-GRIP = dict(f=(8, 78, 45), op=75, ab=30, t2=(20, 35), idx=(4, 24, 16), at=(.0205, .025, .033, .012))
+GRIP = dict(f=(8, 78, 45), op=75, ab=30, t2=(20, 35), idx=(4, 40, 42), at=(.0205, .025, .033, .012))
 def grip(b, sd, g=GRIP):
     """One hand round a phone: three fingers over the far edge, the first finger along its back, the thumb at the near edge"""
     for i, (k, e) in enumerate(((2, -2), (3, 0), (4, 0), (5, 4))): f = g['f'] if k > 2 else g['idx']; curl(b, sd, k, (f[0] + (4 * i if k > 2 else 0), f[1], f[2]), e)

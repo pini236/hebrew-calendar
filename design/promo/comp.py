@@ -57,16 +57,6 @@ def flow(a, b):
 def flows(shot, a, b): return flow(plate(shot, a), plate(shot, b)), flow(plate(shot, b), plate(shot, a))
 
 
-def background(shot, t):
-    K = keys(shot); a = max([k for k in K if k <= t + 1e-6], default=K[0]); b = min([k for k in K if k >= t - 1e-6], default=K[-1])
-    if a == b: return plate(shot, a)
-    u = (t - a) / (b - a); A_, B = plate(shot, a), plate(shot, b); fa, fb = flows(shot, a, b); h, w = A_.shape[:2]
-    gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
-    wa = cv2.remap(A_, gx - u * fa[..., 0], gy - u * fa[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    wb = cv2.remap(B, gx - (1 - u) * fb[..., 0], gy - (1 - u) * fb[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    return wa * (1 - u) + wb * u
-
-
 def quad(shot, t):
     C = corners(shot); K = sorted(C); a = max([k for k in K if k <= t + 1e-6], default=K[0]); b = min([k for k in K if k >= t - 1e-6], default=K[-1])
     u = 0 if a == b else (t - a) / (b - a)
@@ -75,6 +65,53 @@ def quad(shot, t):
         q = .5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
     else: q = C[a] * (1 - u) + C[b] * u
     return q * [W, H]
+
+
+HAS_PHONE = ('s2', 's3', 's4', 's5a', 's5b', 's5c', 's5d', 's7')
+def body(shot, t, w, h, grow):
+    """Where the phone (screen, bezel and frame) is, as a soft mask"""
+    P = quad(shot, t) / [W, H] * [w, h]; m = np.zeros((h * 2, w * 2), np.uint8); c0 = P.mean(0)
+    ex, ey = (P[1] - P[0]) / .070, (P[3] - P[0]) / .1515; g = grow
+    pts = []
+    for (k, sx, sy) in ((0, -1, -1), (1, 1, -1), (2, 1, 1), (3, -1, 1)):
+        cx = P[k] + ex * (g - .0115) * sx + ey * (g - .0115) * sy
+        for i in range(9):
+            th = np.pi / 2 * i / 8; u, v = (np.cos(th), np.sin(th)) if sx * sy > 0 else (np.sin(th), np.cos(th))
+            pts.append(cx + .0115 * (ex * sx * u + ey * sy * v))
+    cv2.fillPoly(m, [np.int32(np.round(np.array(pts) * 2 * 16))], 255, cv2.LINE_AA, 4)
+    return cv2.GaussianBlur(cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA), (0, 0), .8).astype(np.float32)[..., None] / 255
+
+
+@lru_cache(3)
+def bgflow(shot, a, b):
+    """The flow of what is behind the phone: measured outside it and carried on, smoothly, under it"""
+    r = []
+    for x, y in ((a, b), (b, a)):
+        A_ = plate(shot, x); h, w = A_.shape[:2]; f = flows(shot, min(x, y), max(x, y))[0 if x < y else 1]
+        k = 1 - np.maximum(body(shot, x, w, h, .012), body(shot, y, w, h, .012)); k = (k > .5).astype(np.float32)
+        s4 = (w // 4, h // 4); kf = cv2.resize(f * k, s4, interpolation=cv2.INTER_AREA); kk = cv2.resize(k, s4, interpolation=cv2.INTER_AREA)[..., None]
+        num = 0; den = 0
+        for sg, wt in ((3, 1.), (14, .02), (60, .0004)): num = num + wt * cv2.GaussianBlur(kf, (0, 0), sg); den = den + wt * cv2.GaussianBlur(kk, (0, 0), sg)[..., None]
+        fill = cv2.resize(num / np.maximum(den, 1e-6), (w, h)); r.append(f * k + fill * (1 - k))
+    return r
+
+
+def background(shot, t):
+    K = keys(shot); a = max([k for k in K if k <= t + 1e-6], default=K[0]); b = min([k for k in K if k >= t - 1e-6], default=K[-1])
+    if a == b: return plate(shot, a)
+    u = (t - a) / (b - a); A_, B = plate(shot, a), plate(shot, b); h, w = A_.shape[:2]; ph = shot in HAS_PHONE
+    fa, fb = bgflow(shot, a, b) if ph else flows(shot, a, b)
+    gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    def back(x, f, k): return cv2.remap(x, gx - k * f[..., 0], gy - k * f[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    wa, wb = back(A_, fa, u), back(B, fb, 1 - u)
+    if not ph: return wa * (1 - u) + wb * u
+    # behind the phone: what one frame hides, the other shows
+    va, vb = (1 - back(np.repeat(body(shot, k, w, h, .0075), 3, 2), f, q)[..., :1] for k, f, q in ((a, fa, u), (b, fb, 1 - u)))
+    va, vb = va ** 3 * (1 - u) + 1e-4 * (1 - u), vb ** 3 * u + 1e-4 * u; bg = (wa * va + wb * vb) / (va + vb)
+    # the phone itself: a flat thing in perspective, so it is moved exactly
+    sc = np.float32([w / W, h / H]); Q = np.float32(quad(shot, t) * sc); face = 0
+    for k, X, q in ((a, A_, 1 - u), (b, B, u)): face = face + q * cv2.warpPerspective(X, cv2.getPerspectiveTransform(np.float32(quad(shot, k) * sc), Q), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    m = body(shot, t, w, h, .0030); return bg * (1 - m) + face * m
 
 
 UW, UH = 975, 2110

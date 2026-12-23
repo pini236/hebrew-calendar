@@ -20,7 +20,7 @@ if name == 'outside': sc.camera = None; lens((.42, -.62, .40), (0, .1, .10), 40,
 room.glint(sc.camera, P.root, E('GX', .28), E('GZ', .42), k=E('GK', 2.2), rz=.10); hero = P.o; rest = [o for o in sc.objects if o.type == 'MESH' and o not in hero]
 sc.view_layers[0].use_pass_mist = True; f = sc.render.image_settings; f.media_type = 'MULTI_LAYER_IMAGE'; f.file_format, f.color_depth, f.exr_codec = 'OPEN_EXR_MULTILAYER', '16', 'ZIP'; sc.render.use_file_extension = False
 thin = [o for o in rest if o.name.split('.')[0] in ('panes', 'curtain')]              # they scatter the distance: it comes from a pass without them
-for q in 'wbd':
+for q in os.environ.get('LAYERS', 'wbd'):
     for o in hero: o.visible_camera = q == 'b'; o.hide_render = q == 'd'
     for o in rest: o.visible_camera = q != 'b'; o.hide_render = q == 'd' and o in thin
     sc.cycles.samples = {'w': SPP, 'b': SPP, 'd': 16}[q]; sc.render.film_transparent = q == 'b'; f.color_mode = 'RGBA' if q == 'b' else 'RGB'; sc.render.filepath = f'{out}/{name}_{q}.exr'; bpy.ops.render.render(write_still=True)

@@ -36,8 +36,8 @@ def main(B):
     frame_y, frame_p = G(frame_y, .12), G(frame_p, .12)
     hy = hy * (1 - far) + (ty + frame_y) * far; hp = hp * (1 - far) + (tp + frame_p) * far; hy, hp = G(hy, .05), G(hp, .05); alive = np.where(T < 6, 1, .35)
     roll = bank * .35 + D(.5) * wob(T, .35, 3) * alive + D(keys(T, [(-.2, 0), (9.75, 0), (10.12, 13), (11.0, 13.5), (11.35, 0), (11.85, -9), (12.7, -9), (13.1, -2), (LEN, -2)], .045))
-    head = frames(direction(hy + D(.30) * wob(T, .5, 1) * alive, hp + D(.25) * wob(T, .6, 2) * alive), roll); flare = D(38) * np.exp(-((T - 6.72) / .24) ** 2); body = frames(direction(yaw, pit * .6 + flare), bank)
-    amp = keys(T, [(-.2, .9), (1.0, .85), (1.5, .16), (2.9, .14), (3.3, .8), (4.5, .8), (4.9, .2), (5.7, .22), (6.1, 1.0), (7.1, 1.)], .08); fr = keys(T, [(-.2, 4.2), (1., 4.0), (1.5, 1.2), (2.9, 1.2), (3.3, 3.8), (4.5, 3.8), (4.9, 1.4), (5.7, 1.6), (6.1, 5.2), (7.2, 5.6)], .08); ph = np.cumsum(fr) * DT
+    head = frames(direction(hy + D(.30) * wob(T, .5, 1) * alive, hp + D(.25) * wob(T, .6, 2) * alive), roll); flare = D(20) * np.exp(-((T - 6.72) / .24) ** 2); body = frames(direction(yaw, pit * .6 + flare), bank)
+    amp = keys(T, [(-.2, .9), (1.0, .85), (1.5, .16), (2.9, .14), (3.3, .8), (4.5, .8), (4.9, .2), (5.7, .22), (6.1, .60), (6.8, .60), (7.15, .30)], .08); fr = keys(T, [(-.2, 4.2), (1., 4.0), (1.5, 1.2), (2.9, 1.2), (3.3, 3.8), (4.5, 3.8), (4.9, 1.4), (5.7, 1.6), (6.1, 2.7), (7.2, 2.7)], .08); ph = np.cumsum(fr) * DT
     S = dict(eye=V, head=head, body=body, phase=ph, amp=amp, lens=keys(T, [(-.2, 16.5), (5.4, 16.5), (6.6, 20), (7.9, 44), (LEN, 46)], .10), focus=np.exp(keys(T, [(-.2, 4.), (5.6, 3.4), (6.6, .9), (7.2, np.log(.47)), (7.7, np.log(.435)), (LEN, np.log(.43))], .08)), stop=keys(T, [(-.2, 14), (6.4, 14), (7.6, 5.6), (LEN, 5.6)], .08), ev=keys(T, [(-.2, .30), (4.6, .42), (7.2, .75), (LEN, .75)], .1), close=ss(6.5, 7.3, T))
     tt = np.arange(round(LEN * FPS))[:, None] / FPS + np.array([-.5, 0, .5]) * SHUT; x = np.clip((tt - T[0]) / DT, 0, len(T) - 1.001); i = x.astype(int); f = x - i; O = {}
     for k, a in S.items(): g = f[(...,) + (None,) * (a.ndim - 1)]; O[k] = a[i] * (1 - g) + a[i + 1] * g

@@ -6,3 +6,4 @@ dist-single
 *.tsbuildinfo
 dist-native
 .claude/worktrees/
+__pycache__/

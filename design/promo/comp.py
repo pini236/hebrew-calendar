@@ -1,0 +1,169 @@
+"""
+Puts the film together, 1080x1920 at 30 fps: the rendered 3D frames (the ones between two rendered frames are
+made from both by optical flow), the recorded app laid on the phone's screen, the titles and the grade.
+  PROMO_WORK=<work> python comp.py out.mp4          the film (4 processes, then ffmpeg)
+  PROMO_WORK=<work> python comp.py --still 0,120 out.jpg   a contact sheet of single frames
+"""
+import glob, json, os, subprocess, sys
+from functools import lru_cache
+from multiprocessing import Pool
+import cv2
+import numpy as np
+cv2.setNumThreads(1)
+WORK = os.environ['PROMO_WORK']; W, H = 1080, 1920; TOTAL = 1350
+def ease(x): x = np.clip(x, 0, 1); return float(x * x * (3 - 2 * x))
+def out(x): return 1 - (1 - float(np.clip(x, 0, 1))) ** 3
+
+# name, first frame, last + 1, render frame of f, app frame of f, how dark the top is behind the title
+SHOTS = [
+    ('s1', 0, 150, lambda f: f, None, .42),
+    ('s2', 150, 300, lambda f: f, lambda f: f, .45),
+    ('s3', 300, 450, lambda f: f, lambda f: f, .50),
+    ('s4', 450, 600, lambda f: f, lambda f: f, .52),
+    ('s5a', 600, 675, lambda f: 0, lambda f: f, .52), ('s5b', 675, 750, lambda f: 0, lambda f: f, .52),
+    ('s5c', 750, 825, lambda f: 0, lambda f: f, .52), ('s5d', 825, 900, lambda f: 0, lambda f: f, .45),
+    ('s6', 900, 1012, lambda f: f * 119 / 111, None, .55),
+    ('s7', 1012, 1200, lambda f: f * 209 / 187, lambda f: f * 209 / 187, .40),
+    ('s8', 1200, 1350, lambda f: min(120, f * 120 / 149), None, 0),
+]
+# title, first frame, last frame, y of its box's top
+A, B_ = 128, 262
+TITLES = [
+    ('a1', -20, 146, 120), ('a2', 58, 146, 292),
+    ('b1', 158, 294, A), ('b2', 176, 294, B_ - 8), ('b3', 222, 294, None),
+    ('c1', 308, 444, A), ('c2', 322, 444, B_),
+    ('d1', 454, 520, A), ('d2', 466, 520, B_), ('e1', 526, 596, A), ('e2', 536, 596, B_),
+    ('f1', 602, 672, A), ('f2', 612, 672, B_), ('g1', 677, 747, A), ('g2', 687, 747, B_ - 8),
+    ('h1', 752, 822, A), ('h2', 774, 822, B_), ('i1', 827, 897, A), ('i2', 837, 897, B_ - 8),
+    ('j1', 904, 1008, 110), ('j2', 910, 1008, 322), ('j3', 940, 1008, 420),
+    ('k1', 1018, 1076, A), ('k2', 1028, 1076, B_), ('l1', 1118, 1196, 110), ('l2', 1134, 1196, 300),
+    ('m1', 1208, 1400, 1020), ('m2', 1222, 1400, 1210), ('m3', 1230, 1400, 1300), ('m4', 1244, 1400, 1440),
+]
+
+
+@lru_cache(8)
+def plate(shot, k): return cv2.imread(f'{WORK}/r/{shot}/{k:04d}.png').astype(np.float32) / 255
+@lru_cache(4)
+def keys(shot): return sorted(int(os.path.basename(p)[:4]) for p in glob.glob(f'{WORK}/r/{shot}/[0-9]*.png'))
+@lru_cache(12)
+def corners(shot): return {int(k): np.array(v) for k, v in json.load(open(f'{WORK}/r/{shot}/corners.json')).items()}
+def flow(a, b):
+    g = [cv2.cvtColor((np.sqrt(x) * 255).astype(np.uint8), cv2.COLOR_BGR2GRAY) for x in (a, b)]
+    d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(1)
+    return cv2.GaussianBlur(d.calc(g[0], g[1], None), (0, 0), 3)
+@lru_cache(2)
+def flows(shot, a, b): return flow(plate(shot, a), plate(shot, b)), flow(plate(shot, b), plate(shot, a))
+
+
+def background(shot, t):
+    K = keys(shot); a = max([k for k in K if k <= t + 1e-6], default=K[0]); b = min([k for k in K if k >= t - 1e-6], default=K[-1])
+    if a == b: return plate(shot, a)
+    u = (t - a) / (b - a); A_, B = plate(shot, a), plate(shot, b); fa, fb = flows(shot, a, b); h, w = A_.shape[:2]
+    gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    wa = cv2.remap(A_, gx - u * fa[..., 0], gy - u * fa[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    wb = cv2.remap(B, gx - (1 - u) * fb[..., 0], gy - (1 - u) * fb[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return wa * (1 - u) + wb * u
+
+
+def quad(shot, t):
+    C = corners(shot); K = sorted(C); a = max([k for k in K if k <= t + 1e-6], default=K[0]); b = min([k for k in K if k >= t - 1e-6], default=K[-1])
+    u = 0 if a == b else (t - a) / (b - a)
+    if a != b and len(K) > 3:   # a smooth curve through the rendered frames
+        i = K.index(a); p0, p3 = C[K[max(0, i - 1)]], C[K[min(len(K) - 1, i + 2)]]; p1, p2 = C[a], C[b]
+        q = .5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
+    else: q = C[a] * (1 - u) + C[b] * u
+    return q * [W, H]
+
+
+UW, UH = 975, 2110
+SS = 2
+@lru_cache(1)
+def screen_mask():
+    r = int(.0088 / .07 * UW); m = np.zeros((UH, UW), np.uint8)
+    cv2.rectangle(m, (r, 0), (UW - r, UH), 255, -1); cv2.rectangle(m, (0, r), (UW, UH - r), 255, -1)
+    for x in (r, UW - r - 1):
+        for y in (r, UH - r - 1): cv2.circle(m, (x, y), r, 255, -1, cv2.LINE_AA)
+    # the glass: a very faint, wide reflection
+    yy, xx = np.mgrid[0:UH, 0:UW].astype(np.float32); g = np.clip(1 - np.abs((xx + yy * .42) - 760) / 420, 0, 1) ** 2 * .045
+    return m.astype(np.float32) / 255, g[..., None]
+
+
+def app(shot, i):
+    n = len(glob.glob(f'{WORK}/ui/{shot}/*.jpg')); i = int(np.clip(round(i), 0, n - 1))
+    return cv2.imread(f'{WORK}/ui/{shot}/{i:04d}.jpg').astype(np.float32) / 255
+
+
+@lru_cache(64)
+def title(n): return cv2.imread(f'{WORK}/txt/{n}.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
+def lay(img, im, x, y, a=1., s=1.):
+    """im: BGRA; x, y the top left, sub-pixel"""
+    M = np.float32([[s, 0, x], [0, s, y]]); y0, y1 = max(0, int(y) - 2), min(H, int(y + im.shape[0] * s) + 3)
+    if y1 <= y0 or a <= 0: return
+    M[1, 2] -= y0; pm = im.copy(); pm[..., :3] *= pm[..., 3:]
+    q = cv2.warpAffine(pm, M, (W, y1 - y0), flags=cv2.INTER_LINEAR) * a
+    img[y0:y1] = img[y0:y1] * (1 - q[..., 3:]) + q[..., :3]
+
+
+yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; xx = np.linspace(-1, 1, W, dtype=np.float32)[None, :, None]
+VIG = 1 - .20 * np.clip((xx ** 2 * .55 + (yy * 2 - 1) ** 2 * .6) - .25, 0, 1)
+TOP = np.clip(1 - yy / .36, 0, 1) ** .75
+
+
+def frame(n):
+    shot, a, b, tr, ta, dark = next(s for s in SHOTS if s[1] <= n < s[2]); f = n - a; t = tr(f)
+    bg = background(shot, t); img = cv2.resize(bg, (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1)
+    img = np.clip(img + .35 * (img - cv2.GaussianBlur(img, (0, 0), 1.6)), 0, 1)
+    if ta:
+        q = quad(shot, t); m, g = screen_mask(); ui = app(shot, ta(f)); off = 1.
+        if shot == 's7': off = 1 - ease((t - 66) / 14)
+        if off > 0:
+            c0 = q.mean(0); q = c0 + (q - c0) * 1.004
+            P = cv2.getPerspectiveTransform(np.float32([[0, 0], [UW, 0], [UW, UH], [0, UH]]), np.float32(q))
+            r = np.linalg.norm(q[1] - q[0]) / UW
+            if r < .85: k = .42 / r; ui = cv2.GaussianBlur(ui, (0, 0), k)
+            dim = {'s2': .93, 's3': .93, 's7': .95}.get(shot, 1.)
+            if shot == 's3': dim = .93 - .22 * ease((f - 8) / 20) + .29 * ease((f - 100) / 30)
+            ui = ui * dim * (1 - g) + g
+            u4 = np.dstack([ui, np.ones(m.shape, np.float32)]) * m[..., None]
+            w4 = cv2.warpPerspective(u4, P, (W, H), flags=cv2.INTER_LINEAR)
+            al = w4[..., 3:]; img = img * (1 - al) + (w4[..., :3] * off + img * 0) * al
+    if shot.startswith('s5'):   # a still plate: a slow push, settling after the cut
+        z = 1.0 + .045 * f / 75 + .05 * (1 - out(f / 12)); M = np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H * .55 * (1 - z)]]); img = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    # bloom, then the grade
+    small = cv2.resize(img, (W // 4, H // 4), interpolation=cv2.INTER_AREA); hi = np.clip(small - .80, 0, 1) * (2.4 if shot in ('s7', 's1', 's6') else 1.0)
+    gl = cv2.GaussianBlur(hi, (0, 0), 7) + .7 * cv2.GaussianBlur(hi, (0, 0), 28); gl = cv2.resize(gl, (W, H)) * np.float32([.62, .85, 1.0]); img = 1 - (1 - img) * (1 - np.clip(gl * .55, 0, 1))
+    if shot != 's8':
+        img = img * VIG
+        img = img * (1 - dark * TOP * (1 if n > 12 or True else 0)) + np.float32([.10, .06, .05]) * dark * TOP * .35
+    for name, t0, t1, y in TITLES:
+        if not t0 <= n < t1 + 8: continue
+        i = out((n - t0) / 13); o = ease((n - t1) / 6); src = name
+        if name == 'j1': src = f'j1-{int(np.clip((n - t0) / 32 * 30, 0, 30))}'
+        im = title(src)
+        if name == 'b3':     # the line itself, lifted off the screen
+            q = quad(shot, t); y = float(q[0][1] + (q[3][1] - q[0][1]) * (320 / 844)) - 96; s = .86 + .14 * i
+            lay(img, im, W / 2 * (1 - s), y + 40 * (1 - i), i * (1 - o), s); continue
+        lay(img, im, 0, y + 46 * (1 - i) - 14 * o, i * (1 - o))
+    if shot == 's8': img = img * ease((f + 3) / 9) if f < 9 else img
+    if shot == 's7' and f > 180: img = img * (1 - ease((f - 180) / 8))
+    img = img + np.random.default_rng(n).normal(0, .0032, (H, W, 1)).astype(np.float32)
+    return (img.clip(0, 1) * 255 + .5).astype(np.uint8)
+
+
+def job(r):
+    p = f'{WORK}/part{r[0]:04d}.mp4'
+    ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-threads', '1', '-preset', 'ultrafast', '-qp', '8', '-pix_fmt', 'yuv444p', p], stdin=subprocess.PIPE)
+    for n in range(*r): ff.stdin.write(frame(n).tobytes())
+    ff.stdin.close(); ff.wait(); return p
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == '--still':
+        fs = [int(x) for x in sys.argv[2].split(',')]; k = float(sys.argv[4]) if len(sys.argv) > 4 else .3
+        cv2.imwrite(sys.argv[3], np.hstack([cv2.resize(frame(n), None, fx=k, fy=k, interpolation=cv2.INTER_AREA) for n in fs])); sys.exit()
+    step = 45
+    with Pool(4) as p: parts = p.map(job, [(i, min(TOTAL, i + step)) for i in range(0, TOTAL, step)], chunksize=1)
+    open(f'{WORK}/parts.txt', 'w').write(''.join(f"file '{x}'\n" for x in parts))
+    vf = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'
+    subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{WORK}/parts.txt', '-i', f'{WORK}/sound.wav', '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-maxrate', '5M', '-bufsize', '10M', '-profile:v', 'high', '-level', '4.1',
+                           '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', 'alimiter=limit=0.84:level=disabled', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-t', '45', '-movflags', '+faststart', sys.argv[1]])

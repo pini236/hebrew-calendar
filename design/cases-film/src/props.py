@@ -53,12 +53,17 @@ def bottle(at, r=.0375, h=.30):
     obj(B.mesh('bottle', [m, p, plain('foil', (.20, .035, .03), .32, .08, 120, Metallic=.7)], True), None, Matrix.Translation(at))
 
 
+def lets_light(t, shader, c):
+    """Light on its way to a lamp goes straight through the glass, tinted; otherwise what stands inside a glass stays black."""
+    return t.n('ShaderNodeMixShader', {0: t.n('ShaderNodeLightPath').outputs['Is Shadow Ray'], 1: shader, 2: t.n('ShaderNodeBsdfTransparent', {0: c})})
+
+
 def tea(at, r=.036, h=.098):
     """A glass of tea with mint, still hot."""
     g, t = material('teaglass')
-    if t: t.out(t.n('ShaderNodeBsdfGlass', {'Color': (.995, .998, .996), 'IOR': 1.45, 'Roughness': .0}))
+    if t: t.out(lets_light(t, t.n('ShaderNodeBsdfGlass', {'Color': (.995, .998, .996), 'IOR': 1.45, 'Roughness': .0}), (.95, .96, .95)))
     q, t = material('teawater')
-    if t: t.out(t.n('ShaderNodeBsdfGlass', {'Color': (.985, .84, .56), 'IOR': 1.05, 'Roughness': .0}))
+    if t: t.out(lets_light(t, t.n('ShaderNodeMixShader', {0: .5, 1: t.n('ShaderNodeBsdfGlass', {'Color': (.985, .84, .56), 'IOR': 1.05, 'Roughness': .0}), 2: t.n('ShaderNodeAddShader', {0: t.n('ShaderNodeBsdfTranslucent', {0: (.95, .42, .08)}), 1: t.n('ShaderNodeBsdfDiffuse', {0: (.55, .22, .04)})})}), (.95, .70, .35)))
     B = Build(); w = .0022; B.lathe([(.001, 0), (r * .80, 0), (r * .84, .003), (r * .90, .02), (r, h - .002), (r - .0006, h), (r - w + .0006, h), (r - w, h - .002), (r * .90 - w, .02), (r * .82 - w, .010), (.001, .009)], 80, 0); B.lathe([(.001, .0096), (r * .82 - w - .0004, .0106), (r * .90 - w - .0004, .02), (r * .975 - w - .0004, h * .80), (.001, h * .80)], 80, 1); obj(B.mesh('tea', [g, q], True), None, Matrix.Translation(at))
 
 

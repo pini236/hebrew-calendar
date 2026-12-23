@@ -15,11 +15,16 @@ def build(G):
     for s, z, h in ((1, .026, .0165), (-1, .031, .0105), (-1, .0165, .0105), (-1, .0465, .0060)): o = box('btn', (.0013, .0025, h), al.m, (s * (W / 2 + .0000), D / 2, z), b=.0006); o.parent = root
     # the glass: black all over, a hair proud of the frame, its edge rolled
     m = bpy.data.materials.new('glass_front'); m.use_nodes = True; t = m.node_tree; p = t.nodes['Principled BSDF']; o = t.nodes['Material Output']; N = t.nodes.new; L = t.links.new
-    p.inputs['Base Color'].default_value = (.0022, .0022, .0026, 1); p.inputs['IOR'].default_value = 1.5
-    tc = N('ShaderNodeTexCoord'); n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 55; n.inputs['Detail'].default_value = 6; n.inputs['Roughness'].default_value = .62; L(tc.outputs['Object'], n.inputs[0]); rr = N('ShaderNodeMapRange'); rr.inputs[1].default_value, rr.inputs[2].default_value, rr.inputs[3].default_value, rr.inputs[4].default_value = .48, .72, .035, .13; L(n.outputs[0], rr.inputs[0]); L(rr.outputs[0], p.inputs['Roughness'])
+    p.inputs['Base Color'].default_value = (.010, .010, .011, 1); p.inputs['IOR'].default_value = 1.5
+    tc = N('ShaderNodeTexCoord'); n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 55; n.inputs['Detail'].default_value = 6; n.inputs['Roughness'].default_value = .62; L(tc.outputs['Object'], n.inputs[0]); rr = N('ShaderNodeMapRange'); rr.inputs[1].default_value, rr.inputs[2].default_value, rr.inputs[3].default_value, rr.inputs[4].default_value = .46, .74, .05, .20; L(n.outputs[0], rr.inputs[0]); L(rr.outputs[0], p.inputs['Roughness'])
     im = N('ShaderNodeTexImage'); im.extension = 'CLIP'; im.interpolation = 'Cubic'; mp = N('ShaderNodeMapping'); uv = N('ShaderNodeUVMap'); gw, gh = W - 2 * fr, H - 2 * fr
-    mp.inputs['Location'].default_value = (.5 - .5 * gw / DW, .5 - .5 * gh / DH, 0); mp.inputs['Scale'].default_value = (gw / DW, gh / DH, 1); L(uv.outputs[0], mp.inputs[0]); L(mp.outputs[0], im.inputs[0])
-    em = N('ShaderNodeEmission'); L(im.outputs[0], em.inputs[0]); a = N('ShaderNodeAddShader'); L(p.outputs[0], a.inputs[0]); L(em.outputs[0], a.inputs[1]); L(a.outputs[0], o.inputs[0])
+    mp.inputs['Location'].default_value = (.5 - .5 * gw / DW, .5 - .5 * gh / DH, 0); mp.inputs['Scale'].default_value = (gw / DW, gh / DH, 1); 
+    # the display lies .8 mm under the surface: seen from the side the picture shifts against the frame, as through real glass
+    ge = N('ShaderNodeNewGeometry'); vt = N('ShaderNodeVectorTransform'); vt.vector_type = 'VECTOR'; vt.convert_from = 'WORLD'; vt.convert_to = 'OBJECT'; L(ge.outputs['Incoming'], vt.inputs[0]); sx = N('ShaderNodeSeparateXYZ'); L(vt.outputs[0], sx.inputs[0]); cb = N('ShaderNodeCombineXYZ')
+    for i_, sz in ((0, gw), (2, gh)):
+        dv = N('ShaderNodeMath'); dv.operation = 'DIVIDE'; L(sx.outputs[i_], dv.inputs[0]); L(sx.outputs[1], dv.inputs[1]); mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; L(dv.outputs[0], mu.inputs[0]); mu.inputs[1].default_value = .0008 / 1.5 / sz; L(mu.outputs[0], cb.inputs[i_ // 2])
+    ad = N('ShaderNodeVectorMath'); ad.operation = 'ADD'; L(uv.outputs[0], ad.inputs[0]); L(cb.outputs[0], ad.inputs[1]); L(ad.outputs[0], mp.inputs[0]); L(mp.outputs[0], im.inputs[0])
+    hs = N('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = .88; L(im.outputs[0], hs.inputs['Color']); cool = N('ShaderNodeMix'); cool.data_type = 'RGBA'; cool.blend_type = 'MULTIPLY'; cool.inputs[0].default_value = 1; cool.inputs[7].default_value = (.93, .99, 1.08, 1); L(hs.outputs[0], cool.inputs[6]); em = N('ShaderNodeEmission'); L(cool.outputs[2], em.inputs[0]); a = N('ShaderNodeAddShader'); L(p.outputs[0], a.inputs[0]); L(em.outputs[0], a.inputs[1]); L(a.outputs[0], o.inputs[0])
     slab('glass', gw, gh, Rg, -.00035, .0010, m, root, .0005)
     o = box('ear', (.0105, .0003, .00065), Mat('mesh', srgb('#1a1a1c'), .5).m, (0, -.00033, gh / 2 - .00085), b=.0003); o.parent = root
     # behind: satin glass, two lenses

@@ -82,16 +82,25 @@ def challah(loc, rz, L=.27, seed=1):
     for p, n in seeds: o = b0.copy(); col.objects.link(o); o.parent = r; o.location = p; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector(n).to_track_quat('Z', 'X') @ Euler((0, 0, q.uniform(0, 6.28))).to_quaternion()
     return r
 def flat(x, y, rz): root.rotation_mode = 'XYZ'; root.rotation_euler = (-math.pi / 2, 0, rz); root.location = (x, y, PHONE['D'] + .0018)
+def in_glass(dx, dz, w, h, k, rz=0., d=1.9, tint=(1, .95, .88)):
+    """The room behind the camera, as the screen mirrors it: a curtained window, placed where the reflection of the lens goes"""
+    bpy.context.view_layer.update(); M = root.matrix_world.to_3x3(); n = (M @ Vector((0, -1, 0))).normalized(); p = root.matrix_world.translation; v = (p - cam.location).normalized(); q = v - 2 * v.dot(n) * n; q.normalize(); x = q.cross(Vector((0, 0, 1))).normalized(); y = x.cross(q)
+    m = bpy.data.materials.new('winref'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = t.nodes.new('ShaderNodeOutputMaterial'); e = t.nodes.new('ShaderNodeEmission'); u = t.nodes.new('ShaderNodeTexCoord'); wv = t.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 2.2; wv.inputs['Distortion'].default_value = 3; wv.inputs['Detail'].default_value = 3; r = t.nodes.new('ShaderNodeMapRange'); r.inputs[3].default_value, r.inputs[4].default_value = k * .45, k * 1.2; t.links.new(u.outputs['Object'], wv.inputs[0]); t.links.new(wv.outputs['Fac'], r.inputs[0]); t.links.new(r.outputs[0], e.inputs[1]); e.inputs[0].default_value = (*tint, 1); t.links.new(e.outputs[0], o.inputs[0])
+    c = p + q * d + x * dx + y * dz; ca, sa = math.cos(rz), math.sin(rz); X, Y = x * ca + y * sa, y * ca - x * sa
+    for a, b in ((-.5, -.02), (.02, .5)):
+        for f, g in ((-.5, .12), (.16, .5)):
+            me = bpy.data.meshes.new('wr'); me.from_pydata([X * w * i + Y * h * j for i, j in ((a, f), (b, f), (b, g), (a, g))], [], [(0, 1, 2, 3)]); me.materials.append(m); ob = bpy.data.objects.new('wr', me); col.objects.link(ob); ob.location = c; ob.visible_camera = ob.visible_diffuse = ob.visible_shadow = False
 SH = {}
 def sh(f): SH[f.__name__] = f; return f
 @sh
 def fast():
     """An hour before the fast ends. Somebody put down his glasses beside an empty plate; the phone shows him cholent"""
     R, u, k = os.environ.get('ROOM', 'reading_room,.59,.8').split(','); room(R, float(u), float(k), (1.0, .86, .70)); table('wood_table_001', size=1.2, bump=.0005)
-    screen_on('ad1', 1.25); rest(-.045, -.10, 24, .16); group('potted_plant_04', [''], (-.072, .034, 0), .4, .82)
+    screen_on('ad1', float(os.environ.get('K', .8))); rest(-.045, -.10, 24, .16); group('potted_plant_04', [''], (-.072, .034, 0), .4, .82)
     P = scan('tea_set_01'); q = [k_ for k_ in P if 'plate' in k_ or 'saucer' in k_][0]; put(P[q], (.112, -.030, 0), .5, 1.0); glasses((.085, -.205, 0), -.45)
     lamp((-.9, 1.3, .62), (0, -.05, .03), 26, .16, (1, .66, .36)); lamp((1.2, -.5, .9), (0, -.05, .05), 2, .8, (.80, .88, 1))
     look((.030, -.490, .195), (.004, -.03, .080), 38, (-.045, -.10, .09), 5.0)
+    in_glass(.20, .22, .55, .85, float(os.environ.get('W', 3)), .22)
 @sh
 def friday():
     """Friday afternoon: the table is laid, the candles wait, and the status shows a kugel"""

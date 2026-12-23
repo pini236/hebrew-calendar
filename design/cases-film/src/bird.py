@@ -165,7 +165,7 @@ class Wing:
         p, ea, ef = at(R), unit(at(da)), unit(at(df))
         N = unit(np.cross(ea, ef))
         N *= np.sign(((p - m[i0]) * N).sum(1, keepdims=True))
-        X = unit(ea * .75 + ef * np.sign(s.qf - .5)[:, None] * np.minimum(np.abs(s.qf - .5) * 4, 1.1)[:, None] + N * .10)
+        X = unit(ea * .75 + ef * np.sign(s.qf - .5)[:, None] * np.minimum(np.abs(s.qf - .5) * 4, 1.1)[:, None] + N * .03)
         Y = unit(np.cross(N, X))
         Q = np.stack([X, Y, np.cross(X, Y)], 1)
         W_ = p[:, None] + np.einsum('kvi,kij->kvj', s.tv * s.qs[:, None, None], Q)

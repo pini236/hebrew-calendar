@@ -53,7 +53,7 @@ def beak_mat():
     if t:
         a = t.attr('t')
         n = t.noise(t.vm('MULTIPLY', t.local, (60, 420, 60)), 1., 5, .6)
-        c = t.mix(n, (.20, .13, .12), (.34, .24, .22))
+        c = t.mix(n, (.15, .095, .09), (.26, .17, .155))
         c = t.mix(t.rng(a, .10, .0), c, (.72, .68, .64))
         t.out(t.principled(c, t.rng(n, 0, 1, .60, .78), t.bump(n, .0004, .5), Specular_IOR_Level=.07))
     return m

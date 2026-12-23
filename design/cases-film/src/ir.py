@@ -105,12 +105,28 @@ def boiler():
     return B.mesh('boiler', [plain('tank', (.76, .76, .74), .35, .08, 3), plain('absorber', (.006, .008, .014), .06, .0, 1, Specular_IOR_Level=.8), plain('galv', (.34, .35, .36), .45, .1, 8, Metallic=.6)], False)
 
 
-def man(seed):
+def man(seed, phase=.0):
     """Far away on the pavement: a long dark coat and a brimmed hat."""
-    g = np.random.default_rng(seed); B = Build(); s = g.uniform(.12, .30)
-    for k in (-1, 1): B.tube([(0, k * .09, .75), (k * s * .5, k * .09, .42), (k * s, k * .09, .05), (k * s + .16, k * .09, .035)], [.09, .07, .055, .05], 7, 0); B.tube([(0, k * .20, 1.42), (-k * s * .5, k * .25, 1.15), (-k * s * .4 + .12, k * .23, .92)], [.075, .062, .045], 6, 0)
+    g = np.random.default_rng(seed); B = Build(); s = .30 * math.cos(2 * math.pi * phase)
+    lift = lambda k: .10 * max(0., k * math.sin(-2 * math.pi * phase))                 # the foot that swings forward leaves the ground
+    for k in (-1, 1): B.tube([(0, k * .09, .75), (k * s * .5 + lift(k) * .6, k * .09, .42 + lift(k) * .4), (k * s, k * .09, .05 + lift(k)), (k * s + .16, k * .09, .035 + lift(k))], [.09, .07, .055, .05], 7, 0); B.tube([(0, k * .20, 1.42), (-k * s * .5, k * .25, 1.15), (-k * s * .4 + .12, k * .23, .92)], [.075, .062, .045], 6, 0)
     B.lathe([(.23, .52), (.215, .9), (.19, 1.12), (.215, 1.40), (.10, 1.50), (.06, 1.54)], 12, 0); B.lathe([(.04, 1.52), (.095, 1.62), (.10, 1.70), (.085, 1.74)], 10, 1); B.lathe([(.001, 1.735), (.175, 1.725), (.178, 1.735), (.108, 1.75), (.10, 1.86), (.07, 1.875), (.001, 1.86)], 14, 0)
-    return B.mesh(f'man{seed}', [plain('frock', (.012, .012, .014), .8), plain('face', (.42, .27, .20), .6)], True)
+    return B.mesh(f'man{seed}_{phase:.2f}', [plain('frock', (.012, .012, .014), .8), plain('face', (.42, .27, .20), .6)], True)
+
+
+LIVE = {}
+
+
+def live(t):
+    """Everything in the street that moves: walkers step, cars roll, washing swings, trees stir."""
+    q = LIVE['people']; o = q['o']; n = len(q['x']); x = (q['x'] + q['d'] * q['v'] * t + 140) % 560 - 140; co = np.stack([x, q['y'], np.full(n, .15)], 1).astype(np.float32); o.data.vertices.foreach_set('co', co.ravel())
+    k = np.floor(((q['ph'] + q['v'] * t / 1.20) % 1) * 8).astype(np.int32) % 8 + 8 * q['kind']; o.data.attributes['idx'].data.foreach_set('value', k); o.data.update()
+    for ob, x, v in LIVE['cars']:
+        for p in ob: p.location.x = x + v * t
+    for key, amp, f in (('washing', .16, .55), ('streettrees', .012, .30)):
+        o = bpy.data.objects.get(key)
+        if o:
+            a = o.data.attributes['rot'].data; m = len(a); e = np.zeros(m * 3, np.float32); a.foreach_get('vector', e); e = e.reshape(-1, 3); i = np.arange(m); gust = .6 + .4 * np.sin(.7 * t + i * .11); e[:, 0] = amp * gust * np.sin(2 * np.pi * f * t + i * 1.7) + amp * .5; e[:, 1] = amp * .3 * np.sin(2 * np.pi * f * 1.3 * t + i * 2.9); a.foreach_set('vector', e.ravel()); o.data.update()
 
 
 def road():
@@ -156,20 +172,25 @@ def town(seed=11, light=None):
     for p in L: B.tube(p, .006, 4, 0)
     for x in np.arange(-150, 560, 27.):                                       # cables that sag from house to house
         for j in range(int(g.integers(1, 4))):
-            q = np.linspace(-1, 1, 15); z = g.uniform(8.5, 13); dx = g.uniform(-9, 9); B.tube(np.stack([x + dx * q, q * W, z + g.uniform(.4, 1.1) * (q * q - 1)], 1), .013, 4, 0)
+            q = np.linspace(-1, 1, 15); z = g.uniform(8.0, 10.3); dx = g.uniform(-9, 9); B.tube(np.stack([x + dx * q, q * W, z + g.uniform(.4, 1.1) * (q * q - 1)], 1), .013, 4, 0)
     for x in np.arange(-150, 560, 24.):
         for s in (-1, 1): X = x + 12 * (s > 0); B.tube([(X, s * 5.7, 0), (X, s * 5.7, 7.0), (X, s * 5.2, 7.8), (X, s * 3.6, 8.0)], [.085, .06, .05, .04], 8, 0); B.box((X - .13, min(s * 3.5, s * 2.9), 7.95), (X + .13, max(s * 3.5, s * 2.9), 8.08), 1)
     for _ in range(120):
         a = r[g.integers(0, len(r))]; h = g.uniform(1.5, 3.5); c = a + [g.uniform(-2, 2), g.uniform(-2, 2), 0]; B.tube([c, c + [0, 0, h]], .018, 4, 0); q = np.arange(5) * .16
         for u in q: B.tube([c + [u - .3, -.3 + u * .2, h - .1], c + [u - .3, .3 - u * .2, h - .1]], .007, 4, 0)
     obj(B.mesh('lines', [plain('wire', (.03, .03, .032), .6), plain('lampglass', (.7, .7, .66), .3, Emission_Color=(1., .72, .42), Emission_Strength=LAMP[0])]))
-    C = [K.car(i) for i in range(1, 6)]; p, a, ix = [], [], []
+    import vehicle
+    KC = [('hatch', 0), ('hatch', 1), ('van', 2), ('hatch', 2), ('van', 1), ('hatch', 6), ('hatch', 4), ('van', 6), ('hatch', 7), ('hatch', 5)]; C = [vehicle.car(*q) for q in KC]; p, a, ix = [], [], []
     for s in (-1, 1):
         x = -150.
-        while x < 560: p.append((x, s * 4.15, 0)); a.append(math.pi * (s > 0)); ix.append(int(g.choice([0, 1, 1, 2, 4, 4, 4, 3]))); x += g.uniform(5.3, 7.6)
-    for x in (-60, 30, 74, 160, 230): p.append((x, -1.6, 0)); a.append(0); ix.append(4)
-    scatter('cars', C, p, a, .92, ix)
-    n = 230; s = np.where(g.random(n) < .5, 1, -1); scatter('people', [man(i) for i in range(8)], np.stack([g.uniform(-140, 420, n), s * g.uniform(5.9, 8.2, n), np.full(n, .15)], 1), np.where(g.random(n) < .5, 0, math.pi) + g.normal(0, .2, n), g.uniform(.93, 1.05, n), g.integers(0, 8, n))
+        while x < 560: p.append((x, s * 4.25 + g.normal(0, .06), 0)); a.append(math.pi * (g.random() < (.88 if s > 0 else .06)) + g.normal(0, .012)); ix.append(int(g.choice(10, p=[.21, .15, .08, .11, .12, .10, .08, .07, .05, .03]))); x += g.uniform(4.9, 6.6) + (5.5 if g.random() < .10 else 0)
+    for q in (0, 1): scatter(f'cars{q}', [c[q] for c in C], p, a, 1., ix)
+    LIVE['cars'] = []
+    for x, v, kc in ((-75, 7, ('hatch', 3)), (-18, 7.5, ('van', 0)), (52, 7, ('hatch', 1)), (118, 8, ('hatch', 6)), (196, 7, ('van', 1))):
+        o = [obj(m) for m in vehicle.car(*kc, 1)]; LIVE['cars'].append((o, x, v))
+        for q in o: q.location = (x, -1.5 + .1 * v % .3, 0)
+    n = 210; s = np.where(g.random(n) < .5, 1, -1); d = np.where(g.random(n) < .5, 1, -1); LIVE['people'] = dict(x=g.uniform(-140, 420, n), y=s * g.uniform(6.0, 8.1, n), d=d, v=g.uniform(1.0, 1.6, n), ph=g.random(n), kind=g.integers(0, 2, n))
+    LIVE['people']['o'] = scatter('people', [man(k, q / 8) for k in range(2) for q in range(8)], np.stack([LIVE['people']['x'], LIVE['people']['y'], np.full(n, .15)], 1), np.where(d > 0, 0, math.pi) + g.normal(0, .12, n), g.uniform(.93, 1.05, n), np.zeros(n)); live(0.)
     lf = PL.leaf_mat('ficus', (.018, .055, .010), (.075, .135, .022), .42, .32); T = [PL.tree(60 + i, 7.4, 8000, .15, lf, .42) for i in range(4)]
     x = np.arange(-140, 540, 11.5); k = g.random(len(x)) < .72; x = x[k]; s = np.where(g.random(len(x)) < .5, 1, -1); scatter('streettrees', T, np.stack([x + g.uniform(-3, 3, len(x)), s * 5.9, 0 * x + .1], 1), g.uniform(0, 6.28, len(x)), g.uniform(.7, 1.15, len(x)), g.integers(0, 4, len(x)))
     M = [house(900 + i, *q)[0] for i, q in enumerate([(18, 15, 4), (24, 15, 5), (16, 14, 3), (28, 15, 4), (20, 16, 6), (17, 15, 5)])]

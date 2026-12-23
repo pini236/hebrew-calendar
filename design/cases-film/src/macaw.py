@@ -3,10 +3,10 @@ from logan import *
 
 # centre line of the bird in flight, eye at the origin: x, z, half-width, half-height
 SPINE = np.array([
-    [.030, -.011, .010, .012], [.022, -.006, .021, .025], [.004, .000, .0275, .032], [-.022, .000, .030, .034], [-.050, -.010, .031, .035],
+    [.0345, -.0112, .0012, .0014], [.0325, -.0112, .0062, .0074], [.029, -.0105, .0105, .0125], [.022, -.006, .021, .025], [.004, .000, .0275, .032], [-.022, .000, .030, .034], [-.050, -.010, .031, .035],
     [-.085, -.028, .042, .044], [-.130, -.044, .056, .056], [-.190, -.054, .061, .060], [-.250, -.055, .056, .053], [-.310, -.050, .043, .040],
     [-.360, -.044, .029, .027], [-.400, -.040, .018, .016]])
-SPINE[:, 2:] *= np.interp(SPINE[:, :1], [-.13, -.06, .03], [1., .84, .74])     # a dove's small round head on a full breast
+SPINE[3:, 2:] *= np.interp(SPINE[3:, :1], [-.13, -.06, .03], [1., .84, .74])     # a dove's small round head on a full breast
 EYE_Y = np.array([.008, .0188, .004])
 GOLD, BLUE, GREEN, WHITE, BLACK = (.80, .78, .75), (.74, .74, .75), (.78, .78, .77), (.62, .50, .46), (.76, .75, .73)
 
@@ -82,7 +82,7 @@ class Whole:
         side = (belly > .25) & (x <= -.030) & (x > -.10)     # gold runs up the side of the neck
         col[side] = GOLD
         face = (np.hypot((x - .008) / .0068, (z - .004) / .0066) < 1) & (np.abs(up) < .80)
-        keep = x < .0298
+        keep = x < .0318
         col = np.clip(col * g.uniform(.94, 1.05, n)[:, None], 0, 1)
         back = np.tile([[-1., 0, -.05]], (n, 1)) + g.normal(0, .06, (n, 3))
         lay(P[keep], N[keep], back[keep], size[keep], col[keep])
@@ -113,10 +113,12 @@ class Whole:
             s.o.append(obj(mesh('eye', v, grid_faces(26, 32, True)[:, ::-sd], [eye_mat()], dict(r=r), smooth=True), blur=True))
         # lower mandible
         v, f, a = B.beak()
-        top = B.slim(v, .44, .30, .17, -.0088)
+        top = B.slim(v, .50, .40, .20, -.0092)
         s.o.append(obj(mesh('beaktop', top, f, [beak_mat()], dict(t=a), smooth=True), blur=True))
-        v = B.slim(v, .39, .26, .10, -.0128)
+        v = B.slim(v, .46, .32, .175, -.0118)
         s.o.append(obj(mesh('beaklow', v, f, [beak_mat()], dict(t=a), smooth=True), blur=True))
+        for sd in (1, -1):                                  # the pale cere over the nostrils
+            s.o.append(obj(mesh('cere', E * [.0062, .0027, .0026] + [.0335, sd * .0024, -.0068], grid_faces(26, 32, True), [plain('cere', (.72, .68, .64), .6)], smooth=True), blur=True))
         # tail: twelve feathers, the middle pair longest
         V, UV, F = [], [], []
         for i in range(12):

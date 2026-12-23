@@ -24,11 +24,11 @@ def rays(w, h, R, lens):
 def hg(c, g): return (1 - g * g) / (1 + g * g - 2 * g * c) ** 1.5
 
 
-def haze(c, m, d, eye, air, depth=20000.):
+def haze(c, m, d, eye, air, depth=20000., close=0.):
     dist = m * depth; sky = m > .9995
-    if depth < 20000: dist = np.minimum(dist, 350.)                        # out of focus: depth is an average there, so keep the air thin at the skyline
+    if depth < 20000 or close > 0: k = 1. if depth < 20000 else close; dist = dist * (1 - k) + np.minimum(dist, 350.) * k                        # out of focus: depth is an average there, so keep the air thin at the skyline
     z0, dz, H = max(eye[2], 0), d[..., 2], air['h']; q = np.where(np.abs(dz) < 1e-4, 1e-4, dz) * dist / H
-    tau = air['b'] * np.exp(-z0 / H) * dist * np.where(np.abs(q) < 1e-3, 1, (1 - np.exp(-np.clip(q, -30, 30))) / np.where(q == 0, 1, q)); soft = ss(.80, 1., m) if depth < 20000 else sky * 1.; tau = np.minimum(tau, 8) * (1 - soft) + soft * (air['b'] * np.exp(-z0 / H) * H * 1.5 * np.exp(-np.maximum(dz, 0) * 9)); tr = np.exp(-tau)[..., None].astype(np.float32)
+    tau = air['b'] * np.exp(-z0 / H) * dist * np.where(np.abs(q) < 1e-3, 1, (1 - np.exp(-np.clip(q, -30, 30))) / np.where(q == 0, 1, q)); soft = ss(.80, 1., m) if depth < 20000 else sky * (1. - close) + ss(.30, 1., m) * close; tau = np.minimum(tau, 8) * (1 - soft) + soft * (air['b'] * np.exp(-z0 / H) * H * 1.5 * np.exp(-np.maximum(dz, 0) * 9)); tr = np.exp(-tau)[..., None].astype(np.float32)
     cs = d @ air['s'].astype(np.float32); lit = np.array(air['amb'], np.float32) + np.array(air['sunc'], np.float32) * (.050 * hg(cs, .72) + .02 * hg(cs, .2))[..., None]; ang = np.arccos(np.clip(cs, -1, 1)); disc = np.where(sky, 1 - ss(np.radians(.27), np.radians(.42), ang), 0)[..., None]
     return c * tr + lit * (1 - tr) + disc * np.array(air['sunc'], np.float32) * air['disc']
 
@@ -66,8 +66,8 @@ def agx(c):
     return out
 
 
-def finish(wp, bp, eye, R, lens, air, ev, seed=1, depth=20000.):
-    c, m, _ = read(wp); h, w = c.shape[:2]; d = rays(w, h, R, lens); c = shafts(haze(c, m, d, eye, air, depth), m, d, air, R, lens)
+def finish(wp, bp, eye, R, lens, air, ev, seed=1, depth=20000., close=0.):
+    c, m, _ = read(wp); h, w = c.shape[:2]; d = rays(w, h, R, lens); c = shafts(haze(c, m, d, eye, air, depth, close), m, d, air, R, lens)
     if bp: b, _, a = read(bp); c = c * (1 - a[..., None]) + b
     x = agx(glare((c * 2. ** ev).astype(np.float32)).astype(np.float32)); g = (x @ np.array([.2627, .678, .0593], np.float32))[..., None]; x = g + (x - g) * 1.08; x = x + .020 * np.sin(2 * np.pi * (np.clip(x, 0, 1) - .5))
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); r = np.hypot((xx - w / 2) / w * .8, (yy - h / 2) / h) * 1.7; x = x * (1 - .13 * ss(.5, 1.2, r))[..., None]; n = cv2.GaussianBlur(np.random.default_rng(seed).normal(size=(h, w, 1)).astype(np.float32), (0, 0), .6)

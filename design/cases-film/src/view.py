@@ -1,7 +1,7 @@
 """python view.py OUTDIR VIEWS [SCALE] [SPP]    steps 2 and 3: the hero from outside, the town from a few places, each through the whole finishing chain."""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-import lib, ir, ledge, logan, macaw, bird, grade, cv2
+import lib, cases, ir, ledge, logan, macaw, bird, grade, cv2
 out, views = sys.argv[1], sys.argv[2].split(','); K = float(sys.argv[3]) if len(sys.argv) > 3 else .4; SPP = int(sys.argv[4]) if len(sys.argv) > 4 else 12; os.makedirs(out, exist_ok=True)
 D = np.radians
 
@@ -13,20 +13,15 @@ def frame(yaw, pitch, roll=0.):
 AIR = dict(b=6e-4, h=150, amb=(.20, .25, .34), sunc=(2.3, 1.55, .92), s=sun_vec(*ir.SUN), disc=170., rays=.10)
 # name: eye, head yaw/pitch, body yaw/pitch/bank, lens, exposure, wing phase (None: no hero), look at the dove from outside
 V = dict(street=((-40, 1.2, 15.5), (1, -8), (0, -4, 7), 16.5, .35, .12), roofs=((-70, 6, 27.), (-6, -10), (0, -6, -10), 18.5, .4, .62), low=((4, -.6, 6.2), (3, 6), (0, 2, 0), 22., .6, None), dove=((-24., 1.8, 12.4), (0, 0), (0, 0, 0), 40., .5, .10))
-P = np.array([-30., -6.95, 12.6]); E = P + [0, .02, .235]
-G = lambda ui, k, light, ev, air, flower=((.50, .012, .016), (.72, .05, .05)), lit=(.16, 1.6, .07, 0.): (ui, k, light, ev, air, flower, lit)
-DAY, NIGHT = AIR, dict(AIR, b=5e-4, amb=(.030, .045, .085), sunc=(.10, .08, .10), disc=0., rays=0., s=sun_vec(math.radians(4), math.radians(-5)))
-SC = dict(load=G('load', 1.5, None, .75, DAY), fast=G('ad1', 1.3, None, .75, DAY), friday=G('st_table', 1.5, (math.radians(10), math.radians(24), 6.5, .16, (1., .92, .80), 1.0, .7, (7, 7, 7)), .15, dict(AIR, s=sun_vec(math.radians(10), math.radians(24)), amb=(.30, .40, .56)), ((.62, .60, .56), (.82, .80, .74))),
-          group=G('group', .085, (math.radians(4), math.radians(-5), .0001, .36, (1, 1, 1), 1.2, .3, (.03, .03, .05)), 3.1, NIGHT, lit=(.42, .42, .002, 6.)), quiet=G('l_fast', 1.2, (math.radians(3), math.radians(4.), 4.2, .24, (1., .66, .42), 1.6, .8, (4.2, 2.9, 2.3)), .75, dict(AIR, sunc=(2.3, 1.25, .62), s=sun_vec(math.radians(3), math.radians(4)))))
-for n_ in SC: V[n_] = (tuple(E + np.array([.06, .02, -.02])), (.5, -14.5), (0, 0, 0), 46., SC[n_][3], None)
+from cases import SC
+for n_, c in SC.items(): P = np.array(c['at']); V[n_] = (tuple(P + np.array([.06, -.04 * c['side'], .215])), (-.5 * c['side'], -14.5), (0, 0, 0), 46., c['ev'], None)
 shot = views[0] if views[0] in SC else None
 sc = reset(SPP, int(1080 * K), int(1920 * K)); sc.cycles.volume_bounces = 0;  t0 = time.time(); 
-if shot: ir.LIT[:] = SC[shot][6][:3]; ir.LAMP[0] = SC[shot][6][3]
-ir.town(light=SC[shot][2] if shot else None)
-old = set(sc.objects)
-if shot: AIR = SC[shot][4]; sc.world.mist_settings.depth = 1500.; tel = ledge.build(P, os.environ['BD'] + f'/screens/{os.environ.get("UI", SC[shot][0])}.png', SC[shot][1], flower=SC[shot][5])
-if shot == 'group':                                                       # the lamp of the room behind the balcony door
-    A = bpy.data.lights.new('room lamp', 'AREA'); A.shape, A.size, A.size_y, A.energy, A.color = 'RECTANGLE', .9, 2., .62, (1., .60, .30); o = obj(A, 'room lamp'); o.location = P + [.15, -1.65, .1]; o.rotation_euler = (Vector((*P,)) + Vector((.45, 0, .1)) - o.location).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
+c = SC.get(shot)
+if shot: ir.LIT[:], ir.LAMP[0], AIR = c['lit'][:3], c['lit'][3], dict(AIR, **c['air'])
+ir.town(light=c and c['light']); old = set(sc.objects)
+if shot: sc.world.mist_settings.depth = 1500.; tel = ledge.build(c['at'], os.environ['BD'] + f'/screens/{os.environ.get("UI", c["ui"])}.png', c['k'], c['place'], c['side'])
+if shot and c.get('lamp'): cases.lamp(c)
 near = [o for o in sc.objects if o not in old and o.type == 'MESH']
 print('@@ town', round(time.time() - t0), flush=True)
 cam = camera(); Lg = logan.Logan(); Wh = macaw.Whole(Lg.wo); own = [*Lg.wo.values(), Lg.bk, Lg.breast, *Lg.feet.values()]; Lg.breast.hide_render = True

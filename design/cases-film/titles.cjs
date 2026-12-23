@@ -1,0 +1,5 @@
+// The lettering over the picture, transparent, 1080x1920. node titles.cjs OUTDIR
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true });
+const F = [500, 700, 900].map((w) => `@font-face{font-family:R;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`${R}/node_modules/@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-${w}-normal.woff2`).toString('base64')})}`).join('');
+const T = { q_fast: ['מתי יוצא הצום?'], p_fast: ['הצום נגמר.', 'הפרסומות עוד לא.'] };
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); for (const [n, l] of Object.entries(T)) { await p.setContent(`<!doctype html><html dir="rtl"><style>${F}*{margin:0}div{position:absolute;top:${l.length > 1 ? 150 : 190}px;left:0;right:0;text-align:center;font:900 124px/134px R;color:#13233d}</style><div>${l.join('<br>')}</div>`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${OUT}/${n}.png`, omitBackground: true }); } await b.close(); })();

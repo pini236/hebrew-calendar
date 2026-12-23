@@ -123,20 +123,33 @@ class N:
 def skin_mat(tone='#c98f6e'):
     m = N('skin'); T = MH + 'textures/mpfb_'; base = srgb(tone); r = m.rest()
     red = tuple(a * b for a, b in zip(base, (1.02, .62, .56))); yel = tuple(a * b for a, b in zip(base, (1.02, 1.03, .88))); dk = tuple(a * .72 for a in base)
-    c = m.ramp(m.noise(26, 6, .62, r), [(.32, tuple(a * .92 for a in base)), (.5, base), (.70, yel)])
+    c = m.ramp(m.noise(26, 6, .62, r), [(.30, tuple(a * .80 for a in base)), (.5, base), (.72, tuple(a * 1.12 for a in yel))])
     at_ = m.n('ShaderNodeAttribute', attribute_name='red'); mo = m.ramp(m.noise(90, 5, .7, r), [(.30, .25), (.72, 1.0)]); mu = m.n('ShaderNodeMath', operation='MULTIPLY'); m.l(at_.outputs['Fac'], mu.inputs[0]); m.l(mo, mu.inputs[1])
     c = m.mix(mu.outputs[0], c, red)
     at2 = m.n('ShaderNodeAttribute', attribute_name='dark'); c = m.mix(at2.outputs['Fac'], c, tuple(a * b for a, b in zip(base, (.50, .40, .42))))
     sp = m.ramp(m.noise(310, 2, .5, r), [(.66, 0.0), (.76, .30)]); c = m.mix(sp, c, dk)
     c = m.mix(m.img(T + 'lips.jpg'), c, tuple(a * b for a, b in zip(base, (.90, .56, .54)))); c = m.mix(m.img(T + 'fingernails.jpg'), c, tuple(a * b for a, b in zip(base, (1.08, .88, .85))))
     m.l(c, m.p.inputs['Base Color'])
-    m.p.inputs['Subsurface Weight'].default_value = 1; m.p.inputs['Subsurface Scale'].default_value = .0020; m.p.inputs['Subsurface Radius'].default_value = (1, .42, .25); m.p.subsurface_method = 'BURLEY'
-    ro = m.ramp(m.noise(60, 4, .6, r), [(.3, .40), (.7, .56)]); oi = m.n('ShaderNodeAttribute', attribute_name='oil'); ro = m.mix(oi.outputs['Fac'], ro, (.30, .30, .30)); nl = m.mix(m.img(T + 'fingernails.jpg'), ro, (.24, .24, .24)); m.l(nl, m.p.inputs['Roughness']); m.p.inputs['IOR'].default_value = 1.42
+    m.p.inputs['Subsurface Weight'].default_value = .75; m.p.inputs['Subsurface Scale'].default_value = .0020; m.p.inputs['Subsurface Radius'].default_value = (1, .42, .25); m.p.subsurface_method = 'BURLEY'
+    ro = m.ramp(m.noise(60, 4, .6, r), [(.3, .34), (.7, .52)]); oi = m.n('ShaderNodeAttribute', attribute_name='oil'); ro = m.mix(oi.outputs['Fac'], ro, (.30, .30, .30)); nl = m.mix(m.img(T + 'fingernails.jpg'), ro, (.24, .24, .24)); m.l(nl, m.p.inputs['Roughness']); m.p.inputs['IOR'].default_value = 1.42
     v = m.n('ShaderNodeTexVoronoi', Scale=1150, Randomness=1.0); v.feature = 'F1'; m.l(r, v.inputs['Vector']); po = m.ramp(v.outputs['Distance'], [(.0, 0.0), (.42, 1.0)])
-    m.bump(po, .45, .00040); v2 = m.n('ShaderNodeTexVoronoi', Scale=620); v2.feature = 'DISTANCE_TO_EDGE'; m.l(r, v2.inputs['Vector']); m.bump(m.ramp(v2.outputs['Distance'], [(0, 0.0), (.18, 1.0)]), .35, .00034)
-    m.bump(m.noise(230, 6, .65, r), .40, .0009)
+    m.bump(po, .75, .00055); v2 = m.n('ShaderNodeTexVoronoi', Scale=620); v2.feature = 'DISTANCE_TO_EDGE'; m.l(r, v2.inputs['Vector']); m.bump(m.ramp(v2.outputs['Distance'], [(0, 0.0), (.18, 1.0)]), .35, .00034)
+    m.bump(m.noise(230, 6, .65, r), .60, .0012)
     w = m.n('ShaderNodeAttribute', attribute_name='crease'); m.bump(w.outputs['Fac'], 1.0, .0011)
     return m.m
+
+SKIN = os.environ.get('PROMO_WORK', '') + '/skin/'   # made by skin.py from MakeHuman's photographic skins (CC0)
+def skin_mat(tone=None):
+    """Real skin: colour and wrinkles from photographs, pores on top, light scattering underneath"""
+    m = N('skin'); r = m.rest(); c = m.img(SKIN + 'col.png', False); hs = m.n('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = 1.12; hs.inputs['Value'].default_value = .90; m.l(c, hs.inputs['Color']); c = hs.outputs[0]
+    at_ = m.n('ShaderNodeAttribute', attribute_name='red'); mo = m.ramp(m.noise(75, 6, .7, r), [(.35, .1), (.70, .75)]); mu = m.n('ShaderNodeMath', operation='MULTIPLY'); m.l(at_.outputs['Fac'], mu.inputs[0]); m.l(mo, mu.inputs[1]); c = m.mix(mu.outputs[0], c, (.92, .62, .56), 'MULTIPLY'); dk = m.n('ShaderNodeAttribute', attribute_name='dark'); c = m.mix(dk.outputs['Fac'], c, (.46, .38, .38), 'MULTIPLY')
+    c = m.mix(1.0, c, m.ramp(m.noise(34, 7, .68, r), [(.30, (.80, .76, .74)), (.55, (1., 1., 1.)), (.75, (1.08, 1.04, .98))]), 'MULTIPLY'); sp = m.ramp(m.noise(260, 2, .5, r), [(.67, 0.0), (.74, .35)]); c = m.mix(sp, c, (.55, .42, .36), 'MULTIPLY'); m.l(c, m.p.inputs['Base Color'])
+    p = m.p.inputs; p['Subsurface Weight'].default_value = 1; p['Subsurface Scale'].default_value = .0022; p['Subsurface Radius'].default_value = (1, .38, .22); m.p.subsurface_method = 'RANDOM_WALK_SKIN'; p['IOR'].default_value = 1.4
+    oi = m.n('ShaderNodeAttribute', attribute_name='oil'); ro = m.mix(oi.outputs['Fac'], m.ramp(m.noise(110, 5, .65, r), [(.3, .36), (.7, .60)]), (.27, .27, .27)); m.l(ro, p['Roughness']); p['Coat Weight'].default_value = .08; p['Coat Roughness'].default_value = .25
+    m.bump(m.img(SKIN + 'h.png'), .7, .0011)
+    v = m.n('ShaderNodeTexVoronoi', Scale=980, Randomness=1.0); m.l(r, v.inputs['Vector']); m.bump(m.ramp(v.outputs['Distance'], [(0, 0.0), (.40, 1.0)]), .55, .00045)
+    v2 = m.n('ShaderNodeTexVoronoi', Scale=560); v2.feature = 'DISTANCE_TO_EDGE'; m.l(r, v2.inputs['Vector']); m.bump(m.ramp(v2.outputs['Distance'], [(0, 0.0), (.16, 1.0)]), .5, .00035); m.bump(m.noise(210, 6, .68, r), .35, .0008)
+    w = m.n('ShaderNodeAttribute', attribute_name='crease'); m.bump(w.outputs['Fac'], .7, .0009); return m.m
 
 def eye_objs(b, side, look=(0, -1, 0)):
     """Sclera with veins, iris as fibres, a clear cornea bulging over it"""
@@ -148,7 +161,7 @@ def eye_objs(b, side, look=(0, -1, 0)):
     mp = m.n('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (9, 2.2, 1); m.l(po.outputs[0], mp.inputs[0]); fib = m.noise(1.8, 6, .7, mp.outputs[0], .6)
     iris = m.ramp(fib, [(.30, srgb('#2a1608')), (.52, srgb('#5b3517')), (.72, srgb('#8d5a2a'))])
     I = .485; ring = m.ramp(dv.outputs[0], [(I * .36, 0.0), (I * .40, 1.0), (I * .84, 1.0), (I * .985, .22), (I * 1.0, .2)]); iris = m.mix(1.0, iris, ring, 'MULTIPLY')
-    scl = m.ramp(m.noise(900, 6, .7, tc.outputs['Object'], 2.5), [(.50, srgb('#ddd3c8')), (.66, srgb('#d3b3a6'))]); lim = m.ramp(dv.outputs[0], [(I * .97, 0.0), (I * 1.05, 1.0)]); m.l(m.mix(lim, iris, scl), m.p.inputs['Base Color']); m.p.inputs['Roughness'].default_value = .35; m.p.inputs['Subsurface Weight'].default_value = .25; m.p.inputs['Subsurface Scale'].default_value = .002
+    scl = m.ramp(m.noise(900, 6, .7, tc.outputs['Object'], 2.5), [(.50, srgb('#ddd3c8')), (.66, srgb('#d3b3a6'))]); lim = m.ramp(dv.outputs[0], [(I * .97, 0.0), (I * 1.05, 1.0)]); scl = m.mix(1.0, scl, m.ramp(dv.outputs[0], [(I, (.80, .78, .77)), (.95, (.46, .38, .36))]), 'MULTIPLY'); m.l(m.mix(lim, iris, scl), m.p.inputs['Base Color']); m.p.inputs['Roughness'].default_value = .35; m.p.inputs['Subsurface Weight'].default_value = .25; m.p.inputs['Subsurface Scale'].default_value = .002
     def ball(name, prof, mat):
         bm = bmesh.new(); rows = []
         for r, z in prof: rows.append([bm.verts.new((r * math.cos(6.28318 * k / 64), r * math.sin(6.28318 * k / 64), z)) for k in range(64)])
@@ -167,7 +180,7 @@ def eye_objs(b, side, look=(0, -1, 0)):
 # ---------- hair ----------
 def hair_mat(name, col, melanin=None, rough=.32):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = t.nodes.new('ShaderNodeOutputMaterial'); h = t.nodes.new('ShaderNodeBsdfHairPrincipled'); h.model = 'CHIANG'; h.parametrization = 'MELANIN'
-    a = t.nodes.new('ShaderNodeAttribute'); a.attribute_name = 'mel'; t.links.new(a.outputs['Fac'], h.inputs['Melanin']); h.inputs['Melanin Redness'].default_value = .30; h.inputs['Roughness'].default_value = rough; h.inputs['Radial Roughness'].default_value = .5; h.inputs['Random Roughness'].default_value = .3
+    a = t.nodes.new('ShaderNodeAttribute'); a.attribute_name = 'mel'; t.links.new(a.outputs['Fac'], h.inputs['Melanin']); h.inputs['Melanin Redness'].default_value = .14; h.inputs['Roughness'].default_value = rough; h.inputs['Radial Roughness'].default_value = .5; h.inputs['Random Roughness'].default_value = .3
     t.links.new(h.outputs[0], o.inputs['Surface']); return m
 
 def curves(name, S, rad, mel, mat, tip=.25):
@@ -205,16 +218,18 @@ class Man:
         s.mouth = np.array([0, s.tip[1] + .018, s.tip[2] - .031])
         top = np.where(bodyi & mid)[0]; s.top = x[top[np.argmax(x[top, 2])]]
     # rest-pose masks
+    def off_ear(s, P):
+        r = P - s.ey; return ~((np.abs(r[:, 0]) > .0752) & (r[:, 1] > .060) & (r[:, 1] < .108) & (r[:, 2] > -.055) & (r[:, 2] < .026))
     def beard_d(s, P):
         """How densely the beard grows at a point of the face (rest coordinates relative to eyes, chin, ears)"""
         x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; e, m, c = s.ey, s.mouth, s.chin; back = e[1] + .098
         line = np.interp(x, [0, .018, .030, .045, .060, .075, .09], [m[2] + .017, m[2] + .017, m[2] + .006, m[2] + .010, m[2] + .026, e[2] - .004, e[2] + .01])
         up = 1 - smooth(z, line - .006, line + .005); low = smooth(z, c[2] - .045, c[2] - .020); bk = 1 - smooth(y, back - .012, back)
         lip = 1 - np.exp(-(np.maximum(0, np.hypot(x / .0285, (z - m[2]) / .0085)) ** 6) * .8); lip = np.where(y < m[1] + .03, 1 - np.exp(-np.hypot(x / .029, (z - m[2]) / .0095) ** 6), 1)
-        nose = 1 - smooth(z, m[2] + .017, m[2] + .021) * (x < .02); mo = (np.abs(P[:, 0]) < .032) & (z > m[2] + .004); return np.clip(up * low * bk * lip * nose * np.where(mo, 1.0, .62), 0, 1)
+        nose = 1 - smooth(z, m[2] + .017, m[2] + .021) * (x < .02); mo = (np.abs(P[:, 0]) < .032) & (z > m[2] + .004); return np.clip(up * low * bk * lip * nose * np.where(mo, 1.0, .62) * s.off_ear(P), 0, 1)
     def scalp_d(s, P):
-        x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; e = s.ey; hl = np.interp(y - e[1], [-.05, .02, .05, .075, .09, .2], [e[2] + .082, e[2] + .074, e[2] + .046, e[2] + .012, e[2] - .012, e[2] - .062]); hl = np.where((x > .05) & (y - e[1] > .055) & (y - e[1] < .085), e[2] - .008, hl)
-        return smooth(z, hl - .004, hl + .008)
+        x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; e = s.ey; hl = np.interp(y - e[1], [-.05, .02, .05, .075, .09, .2], [e[2] + .076, e[2] + .070, e[2] + .046, e[2] + .012, e[2] - .012, e[2] - .062]); hl = np.where((x > .05) & (y - e[1] > .055) & (y - e[1] < .085), e[2] - .008, hl)
+        return smooth(z, hl - .004 - .003 * np.sin(P[:, 0] * 310) * np.sin(P[:, 1] * 270 + 1), hl + .006) * s.off_ear(P)
     def follow(s, S, i, u, v):
         """Carry strands built in the rest pose with the skin they grow from"""
         b = s.b; f = s.T[i]; w = np.stack([1 - u - v, u, v], 1); W = np.einsum('nk,nkj->nj', w, b.W[f]); b._m = {}; T = np.stack([b.M(k) for k in b.names]); B = np.einsum('nj,jab->nab', W, T); return np.einsum('nab,npb->npa', B[:, :3, :3], S) + B[:, None, :3, 3]
@@ -224,51 +239,73 @@ class Man:
         S = make(p, nr); S = s.follow(S, ix[i], u, v); m = len(p); return curves(name, S, rad * s.rng.uniform(.7, 1.2, m), mel(m, p), mat, tip)
     def build(s, hair=1.0, sub=2, gaze=None):
         b = s.b; V = b.rest; e = s.ey; o = b.mesh('skin', s.body, skin_mat(s.tone), sub=sub); s.skin = o; used = np.array(o['used']); P = V[used]; X = P.copy(); X[:, 0] = np.abs(X[:, 0])
-        red = .75 * blob(X, (.043, e[1] + .010, e[2] - .038), (.024, .04, .020)) + .9 * blob(P, s.tip, (.016, .02, .017)) + .55 * blob(X, (.030, e[1], e[2] - .012), (.02, .03, .008)) + .8 * smooth(X[:, 0], .068, .080) * (np.abs(P[:, 2] - e[2] + .02) < .05) + .25 * blob(P, (0, e[1] - .02, e[2] + .045), (.05, .04, .03))
+        red = .8 * blob(X, (.043, e[1] + .010, e[2] - .038), (.026, .04, .022)) + .9 * blob(P, s.tip, (.016, .02, .017)) + .55 * blob(X, (.030, e[1], e[2] - .012), (.02, .03, .008)) + .8 * smooth(X[:, 0], .068, .080) * (np.abs(P[:, 2] - e[2] + .02) < .05) + .25 * blob(P, (0, e[1] - .02, e[2] + .045), (.05, .04, .03))
         hand = smooth(np.abs(P[:, 0]), b.bones['wrist.L'][0][0] - .01, b.bones['wrist.L'][0][0] + .02); 
         for q in 'LR':
             for a in range(1, 6):
                 for k in (1, 2, 3): red += .55 * blob(P, b.bones[f'finger{a}-{k}.{q}'][0 if k > 1 else 0], (.011,) * 3)
                 red += .6 * blob(P, b.bones[f'finger{a}-3.{q}'][1], (.013,) * 3)
-        dark = .55 * blob(X, (.027, e[1] + .002, e[2] - .017), (.017, .03, .007)) + .35 * blob(X, (.013, e[1] + .002, e[2] - .002), (.007, .03, .012)) + .22 * s.beard_d(P)
+        dark = .55 * blob(X, (.027, e[1] + .002, e[2] - .017), (.017, .03, .007)) + .35 * blob(X, (.013, e[1] + .002, e[2] - .002), (.007, .03, .012)) + .35 * s.beard_d(P) + .85 * s.scalp_d(P)
         oil = .8 * blob(P, s.tip, (.018, .03, .03)) + .6 * blob(P, (0, e[1] - .02, e[2] + .045), (.04, .05, .022)) + .4 * blob(X, (.043, e[1], e[2] - .024), (.02, .04, .012))
         # creases: forehead, crow's feet, between the brows, under the eyes
         r = P - e; ax_ = np.abs(r[:, 0]); wv = .0022 * np.sin(r[:, 0] * 95 + 1) + .0012 * np.sin(r[:, 0] * 210); cr = sum(k_ * np.exp(-((r[:, 2] - h_ - wv * s_) / .0011) ** 2) * (1 - smooth(ax_, .022, .045)) * (r[:, 1] < .03) for h_, k_, s_ in ((.036, .8, 1), (.0445, 1., 1.3), (.053, .7, .8)))
         cr = 1 - .85 * np.clip(cr, 0, 1)
         self_n = lambda n, v: (o.data.attributes.new(n, 'FLOAT', 'POINT').data.foreach_set('value', np.clip(v, 0, 1).astype(np.float32)))
-        self_n('red', red * .8); self_n('dark', dark); self_n('oil', oil); self_n('crease', cr)
+        self_n('red', red); self_n('dark', dark); self_n('oil', oil); self_n('crease', cr)
         lk = gaze if gaze is not None else s.look
         for q in 'LR': eye_objs(b, q, lk)
-        s.hair(hair); return o
+        s.hair(hair); s.glasses(); return o
+    def glasses(s):
+        """Thin metal frame, sitting on the nose and on the ears; the lenses only reflect"""
+        b = s.b; e = s.ey; H = Matrix(b.M('head').tolist()); y = e[1] - .0245; hw, hh, cx = .0255, .0170, .0332; zc = e[2] - .004
+        fm = N('frame'); fm.p.inputs['Base Color'].default_value = (.10, .09, .085, 1); fm.p.inputs['Metallic'].default_value = 1; fm.p.inputs['Roughness'].default_value = .24
+        lm = bpy.data.materials.new('lens'); lm.use_nodes = True; t = lm.node_tree; t.nodes.clear(); out = t.nodes.new('ShaderNodeOutputMaterial'); mx = t.nodes.new('ShaderNodeMixShader'); fr = t.nodes.new('ShaderNodeFresnel'); fr.inputs['IOR'].default_value = 1.22; tr = t.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (.965, .98, .97, 1); gl = t.nodes.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .01
+        hf = t.nodes.new('ShaderNodeMath'); hf.operation = 'MULTIPLY'; hf.inputs[1].default_value = .45; t.links.new(fr.outputs[0], hf.inputs[0]); t.links.new(hf.outputs[0], mx.inputs[0]); t.links.new(tr.outputs[0], mx.inputs[1]); t.links.new(gl.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], out.inputs[0])
+        bend = lambda x: 1.6 * max(0, abs(x) - .012) ** 2 * 1.6
+        def wire(pts, r, closed=False):
+            c = bpy.data.curves.new('wire', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = r; c.bevel_resolution = 4; sp = c.splines.new('POLY'); sp.points.add(len(pts) - 1)
+            for q, p in zip(sp.points, pts): q.co = (*(H @ Vector(p)), 1)
+            sp.use_cyclic_u = closed; sp.use_smooth = True; c.materials.append(fm.m); o = bpy.data.objects.new('wire', c); bpy.context.scene.collection.objects.link(o)
+        for sg in (1, -1):
+            R = []
+            for a in np.linspace(0, 2 * math.pi, 72, endpoint=False):
+                c_, s_ = math.cos(a), math.sin(a); ex = .62; x = cx + hw * abs(c_) ** ex * np.sign(c_); z = zc + hh * abs(s_) ** ex * np.sign(s_) * (1 - .10 * (c_ < 0) * abs(c_)); R.append((sg * x, y + bend(x) - .10 * (z - zc) * -1, z))
+            wire(R, .00065, True); me = bpy.data.meshes.new('lens'); me.from_pydata([H @ Vector(p) for p in R], [], [list(range(72))]); me.materials.append(lm); lo = bpy.data.objects.new('lens', me); bpy.context.scene.collection.objects.link(lo); lo.visible_shadow = False
+            xo = cx + hw; ear = np.array([.0795, e[1] + .076, e[2] + .014]); hinge = np.array([xo + .0075, y + bend(xo) + .003, zc + .009])
+            wire([(sg * xo, y + bend(xo), zc + .008), (sg * hinge[0], hinge[1], hinge[2])], .0010)
+            skin_x = lambda y_: np.interp(y_ - e[1], [0, .02, .04, .05, .06, .076], [.0600, .0672, .0716, .0736, .0762, .0785]) + .0016
+            wire([(sg * max(hinge[0] + (ear[0] - hinge[0]) * u ** .7, skin_x(hinge[1] + (ear[1] - hinge[1]) * u)), hinge[1] + (ear[1] - hinge[1]) * u, hinge[2] + (ear[2] - hinge[2]) * u) for u in np.linspace(0, 1, 16)] + [(sg * (ear[0] - .001), ear[1] + .012, ear[2] - .012), (sg * (ear[0] - .003), ear[1] + .017, ear[2] - .028)], .00095)
+            wire([(sg * (cx - hw + .001), y, zc + .001), (sg * .0085, y + .006, zc - .002), (sg * .0095, y + .011, zc - .006)], .00045)
+        wire([(x, y - .0012 * math.cos(x / .0085 * 1.5), zc + .0055 + .0022 * math.cos(x / .0085 * 1.5)) for x in np.linspace(-.0088, .0088, 12)], .0009)
     def hair(s, k=1.0):
         rng = s.rng; e, m, c = s.ey, s.mouth, s.chin; bm = hair_mat('beard', None, rough=.34); hm = hair_mat('hair', None, rough=.30); n_ = lambda a: int(a * k)
         def field(P, f, seed):   # smooth random directions, so that hairs clump and wander together
             r = np.random.default_rng(seed); W = r.normal(size=(10, 3)) * f; ph = r.uniform(0, 6.28, (10, 3)); return np.stack([np.sin(P @ W.T + ph[:, j]).sum(1) for j in range(3)], 1) / 3.2
         def beard(P, Nn):
-            n = len(P); K = 14; x = P[:, 0]; ax = np.abs(x); front = np.exp(-(ax / .045) ** 2); must = (P[:, 2] > m[2] + .002) & (ax < .034); side = smooth(ax, .050, .068)
-            L = (.030 + .050 * front * smooth(m[2] + .01 - P[:, 2], 0, .035) + .010 * (1 - side)) * rng.uniform(.55, 1.12, n); L = np.where(must, .017 * rng.uniform(.7, 1.1, n) + .010 * np.clip(ax / .03, 0, 1), L); L *= 1 - .55 * side * smooth(P[:, 2], m[2], e[2] - .01)
+            n = len(P); K = 20; x = P[:, 0]; ax = np.abs(x); front = np.exp(-(ax / .045) ** 2); must = (P[:, 2] > m[2] + .002) & (ax < .034); side = smooth(ax, .050, .068)
+            L = (.034 + .062 * front * smooth(m[2] + .01 - P[:, 2], 0, .035) + .010 * (1 - side)) * rng.uniform(.45, 1.15, n); L = np.where(must, .021 * rng.uniform(.7, 1.1, n) + .010 * np.clip(ax / .03, 0, 1), L); L *= 1 - .55 * side * smooth(P[:, 2], m[2], e[2] - .01)
             down = np.stack([-.10 * x / .05, -.22 - .55 * smooth(m[2] - P[:, 2], .0, .05), np.full(n, -1.)], 1); down[must] = np.stack([np.sign(x) * (.55 + 10 * ax), np.full(n, -.22), np.full(n, -.75)], 1)[must]; down /= np.linalg.norm(down, axis=1, keepdims=True)
             cl = np.round(P / .0042) * .0042 + 0; rc = field(cl * 1.0, 700, 3); rf = field(P, 160, 4); rs = rng.normal(size=(n, 3)); S = np.zeros((n, K, 3)); p = P.copy(); d = Nn * .75 + down * .65 + rs * .10; d /= np.linalg.norm(d, axis=1, keepdims=True); ph = rng.uniform(0, 6.28, n); ph2 = np.sin(cl @ np.array([900., 700., 1100.])) * 3; st = L / (K - 1)
-            wav = np.where(must, .10, .26)
+            wav = np.where(must, .22, .62)
             for j in range(K):
-                S[:, j] = p; u = j / (K - 1); tgt = down + .30 * rf + .26 * rc + .10 * rs + (wav * np.sin(u * 9 + ph2 + .35 * ph))[:, None] * np.stack([np.cos(ph2), np.sin(ph2), 0 * ph], 1); g = .10 + .34 * min(1, u * 2.4); d = d * (1 - g) + tgt * g; d /= np.linalg.norm(d, axis=1, keepdims=True); p = p + d * st[:, None]
+                S[:, j] = p; u = j / (K - 1); tgt = down + .30 * rf + .26 * rc + .17 * rs + (wav * np.sin(u * 15 + ph2 + .55 * ph))[:, None] * np.stack([np.cos(ph2), np.sin(ph2), 0 * ph], 1); g = .10 + .34 * min(1, u * 2.4); d = d * (1 - g) + tgt * g; d /= np.linalg.norm(d, axis=1, keepdims=True); p = p + d * st[:, None]
                 # stay outside the face and chest
             return S
-        def mel_b(n, P): g = .86 + .09 * rng.random(n); gray = rng.random(n) < .07 + .16 * np.exp(-((np.abs(P[:, 0]) - .018) / .012) ** 2) * (P[:, 2] < m[2]); g[gray] = rng.uniform(.03, .16, gray.sum()); return g
-        s.strands('beard', s.beard_d, n_(46000), beard, bm, .000048, mel_b, .35)
+        def mel_b(n, P): g = .86 + .09 * rng.random(n); gray = rng.random(n) < .14 + .24 * np.exp(-((np.abs(P[:, 0]) - .018) / .014) ** 2) * (P[:, 2] < m[2]); g[gray] = rng.uniform(.03, .16, gray.sum()); return g
+        s.strands('beard', s.beard_d, n_(78000), beard, bm, .000058, mel_b, .35)
         s.strands('stubble', lambda P: s.beard_d(P + np.array([0, 0, -.004])), n_(9000), lambda P, Nn: np.stack([P + (Nn * .5 + np.array([0, -.2, -.8])) * t for t in np.linspace(0, .0045, 4)], 1), bm, .000038, mel_b, .5)
         def short(P, Nn):
-            n = len(P); K = 7; L = .011 * rng.uniform(.75, 1.15, n) * np.interp(P[:, 2], [e[2] - .05, e[2] + .06], [.6, 1.7]); fl = np.stack([.0 * P[:, 0], np.full(n, .55), np.full(n, -.70)], 1); r = rng.normal(size=(n, 3)) * .12 + .2 * field(P, 120, 8); S = np.zeros((n, K, 3)); p = P.copy(); d = Nn * .8 + fl * .5 + r
+            n = len(P); K = 7; L = .011 * rng.uniform(.75, 1.15, n) * np.interp(P[:, 2], [e[2] - .05, e[2] + .06], [.6, 1.7]); fl = np.stack([.0 * P[:, 0], np.full(n, .55), np.full(n, -.70)], 1); r = rng.normal(size=(n, 3)) * .12 + .08 * field(P, 120, 8); S = np.zeros((n, K, 3)); p = P.copy(); d = Nn * .8 + fl * .5 + r
             for j in range(K): S[:, j] = p; d = d * .8 + (fl + r) * .3; d /= np.linalg.norm(d, axis=1, keepdims=True); p = p + d * (L / (K - 1))[:, None]
             return S
-        s.strands('hair', s.scalp_d, n_(70000), short, hm, .000042, lambda n, P: np.where(rng.random(n) < .10, .1, .87 + .08 * rng.random(n)), .4)
+        s.strands('hair', s.scalp_d, n_(115000), short, hm, .000050, lambda n, P: np.where(rng.random(n) < .10, .1, .87 + .08 * rng.random(n)), .4)
         # brows
         eb = lambda P: s.brow_d(P)
         def brow(P, Nn):
-            n = len(P); K = 7; sg = np.sign(P[:, 0]); ax = np.abs(P[:, 0]); L = .0085 * rng.uniform(.6, 1.1, n); t = smooth(ax, .010, .045); d0 = np.stack([sg * (.35 + .65 * t), np.full(n, -.05), .85 - 1.15 * t], 1) + rng.normal(size=(n, 3)) * .13; S = np.zeros((n, K, 3)); p = P.copy()
+            n = len(P); K = 7; sg = np.sign(P[:, 0]); ax = np.abs(P[:, 0]); L = .0100 * rng.uniform(.5, 1.15, n); t = smooth(ax, .010, .045); d0 = np.stack([sg * (.35 + .65 * t), np.full(n, -.05), .85 - 1.15 * t], 1) + rng.normal(size=(n, 3)) * .22; S = np.zeros((n, K, 3)); p = P.copy()
             for j in range(K): S[:, j] = p; d = d0 + Nn * (.55 - .75 * j / K); d /= np.linalg.norm(d, axis=1, keepdims=True); p = p + d * (L / (K - 1))[:, None]
             return S
-        s.strands('brows', eb, n_(3600), brow, hm, .00005, lambda n, P: .84 + .10 * rng.random(n), .3); s.lashes(hm)
+        s.strands('brows', eb, n_(4200), brow, hm, .000058, lambda n, P: .84 + .10 * rng.random(n), .3); s.lashes(hm)
     def brow_d(s, P):
         x, z = np.abs(P[:, 0]), P[:, 2]; e = s.ey; c = e[2] + np.interp(x, [.010, .025, .040, .052], [.0165, .0215, .0225, .0150]); w = np.interp(x, [.008, .016, .034, .055], [.0048, .0056, .0042, .0010]); return np.exp(-np.abs((z - c) / w) ** 3) * smooth(x, .008, .013) * (1 - smooth(x, .050, .056)) * (P[:, 1] < e[1] + .03)
     def lashes(s, mat):
@@ -289,7 +326,7 @@ class Man:
     def kippah(s, back=.030, size=.083):
         """Black velvet, four gores, a stitched hem"""
         b = s.b; from mathutils import Vector; from mathutils.bvhtree import BVHTree
-        used = np.array(s.skin['used']); H = used[(b.rest[used][:, 2] > s.ey[2] + .01)]; I = np.linalg.inv(b.M('head')); ax = np.array([0, .30, 1.]); ax /= np.linalg.norm(ax); ctr = np.array([0, s.top[1] + back * .4, s.ey[2] + .020]); bv = BVHTree.FromPolygons(b.rest.tolist(), [b.F[f] for f in s.body]); u_ = np.array([1., 0, 0]); v_ = np.cross(ax, u_); bm = bmesh.new(); rows = []; Hm = b.M('head')
+        used = np.array(s.skin['used']); H = used[(b.rest[used][:, 2] > s.ey[2] + .01)]; I = np.linalg.inv(b.M('head')); ax = np.array([0, .30, 1.]); ax /= np.linalg.norm(ax); ctr = np.array([0, s.top[1] + back * .15, s.ey[2] + .020]); bv = BVHTree.FromPolygons(b.rest.tolist(), [b.F[f] for f in s.body]); u_ = np.array([1., 0, 0]); v_ = np.cross(ax, u_); bm = bmesh.new(); rows = []; Hm = b.M('head')
         for j in range(31):
             row = []
             for i in range(144):
@@ -317,13 +354,13 @@ def curl(b, side, f, a, spread=0.):
         b.rot[f'finger{f}-{k}.{side}'] = R
 def orient(b, side, along, normal):
     """Turn the hand at the wrist so that the fingers point along and the palm faces normal; the forearm takes most of the twist"""
-    b.rot.pop(f'wrist.{side}', 0); b._m = {}; _, _, al, n = palm(b, side, True); P = b.M(f'lowerarm02.{side}')[:3, :3]
+    b.rot.pop(f'wrist.{side}', 0); b.rot.pop(f'lowerarm02.{side}', 0); b._m = {}; _, _, al, n = palm(b, side, True); P = b.M(f'lowerarm02.{side}')[:3, :3]
     y = np.asarray(along, float); y /= np.linalg.norm(y); z = np.asarray(normal, float); z -= y * (z @ y); z /= np.linalg.norm(z); A = np.stack([np.cross(y, z), y, z], 1); B = np.stack([np.cross(al, n), al, n], 1); R = P.T @ A @ B.T
     a = b.bones[f'wrist.{side}'][0] - b.bones[f'lowerarm02.{side}'][0]; a /= np.linalg.norm(a)
     v = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]); w = math.sqrt(max(0, 1 + np.trace(R))) * 2; t = 2 * math.atan2(v @ a / max(w, 1e-6), w / 4)   # the twist part of R about the forearm
     t = (t + math.pi) % (2 * math.pi) - math.pi; b.rot[f'lowerarm02.{side}'] = rod(a, t * .72); b.rot[f'wrist.{side}'] = rod(a, -t * .72) @ R; b._m = {}
 
-GRIP = dict(f=(14, 78, 45), op=75, ab=30, t2=(20, 35), idx=(4, 24, 16), at=(.0215, .025, .033, .003))
+GRIP = dict(f=(8, 78, 45), op=75, ab=30, t2=(20, 35), idx=(4, 24, 16), at=(.0205, .025, .033, .012))
 def grip(b, sd, g=GRIP):
     """One hand round a phone: three fingers over the far edge, the first finger along its back, the thumb at the near edge"""
     for i, (k, e) in enumerate(((2, -2), (3, 0), (4, 0), (5, 4))): f = g['f'] if k > 2 else g['idx']; curl(b, sd, k, (f[0] + (4 * i if k > 2 else 0), f[1], f[2]), e)
@@ -421,21 +458,41 @@ def tailor(man, open_=.022, vest='#101012'):
         p, d = R[i][3], pts[i][1]; bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=32, radius1=.0054, radius2=.0048, depth=.0022); me = bpy.data.meshes.new('bt'); bm.to_mesh(me); me.materials.append(bt.m); o = bpy.data.objects.new('bt', me); bpy.context.scene.collection.objects.link(o); o.matrix_world = Matrix.Translation(Vector(p - d * .0012)) @ Matrix(np.block([[between(np.array([0, 0, 1.]), -d), np.zeros((3, 1))], [np.zeros((1, 3)), 1]]).tolist()); o.modifiers.new('b', 'BEVEL').width = .0004
     if not vest: return
     pel_ = b.bones['spine05'][0][2] - .05
-    # waistcoat: from the shirt's own surface, without sleeves, open in a V
-    me = man.shirt.data; n = len(me.vertices); co = np.zeros(n * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); r = np.zeros(n * 3, np.float32); me.attributes['rest'].data.foreach_get('vector', r); r = r.reshape(-1, 3); sh = b.bones['upperarm01.L'][0]; ax = np.abs(r[:, 0]); front = r[:, 1] < nk[1] - .01
-    vz = nk[2] - .010 - .30 * (1 - np.clip(ax / .092, 0, 1)); keep = (ax < sh[0] - .022 + .06 * np.clip((nk[2] - .06 - r[:, 2]) / .1, -.3, .12)) & ~(front & (r[:, 2] > vz)) & ~(~front & (r[:, 2] > nk[2] + .012)); vm = fabric(  'vest', vest, .82, 2200, .35, .35).m
-    F = [list(p.vertices) for p in me.polygons if all(keep[i] for i in p.vertices)]; us = sorted({i for f in F for i in f}); mp = {i: k for k, i in enumerate(us)}; mv = bpy.data.meshes.new('vest'); EC = {}
-    for f in F:
-        for a_, b_ in zip(f, f[1:] + f[:1]): k_ = (min(a_, b_), max(a_, b_)); EC[k_] = EC.get(k_, 0) + 1
-    nb = {}
-    for (a_, b_), c_ in EC.items():
-        if c_ == 1: nb.setdefault(a_, []).append(b_); nb.setdefault(b_, []).append(a_)
-    nn = np.zeros(n * 3, np.float32); me.vertices.foreach_get('normal', nn); nn = nn.reshape(-1, 3); co = co + nn * .0055
-    for _ in range(420):
-        new = {i: co[i] * .4 + (co[q[0]] + co[q[1]]) * .3 for i, q in nb.items() if len(q) == 2 and r[i, 2] > pel_}
-        for i, p_ in new.items(): co[i] = p_
-    mv.from_pydata(co[us].tolist(), [], [[mp[i] for i in f] for f in F]); mv.polygons.foreach_set('use_smooth', [True] * len(F)); mv.materials.append(vm); a_ = mv.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); a_.data.foreach_set('vector', r[us].ravel())
-    o = bpy.data.objects.new('vest', mv); bpy.context.scene.collection.objects.link(o); s = o.modifiers.new('sm', 'LAPLACIANSMOOTH') if False else o.modifiers.new('sm', 'SMOOTH'); s.factor = .5; s.iterations = 14; sw = o.modifiers.new('w', 'SHRINKWRAP'); sw.target = man.shirt; sw.wrap_method = 'NEAREST_SURFACEPOINT'; sw.wrap_mode = 'OUTSIDE'; sw.offset = .0045; s2 = o.modifiers.new('sm2', 'SMOOTH'); s2.iterations = 3; t = o.modifiers.new('s', 'SOLIDIFY'); t.thickness = .0042; t.offset = 1; q = o.modifiers.new('b', 'BEVEL'); q.width = .0014; q.segments = 2; q.limit_method = 'ANGLE'; man.vest = o
+    # waistcoat: the shirt's own surface, cut along clean lines in the rest pose (no sleeves, open in a V), then set off it
+    me = man.shirt.data; sh = b.bones['upperarm01.L'][0]; bm = bmesh.new(); bm.from_mesh(me); rl = bm.verts.layers.float_vector['rest']; pl = bm.verts.layers.float_vector.new('posed'); bm.normal_update()
+    for v in bm.verts: v[pl] = v.co + v.normal * .0050; v.co = v[rl]
+    def cut(sel, co, no):
+        f = [q for q in bm.faces if sel(q.calc_center_median())]; g = {e for q in f for e in q.edges} | {v for q in f for v in q.verts} | set(f); bmesh.ops.bisect_plane(bm, geom=list(g), plane_co=co, plane_no=no, dist=1e-6)
+    zt, zb = nk[2] - .004, nk[2] - .315; fr_ = lambda c: c.y < nk[1] - .012; bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    for g in (1, -1): cut(lambda c, g=g: fr_(c) and c.x * g > -.01 and c.z > zb - .03, (0, 0, zb), Vector((g * (zt - zb), 0, -.088)))
+    ah = [(sh[0] - .004, nk[2] - .02), (sh[0] - .014, nk[2] - .09), (sh[0] - .008, nk[2] - .15), (sh[0] + .02, nk[2] - .20)]
+    arm_ = lambda z: float(np.interp(-z, [-q[1] for q in ah], [q[0] for q in ah]))
+    for g in (1, -1):
+        for (x0, z0_), (x1, z1_) in zip(ah, ah[1:]): cut(lambda c, g=g, z0_=z0_, z1_=z1_: c.x * g > .08 and z1_ - .012 < c.z < z0_ + .06, (g * x0, 0, z0_), Vector((g * (z0_ - z1_), 0, (x1 - x0))))
+    zn = nk[2] + .014; cut(lambda c: c.z > zn - .02, (0, 0, zn), Vector((0, 0, 1)))
+    vee = lambda c: abs(c.x) < .088 * (c.z - zb) / (zt - zb)
+    dead = [f for f in bm.faces for c in [f.calc_center_median()] if (fr_(c) and c.z > zb and vee(c)) or c.z > zn or abs(c.x) > arm_(c.z) + 1e-4]; bmesh.ops.delete(bm, geom=dead, context='FACES')
+    seen, best = set(), []   # only the one big piece
+    for f0 in bm.faces:
+        if f0 in seen: continue
+        st, isl = [f0], []; seen.add(f0)
+        while st:
+            f = st.pop(); isl.append(f)
+            for e in f.edges:
+                for q in e.link_faces:
+                    if q not in seen: seen.add(q); st.append(q)
+        if len(isl) > len(best): best = isl
+    keep_ = set(best); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in keep_], context='FACES'); bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if v.is_boundary], dist=.0004)
+    for v in bm.verts: v.co = v[pl]
+    for _ in range(30):
+        new = {}
+        for v in bm.verts:
+            if v.is_boundary and v[rl].z > b.bones['spine05'][0][2]:
+                q = [e.other_vert(v).co for e in v.link_edges if e.is_boundary]
+                if len(q) == 2: new[v] = v.co * .4 + (q[0] + q[1]) * .3
+        for v, p in new.items(): v.co = p
+    mv = bpy.data.meshes.new('vest'); bm.to_mesh(mv); mv.materials.clear(); mv.materials.append(fabric('vest', vest, .82, 2200, .35, .35).m); mv.polygons.foreach_set('use_smooth', [True] * len(mv.polygons)); mv.polygons.foreach_set('material_index', [0] * len(mv.polygons))
+    o = bpy.data.objects.new('vest', mv); bpy.context.scene.collection.objects.link(o); q = o.modifiers.new('sm', 'SMOOTH'); q.factor = .5; q.iterations = 6; sw = o.modifiers.new('w', 'SHRINKWRAP'); sw.target = man.shirt; sw.wrap_method = 'NEAREST_SURFACEPOINT'; sw.wrap_mode = 'OUTSIDE'; sw.offset = .0045; q = o.modifiers.new('sm2', 'SMOOTH'); q.iterations = 4; t = o.modifiers.new('s', 'SOLIDIFY'); t.thickness = .0040; t.offset = 1; q = o.modifiers.new('b', 'BEVEL'); q.width = .0012; q.segments = 2; q.limit_method = 'ANGLE'; man.vest = o
 
 def hold(man, side, centre, up, to, elbow, g=GRIP, a=.95):
     """Bring the hand so that the phone's middle is at centre, its long side along up and its screen towards `to`"""

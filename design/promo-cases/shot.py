@@ -14,7 +14,7 @@ def lamp(loc, tgt, e, size, c, sy=None):
 OFF = np.array([0, .53, -.195])
 def person(phone_at, to_face=(0, -.17, .78), pose=None, left='table', expr=None, hair=1.0, sim=20, side='R', elbow=(-.45, -.10, .15), vest=True):
     before = set(bpy.data.objects); M = mn.Man(expr=expr); b = M.b
-    for k, v in {**{'neck01': (6, 0, 0), 'neck02': (4, 0, 0), 'head': (7, -4, 5), 'spine03': (6, 0, 0), 'spine01': (5, 0, 0)}, **(pose or {})}.items(): b.rot[k] = mn.deg(*v)
+    for k, v in {**{'neck01': (6, 0, 0), 'neck02': (4, 0, 0), 'head': (9, -3, -4), 'spine03': (6, 0, 0), 'spine01': (5, 0, 0)}, **(pose or {})}.items(): b.rot[k] = mn.deg(*v)
     P = mn.hold(M, side, phone_at, [0, -.6, .7], to_face, elbow)
     if left == 'table':
         b.reach('L', [.17, -.36, .222], [.42, -.10, .20]); mn.orient(b, 'L', [-.8, -.5, .02], [0, .06, -1])
@@ -30,7 +30,7 @@ def person(phone_at, to_face=(0, -.17, .78), pose=None, left='table', expr=None,
 def room(hour, far=True):
     if far: WD.WY, WD.X0, WD.X1, WD.Z0, WD.Z1 = 1.75, -.92, -.02, .10, 1.45
     WD.wall(); WD.blocks(); set_time(hour)
-LOOKDOWN = {'eye-left-closure': .16, 'eye-right-closure': .16, 'eyebrows-left-inner-up': .25, 'eyebrows-right-inner-up': .25, 'eyebrows-left-down': .35, 'eyebrows-right-down': .35, 'mouth-depression': .12, 'mouth-compression': .15}
+LOOKDOWN = {'eye-left-closure': .22, 'eye-right-closure': .22, 'eyebrows-left-inner-up': .25, 'eyebrows-right-inner-up': .25, 'eyebrows-left-down': .12, 'eyebrows-right-down': .12, 'mouth-depression': .12, 'mouth-compression': .15}
 def table_fast():
     woodtable(); WD.napkin((.235, -.05, 0), .1); plate((.02, -.10, 0)); 
 def look_up(loc, tgt, up, lens, focus, f):
@@ -40,7 +40,7 @@ def sh(f): SH[f.__name__] = f; return f
 @sh
 def fast_man():
     room(15.95); M = person([-.03, -.40, .47], expr=LOOKDOWN); show('ad1', 1.6); table_fast(); WD.cutlery('spoon', (.150, -.10, 0), 0); WD.tumbler((-.20, -.08, 0)); WD.plant((-.62, .16, 0))
-    f = Vector(M.eye); lamp((-1.3, .2, 1.0), f, 26, .8, (.62, .76, 1.0), 1.1); lamp((1.1, .9, 1.25), f, 20, .35, (1, .74, .46)); lamp((.8, -.9, .9), f, 5, .9, (1, .86, .7)); lamp(Vector(M.P[:3, 3]) + Vector(M.P[:3, 2]) * .02, f, .55, .07, (1, .84, .66), .14)
+    f = Vector(M.eye); lamp((-1.25, -.15, .85), f, 30, .45, (.86, .92, 1.0), .9); lamp((1.0, 1.0, 1.0), f, 15, .25, (1, .72, .44)); lamp((1.0, -.7, .5), f, 1.3, .9, (1, .82, .64)); lamp(Vector(M.P[:3, 3]) + Vector(M.P[:3, 2]) * .02, f, .35, .07, (1, .84, .66), .14)
     look((.42, -.72, .46), (-.02, .36, .455), 55, f + Vector((0, -.03, 0)), 2.8)
 @sh
 def fast_hand():
@@ -105,5 +105,6 @@ def quiet():
     lamp((-.6, .3, .6), (0, -.1, .05), 1.6, .4, (.65, .75, 1)); lamp((.7, -.4, .55), (0, -.1, .06), 3.0, .3, (1, .78, .52))
     look((.05, -.53, .15), (.002, -.08, .085), 52, (0, -.12, .08), 2.8)
 SH[A.shot]()
+if os.environ.get('CROP'): S.render.use_border = S.render.use_crop_to_border = True; S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = map(float, os.environ['CROP'].split(','))
 S.cycles.max_bounces = 7; S.cycles.transparent_max_bounces = 12
 S.render.filepath = f'{OUT}/{A.shot}.png'; bpy.ops.render.render(write_still=True)

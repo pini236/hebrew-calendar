@@ -69,7 +69,7 @@ def flat(x, y, rz): root.rotation_mode = 'XYZ'; root.rotation_euler = (-math.pi 
 def omer_calls():
     """The phone alone on the table, buzzing"""
     WD.wall(); WD.blocks(); set_time(21.2); woodtable(); see_screen(); show('calls', .9); flat(-.005, -.17, .10); tea.location = (.13, .02, 0); hide(tea, False)
-    lamp((.55, .05, .42), (0, -.1, 0), 5.0, .12, (1, .70, .42)).visible_glossy = False; lamp((-.75, .35, .30), (0, -.1, 0), .8, .3, (1, .75, .5)); lamp((-.7, .3, .6), (0, -.1, 0), 1.0, .5, (.45, .58, 1)).visible_glossy = False
+    lamp((.55, .05, .42), (0, -.1, 0), 5.0, .12, (1, .70, .42)).visible_glossy = False; lamp((-.75, .35, .30), (0, -.1, 0), .8, .3, (1, .75, .5)).visible_glossy = False; sun.visible_glossy = False; lamp((-.7, .3, .6), (0, -.1, 0), 1.0, .5, (.45, .58, 1)).visible_glossy = False
     look((.03, -.50, .27), (.005, -.145, .0), 48, (-.005, -.20, .008), 4.0)
 @sh
 def quiet():

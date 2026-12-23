@@ -8,7 +8,6 @@ const GOLD = '#FFCB6B';
 const L = {
   a1: big('עוד לא חמש.', 150), a2: big('וכבר מחר.', 150, GOLD),
   b1: big('הלוח שלכם יודע?', 122), b2: big('הלוח הזה כן.', 122, GOLD),
-  b3: `<div style="display:inline-block;background:#fbfaf6;border-radius:34px;padding:20px 40px 24px;font:600 46px/1.3 ${SANS};color:#8a5608;box-shadow:0 18px 50px rgba(0,0,0,.45)">מהשקיעה כבר כ׳ טבת, אור ליום רביעי</div>`,
   c1: big('השמיים שבמסך', 122), c2: big('זזים עם השעה.', 122, GOLD),
   d1: big('תזכורת לתפילין.', 118), d2: big('ואם שכחתם, עוד אחת.', 112, GOLD),
   e1: big('לא מפספסים', 118), e2: big('סוף זמן ק״ש.', 118, GOLD),
@@ -31,7 +30,7 @@ const L = {
     const h = await p.evaluate(() => Math.ceil(document.body.getBoundingClientRect().height));
     await p.screenshot({ path: `${OUT}/${n}.png`, omitBackground: true, clip: { x: 0, y: 0, width: 1080, height: h } });
   };
-  for (const [n, h] of Object.entries(L)) await shot(n, h, !/^(m|b3)/.test(n));
+  for (const [n, h] of Object.entries(L)) await shot(n, h, !/^m/.test(n));
   // the counter: the number `npm run verify` reports
   for (let i = 0; i <= 30; i++) await shot(`j1-${i}`, `<div dir="ltr" style="font:600 190px/1.1 ${SANS};color:#FBF4E4;font-variant-numeric:tabular-nums">${Math.round(391562 * (1 - Math.pow(1 - i / 30, 3))).toLocaleString('en-US')}</div>`);
   await b.close();

@@ -26,6 +26,11 @@ const st=document.createElement('style');st.textContent=${JSON.stringify(FONTS)}
 '#nt .h{display:flex;align-items:center;gap:8px;font-size:13px;color:#5d5d57}#nt img{width:21px;height:21px;border-radius:6px}#nt .t{font-weight:600;font-size:20px;margin-top:8px;line-height:1.25}#nt .b{font-size:16.5px;margin-top:3px;color:#33332e}'+
 '#nt .a{display:inline-block;margin-top:9px;font-weight:600;font-size:16px;color:#1d6b4c;padding:5px 13px;margin-right:-13px;border-radius:14px}';
 document.head.append(st);
+// the sunset line, brought forward on the screen: the same words, larger, the rest a little darker
+const veil=document.createElement('div');veil.style.cssText='position:fixed;inset:0;z-index:9980;background:#0c0a14;opacity:0;pointer-events:none';
+const cl=document.createElement('div');cl.style.cssText='position:fixed;left:12px;right:12px;z-index:9985;background:#fffefa;border-radius:17px;padding:11px 0 13px;text-align:center;direction:rtl;font:600 20.5px/1.3 '+${JSON.stringify(SANS)}+';color:#8a5608;opacity:0;box-shadow:0 8px 26px rgba(0,0,0,.35);white-space:nowrap';document.body.append(veil,cl);
+window.__line=(k)=>{const e=[...document.querySelectorAll('body *')].find(e=>e!==cl&&!e.children.length&&e.textContent.startsWith('מהשקיעה כבר'));if(!e||k<=0){veil.style.opacity=cl.style.opacity=0;return}
+const r=e.getBoundingClientRect();cl.textContent=e.textContent;cl.style.top=(r.top+r.height/2-25)+'px';cl.style.opacity=Math.min(1,k*2);cl.style.transform='scale('+(.66+.34*k)+')';veil.style.opacity=.34*k};
 const sb=document.createElement('div');sb.id='sb';document.body.append(sb);
 const nt=document.createElement('div');nt.id='nt';document.body.append(nt);
 window.__sb=(t,dark)=>{sb.style.color=dark?'#1d1d1a':'#fff';sb.innerHTML='<span>'+t+'</span><i></i><svg width="46" height="13" viewBox="0 0 46 13" fill="currentColor"><path d="M0 12h3V9H0zM4.500 12h3V6h-3zM9 12h3V3H9zM13.500 12h3V0h-3z"/><rect x="22.500" y="1" width="20" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="24.500" y="3" width="14" height="7" rx="1.500"/><rect x="43.500" y="4.500" width="1.800" height="4" rx=".9"/></svg>'};
@@ -43,7 +48,7 @@ const CAND = { at: '15:36', t: '🕯️ הדלקת נרות בעוד 30 דק׳',
 
 const SHOTS = {
   // sunset: the line "מהשקיעה כבר כ׳ טבת" comes in
-  s2: { n: 150, time: (f) => dusk1 + (24 * MIN * f) / 149 },
+  s2: { n: 150, line: (f) => ease((f - 68) / 14), time: (f) => dusk1 + (24 * MIN * f) / 149 },
   // the night and the morning, at the hours of scene.py s3
   s3: { n: 150, time: (f) => { const u = f / 149; return hour(17.02 + (31 - 17.02) * (0.5 * u + 0.5 * ease(u))); } },
   s4: { n: 150, time: (f) => (f < 72 ? hour(31) + 1000 * f / 30 : hour(24 + 8 + 19 / 60) + 1000 * f / 30), nt: (f) => (f < 72 ? [TEF, drop(f, 6, 62), f > 48 && f < 60 ? 1 : 0] : [SHMA, drop(f, 80, 999), 0]) },
@@ -82,6 +87,7 @@ const SHOTS = {
       await p.clock.runFor(33); now += 33;
       const [n, y, press] = s.nt ? s.nt(f) : [null, -300, 0];
       await p.evaluate(([t, dark, n, y, press, sc]) => { window.__sb(t, dark); window.__nt(n, y, press); if (sc != null) scrollTo(0, sc); }, [fmt.format(t), !!s.dark, n, y, press, s.scroll ? s.scroll(f, h) : null]);
+      if (s.line) await p.evaluate((k) => window.__line(k), s.line(f));
       await p.screenshot({ path: path.join(dir, String(f).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 95 });
     }
     console.log(name, h.learn);

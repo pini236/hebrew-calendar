@@ -19,9 +19,9 @@ SHOTS = [
     ('s1', 0, 150, lambda f: f, None, .42),
     ('s2', 150, 300, lambda f: f, lambda f: f, .45),
     ('s3', 300, 450, lambda f: f, lambda f: f, .50),
-    ('s4', 450, 600, lambda f: f, lambda f: f, .52),
-    ('s5a', 600, 675, lambda f: 0, lambda f: f, .52), ('s5b', 675, 750, lambda f: 0, lambda f: f, .52),
-    ('s5c', 750, 825, lambda f: 0, lambda f: f, .52), ('s5d', 825, 900, lambda f: 0, lambda f: f, .45),
+    ('s4', 450, 600, lambda f: f, lambda f: f, .44),
+    ('s5a', 600, 675, lambda f: f, lambda f: f, .44), ('s5b', 675, 750, lambda f: f, lambda f: f, .44),
+    ('s5c', 750, 825, lambda f: f, lambda f: f, .44), ('s5d', 825, 900, lambda f: f, lambda f: f, .45),
     ('s6', 900, 1012, lambda f: f * 119 / 111, None, .55),
     ('s7', 1012, 1200, lambda f: f * 209 / 187, lambda f: f * 209 / 187, .40),
     ('s8', 1200, 1350, lambda f: min(120, f * 120 / 149), None, 0),
@@ -30,7 +30,7 @@ SHOTS = [
 A, B_ = 128, 262
 TITLES = [
     ('a1', -20, 146, 120), ('a2', 58, 146, 292),
-    ('b1', 158, 294, A), ('b2', 176, 294, B_ - 8), ('b3', 222, 294, None),
+    ('b1', 158, 294, A), ('b2', 176, 294, B_ - 8), 
     ('c1', 308, 444, A), ('c2', 322, 444, B_),
     ('d1', 454, 520, A), ('d2', 466, 520, B_), ('e1', 526, 596, A), ('e2', 536, 596, B_),
     ('f1', 602, 672, A), ('f2', 612, 672, B_), ('g1', 677, 747, A), ('g2', 687, 747, B_ - 8),
@@ -46,7 +46,9 @@ def plate(shot, k): return cv2.imread(f'{WORK}/r/{shot}/{k:04d}.png').astype(np.
 @lru_cache(4)
 def keys(shot): return sorted(int(os.path.basename(p)[:4]) for p in glob.glob(f'{WORK}/r/{shot}/[0-9]*.png'))
 @lru_cache(12)
-def corners(shot): return {int(k): np.array(v) for k, v in json.load(open(f'{WORK}/r/{shot}/corners.json')).items()}
+def corners(shot): return {int(k): np.array(v[:4]) for k, v in json.load(open(f'{WORK}/r/{shot}/corners.json')).items()}
+@lru_cache(12)
+def cocs(shot): return {int(k): [v[4][0], v[4][1], v[5][0]] for k, v in json.load(open(f'{WORK}/r/{shot}/corners.json')).items()}
 def flow(a, b):
     g = [cv2.cvtColor((np.sqrt(x) * 255).astype(np.uint8), cv2.COLOR_BGR2GRAY) for x in (a, b)]
     d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(1)
@@ -79,13 +81,11 @@ UW, UH = 975, 2110
 SS = 2
 @lru_cache(1)
 def screen_mask():
-    r = int(.0088 / .07 * UW); m = np.zeros((UH, UW), np.uint8)
+    r = int(.0092 / .07 * UW); m = np.zeros((UH, UW), np.uint8)
     cv2.rectangle(m, (r, 0), (UW - r, UH), 255, -1); cv2.rectangle(m, (0, r), (UW, UH - r), 255, -1)
     for x in (r, UW - r - 1):
         for y in (r, UH - r - 1): cv2.circle(m, (x, y), r, 255, -1, cv2.LINE_AA)
-    # the glass: a very faint, wide reflection
-    yy, xx = np.mgrid[0:UH, 0:UW].astype(np.float32); g = np.clip(1 - np.abs((xx + yy * .42) - 760) / 420, 0, 1) ** 2 * .045
-    return m.astype(np.float32) / 255, g[..., None]
+    return cv2.GaussianBlur(m, (0, 0), .8).astype(np.float32) / 255
 
 
 def app(shot, i):
@@ -114,21 +114,28 @@ def frame(n):
     bg = background(shot, t); img = cv2.resize(bg, (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1)
     img = np.clip(img + .35 * (img - cv2.GaussianBlur(img, (0, 0), 1.6)), 0, 1)
     if ta:
-        q = quad(shot, t); m, g = screen_mask(); ui = app(shot, ta(f)); off = 1.
+        q = quad(shot, t); m = screen_mask(); off = 1.
         if shot == 's7': off = 1 - ease((t - 66) / 14)
         if off > 0:
-            c0 = q.mean(0); q = c0 + (q - c0) * 1.004
             P = cv2.getPerspectiveTransform(np.float32([[0, 0], [UW, 0], [UW, UH], [0, UH]]), np.float32(q))
-            r = np.linalg.norm(q[1] - q[0]) / UW
-            if r < .85: k = .42 / r; ui = cv2.GaussianBlur(ui, (0, 0), k)
-            dim = {'s2': .93, 's3': .93, 's7': .95}.get(shot, 1.)
-            if shot == 's3': dim = .93 - .22 * ease((f - 8) / 20) + .29 * ease((f - 100) / 30)
-            ui = ui * dim * (1 - g) + g
+            r = np.linalg.norm(q[1] - q[0]) / UW; ui = app(shot, ta(f)) ** 2.2
+            dim = {'s2': .84, 's7': .80, 's5d': .84}.get(shot, .88)     # the phone dims in a dim room
+            if shot == 's3': dim = .84 - .32 * ease((f - 8) / 20) + .36 * ease((f - 100) / 30)
+            ui = (ui * .975 + .004) * dim * np.float32([.965, .99, 1.0])   # a real panel: no pure black, a little warm
+            # the lens: the app is as soft as the phone round it, more towards the top and the foot
+            C = cocs(shot); kk = min(C, key=lambda k: abs(k - t)); base = max(.55, .40 / r)
+            sg = [np.hypot(base, c * H / r * .27) for c in C[kk]]; lv = sorted({round(x, 2) for x in sg})
+            B = {x: cv2.GaussianBlur(ui, (0, 0), x) for x in lv}; v = np.linspace(0, 1, UH, dtype=np.float32)[:, None, None]
+            a0, a1, a2 = (B[round(x, 2)] for x in sg); up = np.clip(1 - v * 2, 0, 1) ** 1.5; dn = np.clip(v * 2 - 1, 0, 1) ** 1.5
+            ui = a1 * (1 - up - dn) + a0 * up + a2 * dn
             u4 = np.dstack([ui, np.ones(m.shape, np.float32)]) * m[..., None]
-            w4 = cv2.warpPerspective(u4, P, (W, H), flags=cv2.INTER_LINEAR)
-            al = w4[..., 3:]; img = img * (1 - al) + (w4[..., :3] * off + img * 0) * al
-    if shot.startswith('s5'):   # a still plate: a slow push, settling after the cut
-        z = 1.0 + .045 * f / 75 + .05 * (1 - out(f / 12)); M = np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H * .55 * (1 - z)]]); img = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            w4 = cv2.warpPerspective(u4, P, (W, H), flags=cv2.INTER_AREA if r < .6 else cv2.INTER_LINEAR)
+            light = w4[..., :3] * off
+            gx_ = cv2.resize(light, (W // 6, H // 6), interpolation=cv2.INTER_AREA); halo = cv2.resize(cv2.GaussianBlur(gx_, (0, 0), 5) * .020 + cv2.GaussianBlur(gx_, (0, 0), 22) * .022, (W, H))
+            lin = img ** 2.2 + light + halo        # light adds to light: the reflections on the glass stay over the app
+            img = np.where(lin > .75, .75 + .25 * np.tanh((lin - .75) / .25), lin) ** (1 / 2.2)
+    if shot.startswith('s5'):   # settling after the cut
+        z = 1.0 + .05 * (1 - out(f / 12)); M = np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H * .55 * (1 - z)]]); img = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     # bloom, then the grade
     small = cv2.resize(img, (W // 4, H // 4), interpolation=cv2.INTER_AREA); hi = np.clip(small - .80, 0, 1) * (2.4 if shot in ('s7', 's1', 's6') else 1.0)
     gl = cv2.GaussianBlur(hi, (0, 0), 7) + .7 * cv2.GaussianBlur(hi, (0, 0), 28); gl = cv2.resize(gl, (W, H)) * np.float32([.62, .85, 1.0]); img = 1 - (1 - img) * (1 - np.clip(gl * .55, 0, 1))
@@ -136,13 +143,11 @@ def frame(n):
         img = img * VIG
         img = img * (1 - dark * TOP * (1 if n > 12 or True else 0)) + np.float32([.10, .06, .05]) * dark * TOP * .35
     for name, t0, t1, y in TITLES:
-        if not t0 <= n < t1 + 8: continue
-        i = out((n - t0) / 13); o = ease((n - t1) / 6); src = name
+        t1 -= 3
+        if not t0 <= n < t1 + 6: continue
+        i = out((n - t0) / 13); o = ease((n - t1) / 5); src = name
         if name == 'j1': src = f'j1-{int(np.clip((n - t0) / 32 * 30, 0, 30))}'
         im = title(src)
-        if name == 'b3':     # the line itself, lifted off the screen
-            q = quad(shot, t); y = float(q[0][1] + (q[3][1] - q[0][1]) * (320 / 844)) - 96; s = .86 + .14 * i
-            lay(img, im, W / 2 * (1 - s), y + 40 * (1 - i), i * (1 - o), s); continue
         lay(img, im, 0, y + 46 * (1 - i) - 14 * o, i * (1 - o))
     if shot == 's8': img = img * ease((f + 3) / 9) if f < 9 else img
     if shot == 's7' and f > 180: img = img * (1 - ease((f - 180) / 8))

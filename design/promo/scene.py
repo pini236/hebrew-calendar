@@ -321,10 +321,19 @@ def light(name, kind, loc=(0, 0, 0), target=None, size=1., energy=1., color=(1, 
     o = bpy.data.objects.new(name, d); col.objects.link(o); o.location = loc
     if target is not None: o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
     return o
+cardm = bpy.data.materials.new('card'); cardm.use_nodes = True; t = cardm.node_tree; t.nodes.clear()
+ko = t.nodes.new('ShaderNodeOutputMaterial'); ke = t.nodes.new('ShaderNodeEmission'); kc = t.nodes.new('ShaderNodeTexCoord'); kg = t.nodes.new('ShaderNodeTexGradient'); kg.gradient_type = 'SPHERICAL'
+km = t.nodes.new('ShaderNodeMapping'); km.inputs['Location'].default_value = (.35, -.25, 0); km.inputs['Scale'].default_value = (.85, .7, 1); kr = t.nodes.new('ShaderNodeValToRGB')
+kr.color_ramp.elements[0].color = (.015, .015, .018, 1); kr.color_ramp.elements[1].position = .62; kr.color_ramp.elements[0].position = .10; kr.color_ramp.elements[1].color = (1, 1, 1, 1)
+t.links.new(kc.outputs['Object'], km.inputs[0]); t.links.new(km.outputs[0], kg.inputs[0]); t.links.new(kg.outputs['Fac'], kr.inputs[0]); t.links.new(kr.outputs[0], ke.inputs[0]); t.links.new(ke.outputs[0], ko.inputs[0])
+cardm.cycles.emission_sampling = 'NONE'
+bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=1.6)
+card = obj('card', bm, cardm, (0, -1.9, .7), (math.pi / 2, 0, 0), False)
+for q in ('visible_camera', 'visible_diffuse', 'visible_shadow', 'visible_transmission'): setattr(card, q, False)
 sun = light('sun', 'SUN', size=math.radians(1.6))
 portal = light('win', 'AREA', (0, WY + TH + .12, .38), (0, -.1, .1), .75); portal.visible_camera = False
-fill = light('fill', 'AREA', (-.55, -1.15, .75), (0, .05, .12), 1.1); fill.visible_camera = False
-key = light('key', 'AREA', (.75, -.75, .85), (0, .0, .1), .5); key.visible_camera = False
+fill = light('fill', 'AREA', (-.55, -1.15, .75), (0, .05, .12), 1.1); fill.visible_camera = False; fill.visible_glossy = False
+key = light('key', 'AREA', (.75, -.75, .85), (0, .0, .1), .5); key.visible_camera = False; key.visible_glossy = False
 world = bpy.data.worlds.new('w'); S.world = world; world.use_nodes = True
 bg = world.node_tree.nodes['Background']
 
@@ -363,7 +372,7 @@ def at(h, table=T):
     return table[-1][1]
 
 
-warm = [1.0]  # how warm the inside lamp is
+CARD = .75
 def set_time(h, fillmul=1.0, lampwarm=0.0):
     v = at(h)
     top, mid, bot, sc = v[0:3], v[3:6], v[6:9], v[9:12]; pw, az, el, port, fk = v[12:17]; amb = v[17:20]; cl = v[20]
@@ -388,19 +397,42 @@ def set_time(h, fillmul=1.0, lampwarm=0.0):
     wm = srgb('#ffb060'); f = min(1, cl * .7 + lampwarm)
     fill.data.energy = fk * 1.5 * fillmul; fill.data.color = [a_ * (1 - f) + b_ * f for a_, b_ in zip((.92, .95, 1.0), wm)]
     key.data.energy = fk * .8 * fillmul; key.data.color = [a_ * (1 - f) + b_ * f for a_, b_ in zip((1, .95, .88), wm)]
+    ke.inputs[1].default_value = fk * .30 * fillmul * CARD
     bg.inputs[0].default_value = (*amb, 1); bg.inputs[1].default_value = .22
 
 
 # ------------------------------------------------------------------ the phone, on its stand
-PW, PH, PD = .0745, .1600, .0082
 SW, SH = .0700, .0700 * 844 / 390
+PW, PH, PD = SW + .0046, SH + .0046, .0079
+SR_ = .0092  # the screen's corner radius; the glass and the frame are concentric with it
 root = bpy.data.objects.new('phone', None); col.objects.link(root)
-steel = Mat('steel', srgb('#4a4d50'), .28, 1.0).m
-blackglass = Mat('bg', (.004, .004, .005), .06, 0, 1.0).m
-slab('body', PW, PH, .0118, 0, PD, steel, root, .0016)
-slab('front', PW - .0022, PH - .0022, .0108, -.0004, .001, blackglass, root)
-scr = emit('screen', srgb('#dfe0dc'), .55)
-slab('screen', SW, SH, .0088, -.0006, -.0005, scr, root)
+steel = Mat('steel', srgb('#8d8a84'), .30, 1.0, Anisotropic=.4); steel.bump(steel.noise(1400, 2, .5, steel.coord((1, 1, .02))), .04, .0002); steel = steel.m
+chrome = Mat('chrome', srgb('#c9c6c0'), .12, 1.0).m
+dark = Mat('dark', (.002, .002, .002), .6).m
+slab('body', PW, PH, SR_ + .0023, .0006, PD, steel, root, .0022)
+slab('chamfer', PW - .0008, PH - .0008, SR_ + .0019, .0002, .0012, chrome, root, .0004)
+slab('gap', PW - .0016, PH - .0016, SR_ + .0015, .00005, .0008, dark, root)
+# One sheet of glass over the whole face. The camera sees only what it reflects, over black: the app is added
+# underneath in comp.py, so the room's reflections run on, unbroken, from the bezel over the picture. Every other
+# ray sees the app itself (this frame's picture), so its light falls on the stand and the table.
+gm = bpy.data.materials.new('face'); gm.use_nodes = True; t = gm.node_tree
+gp = t.nodes['Principled BSDF']; gp.inputs['Base Color'].default_value = (.0015, .0015, .0018, 1); gp.inputs['Roughness'].default_value = .045; gp.inputs['IOR'].default_value = 1.5
+go = [n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'][0]
+gi = t.nodes.new('ShaderNodeTexImage'); gu = t.nodes.new('ShaderNodeUVMap'); ge = t.nodes.new('ShaderNodeEmission'); gx = t.nodes.new('ShaderNodeMixShader'); gl_ = t.nodes.new('ShaderNodeLightPath')
+gi.extension = 'CLIP'; t.links.new(gu.outputs[0], gi.inputs[0]); t.links.new(gi.outputs[0], ge.inputs[0]); ge.inputs[1].default_value = 1.0
+t.links.new(gl_.outputs['Is Camera Ray'], gx.inputs[0]); t.links.new(ge.outputs[0], gx.inputs[1]); t.links.new(gp.outputs[0], gx.inputs[2]); t.links.new(gx.outputs[0], go.inputs[0])
+slab('face', PW - .0020, PH - .0020, SR_ + .0013, -.0005, .0006, gm, root, .00045)
+for zz, hh in ((.030, .011), (.012, .019)):  # the side buttons
+    o = box('btn', (.0011, .0026, hh), steel, (PW / 2 + .0002, PD * .55, zz), b=.0005); o.parent = root
+_ui = {}
+def screen(shot, i, k=1.0):
+    """The app's frame i as the light of the screen"""
+    import glob as g
+    n = len(g.glob(f'{WORK}/ui/{shot}/*.jpg'))
+    p = f'{WORK}/ui/{shot}/{max(0, min(n - 1, int(round(i)))):04d}.jpg'
+    old = gi.image; gi.image = bpy.data.images.load(p)
+    if old: bpy.data.images.remove(old)
+    ge.inputs[1].default_value = .85 * k
 TILT = math.radians(-13)
 root.rotation_euler = (TILT, 0, 0); root.location = (0, -.012, .021 + PH / 2 * math.cos(TILT))
 box('stand', (.092, .070, .016), oak, (0, .012, .008), b=.004, seg=4)
@@ -413,7 +445,10 @@ def corners(cam):
     out = []
     for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
         p = root.matrix_world @ Vector((x * SW / 2, -.0006, z * SH / 2)); q = world_to_camera_view(S, cam, p); out.append((q.x, 1 - q.y))
-    return out
+    ax = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1)); L = cd.lens / 1000; fd = cd.dof.focus_distance; coc = []
+    for z in (1, 0, -1):   # the circle of confusion at the screen's top, middle and foot, in heights of the picture
+        d = (root.matrix_world @ Vector((0, -.0006, z * SH / 2)) - cam.location).dot(ax); coc.append(abs(d - fd) / d * L * L / (cd.dof.aperture_fstop * (fd - L)) / .036)
+    return out + [coc[:2], [coc[2], 0]]
 
 
 # ------------------------------------------------------------------ the tear-off calendar
@@ -516,7 +551,7 @@ wick = Mat('wick', (.02, .015, .01), .9).m
 flm = bpy.data.materials.new('flame'); flm.use_nodes = True; t = flm.node_tree; t.nodes.clear()
 fo = t.nodes.new('ShaderNodeOutputMaterial'); fe = t.nodes.new('ShaderNodeEmission'); ft = t.nodes.new('ShaderNodeBsdfTransparent'); fm = t.nodes.new('ShaderNodeMixShader')
 fc = t.nodes.new('ShaderNodeTexCoord'); fs = t.nodes.new('ShaderNodeSeparateXYZ'); fr = t.nodes.new('ShaderNodeValToRGB'); lw = t.nodes.new('ShaderNodeLayerWeight'); lr = t.nodes.new('ShaderNodeValToRGB')
-t.links.new(fc.outputs['Generated'], fs.inputs[0]); t.links.new(fs.outputs['Z'], fr.inputs[0]); t.links.new(fr.outputs[0], fe.inputs[0]); fe.inputs[1].default_value = 16
+t.links.new(fc.outputs['Generated'], fs.inputs[0]); t.links.new(fs.outputs['Z'], fr.inputs[0]); t.links.new(fr.outputs[0], fe.inputs[0]); fe.inputs[1].default_value = 6.5
 for q, (p, k) in zip((fr.color_ramp.elements[0], fr.color_ramp.elements[1], fr.color_ramp.elements.new(.22), fr.color_ramp.elements.new(.6)), ((0, (.10, .12, .5)), (1, (1, .36, .06)), (.22, (1, .50, .14)), (.6, (1, .72, .34)))): q.position = p; q.color = (*k, 1)
 els = sorted(fr.color_ramp.elements, key=lambda q: q.position)
 lw.inputs[0].default_value = .5; t.links.new(lw.outputs['Facing'], lr.inputs[0]); lr.color_ramp.elements[0].color = (1, 1, 1, 1); lr.color_ramp.elements[0].position = .35; lr.color_ramp.elements[1].color = (0, 0, 0, 1); lr.color_ramp.elements[1].position = .95
@@ -554,7 +589,6 @@ def ease(x): x = max(0, min(1, x)); return x * x * (3 - 2 * x)
 def lerp(a, b, f): return tuple(p + (q - p) * f for p, q in zip(a, b)) if hasattr(a, '__len__') else a + (b - a) * f
 def hide(e, on=True):
     for o in [e, *e.children_recursive]: o.hide_render = on
-def phone_off(k): scr.node_tree.nodes[scr['e']].inputs[1].default_value = .55 * (1 - k)
 def place(cal_=None, sid_=None, tea_=None, candles=False, phone=True):
     hide_phone(not phone)
     for e, v in ((cal, cal_), (sid, sid_), (tea, tea_)):
@@ -576,27 +610,27 @@ def s1(f):
 
 
 def s2(f):
-    place(**SET); tear(1); set_time(16.62 + (17.02 - 16.62) * f / 149, 1.35); flames((0, 0), f)
-    k = ease(f / 149); look(lerp((-.055, -.56, .185), (-.004, -.312, .150), k), lerp((0, .02, .150), (0, 0, .143), k), lerp(46, 62, k), (0, -.012, .1), lerp(4.0, 5.6, k))
+    screen('s2', f); place(**SET); tear(1); set_time(16.62 + (17.02 - 16.62) * f / 149, 1.35); flames((0, 0), f)
+    k = ease(f / 149); look(lerp((-.055, -.56, .185), (-.004, -.312, .150), k), lerp((0, .02, .150), (0, 0, .143), k), lerp(46, 62, k), (0, -.012, .1), lerp(4.5, 10, k))
 
 
 def s3(f):
-    place(**SET); tear(1); flames((0, 0), f)
+    screen('s3', f); place(**SET); tear(1); flames((0, 0), f)
     u = f / 149; h = 17.02 + (32.3 - 17.02) * (u if False else .5 * u + .5 * ease(u)); set_time(h)
-    k = ease(u); look(lerp((-.004, -.312, .150), (.045, -.50, .160), k), lerp((0, 0, .143), (0, 0, .140), k), lerp(62, 50, k), (0, -.012, .1), lerp(5.6, 4.0, k))
+    k = ease(u); look(lerp((-.004, -.312, .150), (.045, -.50, .160), k), lerp((0, 0, .143), (0, 0, .140), k), lerp(62, 50, k), (0, -.012, .1), lerp(10, 5.0, k))
 
 
 def s4(f):
-    place(**SET); tear(1); set_time(32.35); flames((0, 0), f)
-    k = f / 149; look(lerp((.030, -.345, .165), (.004, -.318, .152), k), lerp((0, 0, .142), (0, 0, .141), k), 58, (0, -.012, .1), 5.0)
+    screen('s4', f); place(**SET); tear(1); set_time(32.35); flames((0, 0), f)
+    k = f / 149; look(lerp((.030, -.345, .165), (.004, -.318, .152), k), lerp((0, 0, .142), (0, 0, .141), k), 58, (0, -.012, .1), 9.0)
 
 
-def still(loc, tgt, h=32.4, lens=46, fs=4.0, roll=0, fm=1.0):
-    place(**SET); tear(1); set_time(h, fm); flames((0, 0), 0); look(loc, tgt, lens, (0, -.012, .1), fs, roll)
-def s5a(f): still((-.100, -.300, .170), (.003, 0, .139), lens=64, fs=5.6, roll=.035)
-def s5b(f): still((.105, -.295, .150), (-.003, 0, .139), 32.0, lens=64, fs=5.6, roll=-.04)
-def s5c(f): still((.012, -.300, .215), (0, 0, .136), 32.4, lens=62, fs=5.6)
-def s5d(f): still((-.075, -.305, .125), (.002, 0, .140), 16.40, lens=64, fs=5.6, roll=-.02, fm=1.4)
+def close(ui, f, l0, l1, tgt, h=32.4, lens=64, fs=10, roll=0, fm=1.0):
+    k = f / 74; screen(ui, f); place(**SET); tear(1); set_time(h, fm); flames((0, 0), 0); look(lerp(l0, l1, k), tgt, lens, (0, -.012, .11), fs, roll)
+def s5a(f): close('s5a', f, (-.100, -.312, .170), (-.066, -.300, .166), (.002, 0, .139), roll=.012)
+def s5b(f): close('s5b', f, (.100, -.312, .160), (.068, -.298, .158), (-.002, 0, .139), 32.0, roll=-.012)
+def s5c(f): close('s5c', f, (.030, -.305, .200), (.004, -.295, .190), (0, 0, .137), 32.4, 62)
+def s5d(f): close('s5d', f, (-.085, -.315, .135), (-.050, -.302, .140), (.001, 0, .140), 16.40, fm=1.5)
 
 
 def s6(f):
@@ -626,8 +660,8 @@ def s7(f):
     """Friday: the light goes down, the screen goes dark, the candles are lit"""
     place(sid_=((.150, .20, 0), -.35), candles=True); tear(1); hide(cal)
     set_time(lerp(16.05, 17.05, ease((f - 20) / 130)), 1 - .55 * ease((f - 60) / 70), .5 * ease((f - 60) / 60))
-    phone_off(ease((f - 66) / 14)); flames((ease((f - 92) / 16), ease((f - 106) / 16)), f)
-    k = ease(f / 209); look(lerp((.0, -.385, .155), (0, -.60, .165), k), lerp((0, 0, .138), (0, .03, .148), k), lerp(52, 46, k), lerp((0, -.012, .1), (0, .09, .19), ease((f - 88) / 26)), 4.0)
+    screen('s7', f, 1 - ease((f - 66) / 14)); flames((ease((f - 92) / 16), ease((f - 106) / 16)), f)
+    k = ease(f / 209); look(lerp((.0, -.385, .155), (0, -.60, .165), k), lerp((0, 0, .138), (0, .03, .148), k), lerp(52, 46, k), lerp((0, -.012, .1), (0, .09, .19), ease((f - 88) / 26)), lerp(7.0, 4.0, ease((f - 60) / 40)))
 
 
 def s8(f):

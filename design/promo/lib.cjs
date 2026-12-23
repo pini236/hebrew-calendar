@@ -17,6 +17,6 @@ const FONTS = [
   ]),
 ].join('\n');
 const SERIF = 'GF,F,PL';
-const SANS = 'GP,PL,P,"Noto Color Emoji"';
+const SANS = 'GP,PL,P,Noto Color Emoji';
 const ICON = `data:image/png;base64,${b64('assets/icon-only.png')}`;
 module.exports = { chromium, fs, path, ROOT, WORK, FONTS, SERIF, SANS, ICON };

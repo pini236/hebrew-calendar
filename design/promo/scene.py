@@ -638,7 +638,7 @@ def s8(f):
             if o.type in ('MESH', 'LIGHT'): o.hide_render = True
         icon = build_icon()
     k = f / 119
-    look(lerp((-.10, -.52, .16), (.02, -.50, .10), ease(k)), (0, 0, -.085), 46, (0, -.02, .03), 9)
+    look(lerp((-.12, -.70, .16), (.02, -.67, .09), ease(k)), (0, 0, -.128), 46, (0, -.02, -.05), 9)
 
 
 def build_icon():

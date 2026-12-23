@@ -54,7 +54,24 @@ def flow(a, b):
     d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(1)
     return cv2.GaussianBlur(d.calc(g[0], g[1], None), (0, 0), 3)
 @lru_cache(2)
-def flows(shot, a, b): return flow(plate(shot, a), plate(shot, b)), flow(plate(shot, b), plate(shot, a))
+def flows(shot, a, b):
+    r = [flow(plate(shot, a), plate(shot, b)), flow(plate(shot, b), plate(shot, a))]
+    if shot == 's1' and b - a > 1: r = [stiff(f, plate(shot, x), plate(shot, y), x) for f, x, y in zip(r, (a, b), (b, a))]
+    return r
+
+
+def stiff(f, A_, B, t):
+    """The tear-off calendar is flat, and its paper blank: optical flow gets lost there, so the whole block is moved as one plane"""
+    h, w = f.shape[:2]; u = t / 150; k = w / 720
+    x0, y0, x1, y1 = [int(v * k) for v in (190 - 28 * u, 448 - 37 * u, 532 + 23 * u, 946 + 41 * u)]
+    g = [cv2.GaussianBlur(cv2.cvtColor(np.uint8(X * 255), cv2.COLOR_BGR2GRAY), (0, 0), 1) for X in (A_, B)]
+    m = np.zeros((h, w), np.uint8); m[y0:y1, x0:x1] = 255
+    P = cv2.goodFeaturesToTrack(g[0], 400, .01, 5, mask=m); Q, ok, _ = cv2.calcOpticalFlowPyrLK(g[0], g[1], P, None, winSize=(31, 31), maxLevel=3)
+    M, _ = cv2.findHomography(P[ok[:, 0] == 1], Q[ok[:, 0] == 1], cv2.RANSAC, .6)
+    gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); G = np.dstack([gx, gy])
+    F = cv2.perspectiveTransform(G.reshape(-1, 1, 2), M).reshape(h, w, 2).astype(np.float32) - G
+    a = cv2.GaussianBlur(m, (0, 0), 3).astype(np.float32)[..., None] / 255
+    return f * (1 - a) + F * a
 
 
 def quad(shot, t):

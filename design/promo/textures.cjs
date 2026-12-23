@@ -10,7 +10,7 @@ const page = (big, wd) => `<body style="width:1100px;height:1300px;background:#f
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1100, height: 1300 } });
   const doc = (x) => `<!doctype html><html dir="rtl"><style>${FONTS}*{margin:0;box-sizing:border-box}</style>${x}</html>`;
-  for (const [n, big, wd] of [['p19', 'י״ט', 'יום שלישי'], ['p20', 'כ׳', 'יום רביעי']]) {
+  for (const [n, big, wd] of [['p18', 'י״ח', 'יום שני'], ['p19', 'י״ט', 'יום שלישי'], ['p20', 'כ׳', 'יום רביעי']]) {
     await p.setContent(doc(page(big, wd)));
     await p.evaluate(() => document.fonts.ready);
     await p.screenshot({ path: `${OUT}/${n}.png` });

@@ -454,7 +454,8 @@ def corners(cam):
 # ------------------------------------------------------------------ the tear-off calendar
 CW, CH_ = .086, .1016
 cal = bpy.data.objects.new('cal', None); col.objects.link(cal)
-paper19, paper20 = m_image('p19', TEX + 'p19.png'), m_image('p20', TEX + 'p20.png')
+_d = 18 if A.shot in ('s1', 's2') else 19   # Tuesday's page is torn to in the opening; from the night on it is Wednesday
+paper19, paper20 = m_image('pa', TEX + f'p{_d}.png'), m_image('pb', TEX + f'p{_d + 1}.png')
 for m in (paper19,):  # light through the lifted page
     m.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = 0
 edge = Mat('edge', srgb('#e9dfc6'), .9); ew = edge.n('TexWave', wave_type='BANDS', bands_direction='Y', Scale=900); edge.l(edge.coord(), ew.inputs['Vector'])
@@ -604,19 +605,19 @@ SET = dict(cal_=((-.098, .085, CALZ), .30), sid_=((.112, .012, 0), -.28), tea_=(
 
 def s1(f):
     place(phone=False, cal_=((0, 0, CALZ), .06), sid_=((.135, .13, 0), -.35), tea_=((-.105, .13, .004), 0))
-    set_time(16.45 + .30 * ease(f / 140), 1.75); flames((0, 0), f)
+    set_time(31.15 + .45 * f / 149, 1.3); flames((0, 0), f)
     tear((f - 34) / 44 if f >= 34 else .10 * ease(f / 34) * .9)
     k = ease(f / 150); look(lerp((.035, -.43, .135), (.012, -.375, .118), k), lerp((0, 0, .098), (0, 0, .096), k), 46, (0, -.004, .08), 5.0)
 
 
 def s2(f):
-    screen('s2', f); place(**SET); tear(1); set_time(16.62 + (17.02 - 16.62) * f / 149, 1.35); flames((0, 0), f)
+    screen('s2', f); place(**SET); tear(1); set_time(15.2 + 1.45 * f / 149, 1.2); flames((0, 0), f)
     k = ease(f / 149); look(lerp((-.055, -.56, .185), (-.004, -.312, .150), k), lerp((0, .02, .150), (0, 0, .143), k), lerp(46, 62, k), (0, -.012, .1), lerp(4.5, 10, k))
 
 
 def s3(f):
     screen('s3', f); place(**SET); tear(1); flames((0, 0), f)
-    u = f / 149; h = 17.02 + (32.3 - 17.02) * (u if False else .5 * u + .5 * ease(u)); set_time(h)
+    u = f / 149; set_time(31 - 6.95 * (1 - u) ** 2.2)
     k = ease(u); look(lerp((-.004, -.312, .150), (.045, -.50, .160), k), lerp((0, 0, .143), (0, 0, .140), k), lerp(62, 50, k), (0, -.012, .1), lerp(10, 5.0, k))
 
 

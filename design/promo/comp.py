@@ -29,14 +29,14 @@ SHOTS = [
 # title, first frame, last frame, y of its box's top
 A, B_ = 128, 262
 TITLES = [
-    ('a1', -20, 146, 120), ('a2', 58, 146, 292),
-    ('b1', 158, 294, A), ('b2', 176, 294, B_ - 8), 
+    ('a1', -20, 146, A), ('a2', 12, 146, B_ + 10),
+    ('b1', 158, 294, A), ('b2', 174, 294, B_ + 6), 
     ('c1', 308, 444, A), ('c2', 322, 444, B_),
     ('d1', 454, 520, A), ('d2', 466, 520, B_), ('e1', 526, 596, A), ('e2', 536, 596, B_),
     ('f1', 602, 672, A), ('f2', 612, 672, B_), ('g1', 677, 747, A), ('g2', 687, 747, B_ - 8),
     ('h1', 752, 822, A), ('h2', 774, 822, B_), ('i1', 827, 897, A), ('i2', 837, 897, B_ - 8),
     ('j1', 904, 1008, 110), ('j2', 910, 1008, 322), ('j3', 940, 1008, 420),
-    ('k1', 1018, 1076, A), ('k2', 1028, 1076, B_), ('l1', 1118, 1196, 110), ('l2', 1134, 1196, 300),
+    ('k1', 1018, 1076, A), ('k2', 1028, 1076, B_), ('l1', 1118, 1196, 110),
     ('m1', 1208, 1400, 1020), ('m2', 1222, 1400, 1210), ('m3', 1230, 1400, 1300), ('m4', 1244, 1400, 1440),
 ]
 
@@ -174,7 +174,7 @@ def frame(n):
             P = cv2.getPerspectiveTransform(np.float32([[0, 0], [UW, 0], [UW, UH], [0, UH]]), np.float32(q))
             r = np.linalg.norm(q[1] - q[0]) / UW; ui = app(shot, ta(f)) ** 2.2
             dim = {'s2': .84, 's7': .80, 's5d': .84}.get(shot, .88)     # the phone dims in a dim room
-            if shot == 's3': dim = .84 - .32 * ease((f - 8) / 20) + .36 * ease((f - 100) / 30)
+            if shot == 's3': dim = .52 + .36 * ease((f - 62) / 45)
             ui = (ui * .975 + .004) * dim * np.float32([.965, .99, 1.0])   # a real panel: no pure black, a little warm
             # the lens: the app is as soft as the phone round it, more towards the top and the foot
             C = cocs(shot); kk = min(C, key=lambda k: abs(k - t)); base = max(.55, .40 / r)

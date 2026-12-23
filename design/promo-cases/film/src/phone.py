@@ -80,7 +80,7 @@ class Phone:
             u = np.sin(np.linspace(-np.pi / 2, np.pi / 2, 25)); P_ = np.stack([np.full(25, x * (W / 2 - .0009)), (y0 + y1) / 2 + u * (y1 - y0) / 2, np.zeros(25)], 1); B.tube(P_, .0013 * np.maximum(1 - np.abs(u) ** 30, .02) ** .5, 20, 0)
         s.o.append(obj(B.mesh('keys', [metal()], True)))
         B = Build()
-        for x, y in ((1, .052), (-1, .052), (1, -.052), (-1, -.052)): B.box((x * W / 2 - .0006, y - .0006, -z + .001), (x * W / 2 + .00003, y + .0006, z - .001), 0)
+        for x, y in ((1, .052), (-1, .052), (1, -.052), (-1, -.052)): B.box((x * W / 2 - .0006, y - .0006, -z + .0013), (x * W / 2 + .00001, y + .0006, z - .0013), 0)
         s.o.append(obj(B.mesh('lines', [plain('line', (.34, .335, .325), .5)])))
         v, f = loft([(1.5 * mm, -z - .05 * mm), (1.5 * mm, -z + .3 * mm)], close0=True); s.o.append(obj(mesh('back', v, f, [plain('back', (.055, .060, .066), .32, .03, 40)])))
         s.root = bpy.data.objects.new('phone', None); bpy.context.scene.collection.objects.link(s.root)

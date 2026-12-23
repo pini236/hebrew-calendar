@@ -162,13 +162,15 @@ def herb(x, y, z, seed, stems=22):
     U, W_ = np.meshgrid(np.linspace(0, 1, 15), np.linspace(-1, 1, 9), indexing='ij'); half = .40 * np.sin(np.pi * U ** .82) ** .8 * (1 - .25 * U) + .004
     V, F, UV, C, B = [], [], [], [], Build(); n = 0
     for s in range(stems):
-        a = g.uniform(0, 6.28); lean = g.uniform(.15, 1.) ** .8; L = g.uniform(.06, .125); q = np.linspace(0, 1, 14); d = np.array([np.cos(a), np.sin(a), 0]); el = 1.45 - lean * (.35 + .95 * q ** 1.4); st = L / 13
+        a = g.uniform(0, 6.28); lean = g.uniform(.15, 1.) ** .8; lean *= .30 if np.sin(a) < -.25 else 1;                          # nothing grows through the telephone
+        L = g.uniform(.06, .125); q = np.linspace(0, 1, 14); d = np.array([np.cos(a), np.sin(a), 0]); el = 1.45 - lean * (.35 + .95 * q ** 1.4); st = L / 13
         P = np.array([x, y, z]) + d * .012 * lean + d * np.r_[0, np.cumsum(np.cos(el[:-1]) * st)][:, None] + np.array([0, 0, 1.]) * np.r_[0, np.cumsum(np.sin(el[:-1]) * st)][:, None]
         B.tube(P, .0009 * (1 - .6 * q), 7, 0)
         for i in np.linspace(.22, 1, int(L / .0115)):
             for sd in (0, 1):
                 o = np.array([np.interp(i, q, P[:, k]) for k in range(3)]); az = a + (np.pi if sd else 0) + i * 9.4 + g.normal(0, .35); e = g.normal(.38, .28) - .25 * lean; f = np.array([np.cos(az) * np.cos(e), np.sin(az) * np.cos(e), np.sin(e)])
                 side = unit(np.cross([0, 0, 1.], f)); up = np.cross(f, side); tw = g.normal(0, .35); side, up = side * np.cos(tw) + up * np.sin(tw), up * np.cos(tw) - side * np.sin(tw); ln = g.uniform(.013, .025) * (1.1 - .45 * i)
+                if min(o[1], o[1] + ln * f[1]) < y - .046: continue
                 w = U * 0 + W_ * half; h = .30 * np.abs(W_) ** 1.6 * half - g.uniform(.10, .42) * U ** 2 + .012 * np.sin(U * 19 + g.uniform(0, 6)) * np.abs(W_)
                 V.append((o + ln * (U[..., None] * f + w[..., None] * side + h[..., None] * up)).reshape(-1, 3)); F.append(grid_faces(15, 9) + n); UV.append(np.stack([U, W_ * .5 + .5], -1).reshape(-1, 2)); C.append(np.full(135, g.random() * .7 + .3 * i)); n += 135
     obj(mesh('herb', np.concatenate(V), np.concatenate(F), [m], {'c': np.concatenate(C)}, np.concatenate(UV), smooth=True)); obj(B.mesh('stems', [plain('stem', (.07, .10, .03), .5)], True))

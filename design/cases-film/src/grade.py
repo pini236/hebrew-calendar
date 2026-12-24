@@ -66,9 +66,38 @@ def agx(c):
     return out
 
 
-def finish(wp, bp, eye, R, lens, air, ev, seed=1, depth=20000., close=0.):
-    c, m, _ = read(wp); h, w = c.shape[:2]; d = rays(w, h, R, lens); c = shafts(haze(c, m, d, eye, air, depth, close), m, d, air, R, lens)
-    if bp: b, _, a = read(bp); c = c * (1 - a[..., None]) + b
+_fbm = []
+CLOUD = [(405, (.955, .945, .93)), (425, (.955, .945, .93)), (752, (.90, .82, .75)), (770, (.145, .18, .30)), (1112, (.15, .18, .30)), (1132, (.97, .90, .82))]
+
+
+def vapour(i, w, h):
+    """The cloud she flies through: layers of soft noise that grow as they come nearer. Density 0..1 and light."""
+    if not _fbm:
+        g = np.random.default_rng(4); n = 512; f = np.hypot(*np.meshgrid(np.fft.fftfreq(n), np.fft.rfftfreq(n), indexing='ij')) + 1e-6; a = np.fft.irfft2(np.fft.rfft2(g.normal(size=(n, n))) * f ** -1.75 * (f > .003), (n, n)); a = (a - a.mean()) / a.std(); _fbm.append(np.pad(a, 1, mode='wrap').astype(np.float32))
+    hh, ww = h // 4, w // 4; y, x = np.mgrid[0:hh, 0:ww].astype(np.float32); X, Y = (x - ww / 2) / hh, (y - hh * .42) / hh; d = np.zeros((hh, ww), np.float32); s = 0.
+    for k in range(5):
+        p = (k / 5 + i * .031) % 1.; z = np.exp(-1.9 * p); m = np.sin(np.pi * p) ** 2; d += m * cv2.remap(_fbm[0], ((X * z * 250 + 97 * k + 41 * np.floor(k / 5 + i * .031)) % 512).astype(np.float32), ((Y * z * 250 + 61 * k) % 512).astype(np.float32), cv2.INTER_LINEAR); s += m * m
+    d = d / np.sqrt(s); return cv2.resize(cv2.GaussianBlur(d, (0, 0), 1.2 * hh / 320), (w, h), interpolation=cv2.INTER_CUBIC)
+
+
+def cloud(x, i, fog):
+    """Laid over the finished colours, so the white is the same on both sides of the change."""
+    h, w = x.shape[:2]; n = vapour(i, w, h); a = np.clip(1 - np.exp(-np.maximum(fog * 5.2 + n * 1.25 * min(1., fog * 2.2) * (1 - fog) - .55 * (1 - fog), 0) * (1 + 2 * fog)), 0, 1); a = a + (1 - a) * float(ss(.90, .998, fog)); c = np.array([np.interp(i, [k[0] for k in CLOUD], [k[1][j] for k in CLOUD]) for j in range(3)], np.float32); y = np.linspace(1.03, .93, h, dtype=np.float32)[:, None]
+    return x * (1 - a[..., None]) + a[..., None] * c * ((1 + .035 * n) * y)[..., None]
+
+
+def inside(i, w, h): x = cloud(np.zeros((h, w, 3), np.float32), i, 1.); n = np.random.default_rng(i).normal(size=(h, w, 1)); return (np.clip(x + n * .003, 0, 1) * 255 + .5).astype(np.uint8)[..., ::-1]
+
+
+def finish(wp, bp, eye, R, lens, air, ev, seed=1, depth=20000., close=0., fog=0.):
+    c, m, _ = read(wp); h, w = c.shape[:2]
+    if close > 0: k = float(close) * h * .006; m = cv2.GaussianBlur(cv2.medianBlur(m, 5), (0, 0), max(k, .3))                  # distance is as soft as the picture there, and it is not denoised
+    d = rays(w, h, R, lens); c = shafts(haze(c, m, d, eye, air, depth, close), m, d, air, R, lens)
+    if bp:
+        b, _, a = read(bp)
+        if a.shape != c.shape[:2]: h, w = a.shape; c = cv2.resize(c, (w, h), interpolation=cv2.INTER_CUBIC).clip(0)
+        c = c * (1 - a[..., None]) + b
     x = agx(glare((c * 2. ** ev).astype(np.float32)).astype(np.float32)); g = (x @ np.array([.2627, .678, .0593], np.float32))[..., None]; x = g + (x - g) * 1.08; x = x + .020 * np.sin(2 * np.pi * (np.clip(x, 0, 1) - .5))
+    if fog > 0: x = cloud(x, seed, fog)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); r = np.hypot((xx - w / 2) / w * .8, (yy - h / 2) / h) * 1.7; x = x * (1 - .13 * ss(.5, 1.2, r))[..., None]; n = cv2.GaussianBlur(np.random.default_rng(seed).normal(size=(h, w, 1)).astype(np.float32), (0, 0), .6)
     return (np.clip(x + (n / n.std())[..., None] * (.0018 + .0045 * np.sqrt(np.clip(g, 0, 1)) * (1 - .75 * np.clip(g, 0, 1))), 0, 1) * 255 + .5).astype(np.uint8)[..., ::-1]

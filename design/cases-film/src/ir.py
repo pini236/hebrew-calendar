@@ -6,6 +6,11 @@ SUN = (math.radians(4.), math.radians(9.))
 FH, Z0 = 3.1, 3.7
 
 
+def shade(t, c):
+    """No two houses were built, or have weathered, alike."""
+    r = t.n('ShaderNodeObjectInfo').outputs['Random']; return t.mix(1., c, t.mix(t.rng(t.m('FRACT', t.m('MULTIPLY', r, 7.13)), 0, 1), t.mix(r, (.66, .60, .52), (.98, .86, .70)), (1.12, 1.10, 1.08)), 'MULTIPLY')
+
+
 def ashlar(name, tint):
     """Jerusalem stone in courses, every block its own shade, rain streaks under the sills."""
     m, t = material(name)
@@ -14,7 +19,7 @@ def ashlar(name, tint):
         b = t.n('ShaderNodeTexBrick', {'Vector': t.vec(u, z, 0), 'Color1': (*tint, 1), 'Color2': (*[q * .74 for q in tint], 1), 'Mortar': (*[q * .45 for q in tint], 1), 'Scale': 1., 'Mortar Size': .009, 'Mortar Smooth': .4, 'Brick Width': .52, 'Row Height': .26})
         n, f = t.noise(t.vm('MULTIPLY', t.local, (1, 1, .22)), .8, 7, .7), t.noise(t.local, 9., 6, .7)
         c = t.mix(t.rng(n, .46, .80), b.outputs[0], [q * .50 for q in tint]); c = t.mix(t.m('MULTIPLY', f, .35), c, [min(1, q * 1.15) for q in tint])
-        t.out(t.principled(c, .88, t.bump(t.m('SUBTRACT', t.m('MULTIPLY', f, .6), t.m('MULTIPLY', b.outputs[1], .9)), .018, .7), Specular_IOR_Level=.25))
+        c = shade(t, c); t.out(t.principled(c, .88, t.bump(t.m('SUBTRACT', t.m('MULTIPLY', f, .6), t.m('MULTIPLY', b.outputs[1], .9)), .018, .7), Specular_IOR_Level=.25))
     return m
 
 
@@ -23,7 +28,7 @@ def render_(name, tint):
     if t:
         n, f = t.noise(t.vm('MULTIPLY', t.local, (1, 1, .14)), .9, 8, .72), t.noise(t.local, 14., 6, .7)
         c = t.mix(t.rng(n, .42, .78), tint, [q * .48 for q in tint]); c = t.mix(t.m('MULTIPLY', t.rng(f, .4, .7), .3), c, [q * .7 for q in tint])
-        t.out(t.principled(c, .92, t.bump(f, .012, .6), Specular_IOR_Level=.2))
+        c = shade(t, c); t.out(t.principled(c, .92, t.bump(f, .012, .6), Specular_IOR_Level=.2))
     return m
 
 
@@ -129,6 +134,31 @@ def live(t):
             a = o.data.attributes['rot'].data; m = len(a); e = np.zeros(m * 3, np.float32); a.foreach_get('vector', e); e = e.reshape(-1, 3); i = np.arange(m); gust = .6 + .4 * np.sin(.7 * t + i * .11); e[:, 0] = amp * gust * np.sin(2 * np.pi * f * t + i * 1.7) + amp * .5; e[:, 1] = amp * .3 * np.sin(2 * np.pi * f * 1.3 * t + i * 2.9); a.foreach_set('vector', e.ravel()); o.data.update()
 
 
+def sun(az, el, k, col):
+    """Move the sun while the film runs."""
+    o, s = LIVE['sun']; o.rotation_quaternion = Vector(sun_vec(az, el)).to_track_quat('Z', 'Y'); o.data.energy, o.data.color = k, col; s.sun_elevation = el
+
+
+def shops(face):
+    """The ground floor: a window, a striped awning, and an upright board that sticks out over the pavement."""
+    import os
+    g = np.random.default_rng(77); m = bpy.data.materials.new('boards'); m.use_nodes = True; t = NT(m.node_tree); im = t.n('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.environ['BD'] + '/signs.png'); t.put(im.inputs[0], t.n('ShaderNodeUVMap').outputs[0]); t.out(t.principled(im.outputs[0], .55, None, Emission_Color=im.outputs[0], Emission_Strength=LAMP[0] * .012))
+    V, UV, B = [], [], Build(); C = [(.42, .10, .07), (.07, .22, .14), (.08, .16, .30), (.45, .30, .08)]
+    for s, x, w, f in face:
+        for q in np.arange(x + 2.6, x + w - 2.4, 5.2):
+            if g.random() < .22: continue
+            Y = lambda a, c: (min(s * (f - a), s * (f - c)), max(s * (f - a), s * (f - c))); a, c = Y(-.06, .05); B.box((q - 1.9, a, .45), (q + 1.9, c, 2.6), 5); a, c = Y(0, .07); B.box((q - 2.05, a, 2.6), (q + 2.05, c, 3.05), int(g.integers(0, 4)))
+            if g.random() < .6:
+                k = int(g.integers(0, 4)); d = g.uniform(1.0, 1.6)
+                for i in range(12):
+                    u, v = q - 2. + i / 3., q - 2. + (i + 1) / 3.; p = np.array([(u, s * f, 2.62), (v, s * f, 2.62), (v, s * (f - d), 2.12), (u, s * (f - d), 2.12), (u, s * (f - d), 1.92), (v, s * (f - d), 1.92)]); B.add(p, np.array([[0, 1, 2, 3], [3, 2, 5, 4]]), k if i % 2 else 4)
+            if g.random() < .62:
+                j = int(g.integers(0, 16)); zz = g.uniform(3.1, 3.5); n = f - .25; h, b = 1.9, .95; xx = q + g.uniform(-1.6, 1.6); B.box((xx - .05, min(s * n, s * (n - b)), zz), (xx + .05, max(s * n, s * (n - b)), zz + h), 6); B.box((xx - .02, min(s * n, s * (f + .05)), zz + h * .8), (xx + .02, max(s * n, s * (f + .05)), zz + h * .8 + .04), 6)
+                for side in (-1, 1):                                       # read from both ways along the street
+                    l, r = (n, n - b) if s * side < 0 else (n - b, n); l, r = s * l, s * r; X = xx + side * .056; V += [(X, l, zz + .03), (X, r, zz + .03), (X, r, zz + h - .03), (X, l, zz + h - .03)]; u0, v0 = (j % 4) / 4, 1 - (j // 4 + 1) / 4; UV += [(u0, v0), (u0 + .25, v0), (u0 + .25, v0 + .25), (u0, v0 + .25)]
+    obj(B.mesh('shops', [plain(f'awning{i}', c, .8, .2, 4) for i, c in enumerate(C)] + [plain('canvas', (.74, .71, .64), .85, .2, 4), plain('shopglass', (.02, .022, .025), .08, .05, 1, Emission_Color=(1., .74, .45), Emission_Strength=LAMP[0] * .05), plain('post', (.05, .05, .055), .5)])); V = np.array(V); obj(mesh('boards', V, np.arange(len(V)).reshape(-1, 4), [m], uv=np.array(UV)))
+
+
 def road():
     m, t = material('road')
     if t:
@@ -150,14 +180,15 @@ LIT = [.16, 1.6, .07]
 
 
 def town(seed=11, light=None):
-    az, el, k, sk, col, hz, cl, cc = light or (*SUN, 6.0, .20, (1., .80, .58), 1.5, .8, (4.6, 4.0, 3.5)); sky(az, el, k, sk, col, hz, cl, cc); g = np.random.default_rng(seed); W = 8.6
+    az, el, k, sk, col, hz, cl, cc = light or (*SUN, 6.0, .20, (1., .80, .58), 1.5, .8, (4.6, 4.0, 3.5)); LIVE['sun'] = sky(az, el, k, sk, col, hz, cl, cc); g = np.random.default_rng(seed); W = 8.6
     quad('road', -300, 700, -5.2, 5.2, 0, road()); P = Build()
     for s in (-1, 1): P.box((-300, min(s * 5.2, s * 9), -.1), (700, max(s * 5.2, s * 9), .15), 0)
-    obj(P.mesh('pavement', [plain('paving', (.42, .39, .34), .85, .2, .8, .01)])); roofs, wash, L = [], [], []
+    obj(P.mesh('pavement', [plain('paving', (.42, .39, .34), .85, .2, .8, .01)])); roofs, wash, L, face = [], [], [], []
     for s in (-1, 1):
         x = -160.; k = 0
         while x < 560:
             w, d, fl = g.uniform(15, 25), 15., int(g.integers(3, 6)); me, H = house(100 * (s + 2) + k, w, d, fl); y = s * (W + d / 2 + g.uniform(0, 1.2)); obj(me, None, Matrix.Translation((x + w / 2, y, 0)))
+            face.append((s, x, w, abs(y) - d / 2))
             for _ in range(int(w * .42)): roofs.append((x + g.uniform(1.5, w - 1.5), y + g.uniform(-d / 2 + 2.4, d / 2 - 1.4), H))
             if g.random() < .85:
                 for z in Z0 + FH * np.arange(fl):
@@ -179,6 +210,7 @@ def town(seed=11, light=None):
         a = r[g.integers(0, len(r))]; h = g.uniform(1.5, 3.5); c = a + [g.uniform(-2, 2), g.uniform(-2, 2), 0]; B.tube([c, c + [0, 0, h]], .018, 4, 0); q = np.arange(5) * .16
         for u in q: B.tube([c + [u - .3, -.3 + u * .2, h - .1], c + [u - .3, .3 - u * .2, h - .1]], .007, 4, 0)
     obj(B.mesh('lines', [plain('wire', (.03, .03, .032), .6), plain('lampglass', (.7, .7, .66), .3, Emission_Color=(1., .72, .42), Emission_Strength=LAMP[0])]))
+    shops(face)
     import vehicle
     KC = [('hatch', 0), ('hatch', 1), ('van', 2), ('hatch', 2), ('van', 1), ('hatch', 6), ('hatch', 4), ('van', 6), ('hatch', 7), ('hatch', 5)]; C = [vehicle.car(*q) for q in KC]; p, a, ix = [], [], []
     for s in (-1, 1):

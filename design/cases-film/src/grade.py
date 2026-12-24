@@ -89,12 +89,13 @@ def cloud(x, i, fog):
 def inside(i, w, h): x = cloud(np.zeros((h, w, 3), np.float32), i, 1.); n = np.random.default_rng(i).normal(size=(h, w, 1)); return (np.clip(x + n * .003, 0, 1) * 255 + .5).astype(np.uint8)[..., ::-1]
 
 
-def finish(wp, bp, eye, R, lens, air, ev, seed=1, depth=20000., close=0., fog=0.):
+def finish(wp, bp, eye, R, lens, air, ev, seed=1, depth=20000., close=0., fog=0., cap=None):
     c, m, _ = read(wp); h, w = c.shape[:2]
     if close > 0: k = float(close) * h * .006; m = cv2.GaussianBlur(cv2.medianBlur(m, 5), (0, 0), max(k, .3))                  # distance is as soft as the picture there, and it is not denoised
     d = rays(w, h, R, lens); c = shafts(haze(c, m, d, eye, air, depth, close), m, d, air, R, lens)
     if bp:
         b, _, a = read(bp)
+        if cap: b = b * np.minimum(1, cap / np.maximum(b.max(2, keepdims=True) * 2. ** ev, 1e-6))                                     # the sun in a bottle is a few lucky samples: without a ceiling its star jumps from frame to frame
         if a.shape != c.shape[:2]: h, w = a.shape; c = cv2.resize(c, (w, h), interpolation=cv2.INTER_CUBIC).clip(0)
         c = c * (1 - a[..., None]) + b
     x = agx(glare((c * 2. ** ev).astype(np.float32)).astype(np.float32)); g = (x @ np.array([.2627, .678, .0593], np.float32))[..., None]; x = g + (x - g) * 1.08; x = x + .020 * np.sin(2 * np.pi * (np.clip(x, 0, 1) - .5))

@@ -83,7 +83,7 @@ def vapour(i, w, h):
 def cloud(x, i, fog):
     """Laid over the finished colours, so the white is the same on both sides of the change."""
     h, w = x.shape[:2]; n = vapour(i, w, h); a = np.clip(1 - np.exp(-np.maximum(fog * 5.2 + n * 1.25 * min(1., fog * 2.2) * (1 - fog) - .55 * (1 - fog), 0) * (1 + 2 * fog)), 0, 1); a = a + (1 - a) * float(ss(.90, .998, fog)); c = np.array([np.interp(i, [k[0] for k in CLOUD], [k[1][j] for k in CLOUD]) for j in range(3)], np.float32); y = np.linspace(1.03, .93, h, dtype=np.float32)[:, None]
-    return x * (1 - a[..., None]) + a[..., None] * c * ((1 + .035 * n) * y)[..., None]
+    return x * (1 - a[..., None]) + a[..., None] * c * ((1 + .06 * n) * y)[..., None]
 
 
 def inside(i, w, h): x = cloud(np.zeros((h, w, 3), np.float32), i, 1.); n = np.random.default_rng(i).normal(size=(h, w, 1)); return (np.clip(x + n * .003, 0, 1) * 255 + .5).astype(np.uint8)[..., ::-1]

@@ -91,7 +91,7 @@ def build(at, screen, k, case='fast', side=-1):
     if case in ('fast', 'quiet'):
         cap(x - .9, x + 2.6, y, z, side=side); pot((x + .585, y - .035 * w, z))
         if case == 'fast': geranium((x + .585, y - .035 * w, z + .084), 2)
-        else: props.mint((x + .585, y - .035 * w, z + .080), 3, 26, .15); props.feather((x + .43, y + .075 * w, z + .001), 2.5 * w)
+        else: props.mint((x + .585, y - .035 * w, z + .080), 3, 26, .15)
         stand(e, (x + .485, y + .012 * w, z), 15, 7 * w)
     elif case == 'friday':
         cap(x - .8, x + 1.9, y + .52 * w, z + .06, side=side); props.cloth_top((x, y, z), -.5, 1.15, .30); props.bottle((x + .570, y - .030 * w, z)); props.challah((x + .80, y + .150 * w, z + .001), .55 * w); props.challah((x + .98, y + .02 * w, z + .001), .30 * w, seed=4); stand(e, (x + .485, y + .012 * w, z), 15, 7 * w)

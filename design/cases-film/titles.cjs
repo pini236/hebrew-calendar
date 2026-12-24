@@ -4,7 +4,7 @@ const face = (fam, pkg, w) => ['hebrew', 'latin'].map((s) => { const p = `${R}/n
 const F = [500, 700, 900].map((w) => face('R', 'frank-ruhl-libre', w)).join('') + [500, 600, 700].map((w) => face('S', 'ibm-plex-sans-hebrew', w)).join(''), NAVY = '#13233d', PALE = '#fff6e6';
 const T = {
   q_fast: [['מתי יוצא הצום?'], 190, 124, NAVY], p_fast: [['הצום נגמר.', 'הפרסומות עוד לא.'], 1668, 104, NAVY],
-  q_friday: [['מתי נכנסת שבת?'], 190, 124, NAVY], p_friday: [['היא כבר נכנסה.'], 1700, 124, NAVY],
+  q_friday: [['מתי נכנסת שבת?'], 190, 124, NAVY], p_friday: [['היא כבר נכנסה.'], 1700, 124, PALE],
   q_group: [['השנה אני לא', 'מפסיד אף יום.'], 170, 124, PALE], p_group: [['חסמת. השתקת.', 'ומי יזכיר היום?'], 1668, 104, PALE],
   a_quiet: [['הזמנים באים אליך.', 'לא צריך לחפש.'], 1668, 104, NAVY], b_quiet: [['בלי פרסומות. בלי קבוצות.', 'בלי לחפש זמנים בסטטוסים.', 'ובחינם.'], 1640, 80, NAVY] };
 const roof = `<svg width="118" height="100" viewBox="0 0 40 34" fill="none"><path d="M6 30 20 16l14 14" stroke="${NAVY}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="6" r="3.6" fill="#d98a12"/></svg>`;

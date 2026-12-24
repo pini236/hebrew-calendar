@@ -31,13 +31,13 @@ for i in ids:
         q0 = q; cam.location, cam.rotation_quaternion = T['eye'][i, j], q; cam.keyframe_insert('location', frame=i + u); cam.keyframe_insert('rotation_quaternion', frame=i + u)
     cam.data.fisheye_lens = float(T['lens'][i, 1]); cam.data.dof.focus_distance, cam.data.dof.aperture_fstop = float(T['focus'][i, 1]), float(T['stop'][i, 1]); wings, layered = bool(T['wings'][i]), bool(T['layered'][i])
     if wings: arms = [{k: bird.arm(float(T['phase'][i, j]), float(T['amp'][i, j]), .16, 1.45) for k in (1, -1)} for j in range(3)]; Lg.set(T['eye'][i], T['body'][i], T['body'][i], arms, float(T['shut']) / 2); Wh.set(i, T['eye'][i], T['body'][i])
-    pg, k = flight.screen(name, t); pic.image = bpy.data.images.load(f'{B_}/screens/{pg}.png', check_existing=True); glow.inputs[1].default_value = k; cases.hour(name, t, AIR); ir.live(t + flight.CLOCK[name]); sc.cycles.seed = i * 7 + 1; sc.frame_set(i); two = wings or layered
+    pg, k = flight.screen(name, t); pic.image = bpy.data.images.load(f'{B_}/screens/{pg}.png', check_existing=True); glow.inputs[1].default_value = k * 2. ** (flight.EV[name][2] - float(T['ev'][i, 1]) if layered else 0.); cases.hour(name, t, AIR); ir.live(t + flight.CLOCK[name]); sc.cycles.seed = i * 7 + 1; sc.frame_set(i); two = wings or layered
     for o in [*own, *Wh.o]: o.hide_render = not wings
     for q in 'wb' if two else 'w':
         for o in own: o.visible_camera = q == 'b'
         for o in near: o.visible_camera = (q == 'b') == layered
         for o in rest: o.visible_camera = q == 'w'
         blur = q == 'w' and layered and float(T['close'][i].min()) > .999; sc.render.resolution_percentage = 50 if blur else 100      # the street is out of focus now: half the size is enough
-        sc.cycles.samples = SPP if q == 'w' else SPP * (2 if layered else 3)        # her soft edges are pure alpha, nothing smooths them later
+        sc.cycles.samples = SPP if q == 'w' else round(SPP * (1.7 if layered else 3))        # her soft edges are pure alpha, nothing smooths them later
         sc.render.film_transparent = q == 'b'; f.color_mode = 'RGBA' if q == 'b' else 'RGB'; sc.render.filepath = f'{tag}{q}.exr'; bpy.ops.render.render(write_still=True)
     im = grade.finish(f'{tag}w.exr', f'{tag}b.exr' if two else None, T['eye'][i, 1], T['head'][i, 1], float(T['lens'][i, 1]), AIR, float(T['ev'][i, 1]), seed=i, close=float(T['close'][i, 1]), fog=fog); cv2.imwrite(png + '.part.png', im); os.replace(png + '.part.png', png); done += 1; print(f'@@ {i} {done} avg {(time.time() - t0) / done:.1f}s', flush=True)

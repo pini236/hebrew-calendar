@@ -1243,9 +1243,11 @@ button.tl-body:hover {
 }
 .wall {
   flex: none;
-  /* the screen less the month header above and a one-line summary card below (in rem, so it follows the
-     text size): the grid doesn't change size with what the card holds, and the page doesn't scroll */
-  height: max(340px, calc(100dvh - var(--tabbar) - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 18.4rem));
+  /* at least the screen less the month header above and a one-line summary card below (in rem, so it follows
+     the text size): the grid doesn't change size with what the card holds, and the page doesn't scroll.
+     A minimum, not a fixed height: on a low screen (Android's three navigation buttons, six-week months,
+     large text) the weeks need more than that, and a fixed height cuts off the last ones */
+  min-height: max(340px, calc(100dvh - var(--tabbar) - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 18.4rem));
   display: flex;
   flex-direction: column;
   border: 1px solid var(--line-strong);
@@ -1270,7 +1272,7 @@ button.tl-body:hover {
   color: var(--ink-2);
 }
 .grid {
-  flex: 1;
+  flex: 1 0 auto;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   grid-auto-rows: minmax(52px, 1fr);
@@ -1484,7 +1486,6 @@ button.tl-body:hover {
   }
   .wall {
     flex: 1;
-    height: auto;
     min-height: 0;
   }
   .day-sum {

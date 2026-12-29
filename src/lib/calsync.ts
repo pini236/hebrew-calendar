@@ -243,6 +243,16 @@ export interface PhoneCalendar {
 const GMAIL = /@(gmail|googlemail)\.com$/i;
 const HOLIDAY = /holiday|חגים|חג/i;
 
+/**
+ * A colour that can be seen, or null. Android's plugin writes a colour without an alpha as #RRGGBB00, and an event
+ * with no colour of its own (most of them) as #00000000: both would paint nothing.
+ */
+export function seenColor(c: string | null | undefined): string | null {
+  if (!c) return null;
+  const m = /^(#[0-9a-f]{6})00$/i.exec(c);
+  return !m ? c : m[1] === '#000000' ? null : m[1];
+}
+
 export function normalizeCalendars(raw: RawCalendar[], platform: Platform): PhoneCalendar[] {
   // Android: every calendar, also one marked not visible: the Google Calendar app keeps its own list of
   // shown calendars, so the phone's "visible" flag can be off on the very calendars the user looks at
@@ -257,7 +267,7 @@ export function normalizeCalendars(raw: RawCalendar[], platform: Platform): Phon
         title: title || account,
         name: '',
         account,
-        color: c.color || '#888888',
+        color: seenColor(c.color) || '#888888',
         writable: c.allowsContentModifications !== false,
         google,
         primary: google && !!account && owner.toLowerCase() === account.toLowerCase(),
@@ -372,7 +382,7 @@ export function inboundEvents(raw: RawEvent[], ownIds: Set<string>, calendars: P
       end: r.endDate,
       calendarId: cal.id,
       calendarName: cal.name,
-      color: r.color || cal.color,
+      color: seenColor(r.color) || cal.color,
       location: r.location?.trim() || undefined,
       days: eventDays(r, platform),
     });

@@ -207,6 +207,8 @@ eq(list.find((e) => e.id === 'x5')!.days, ['2026-12-04', '2026-12-05'], 'past mi
 eq(list.find((e) => e.id === 'x1')!.calendarName, 'יומן Google', 'the account’s own calendar reads "יומן Google"');
 eq(list.find((e) => e.id === 'x5')!.calendarName, 'משפחה', 'others by their name');
 eq(eventDays({ startDate: t(2026, 12, 5), endDate: t(2026, 12, 6, 23, 59), isAllDay: true }, 'ios'), ['2026-12-05', '2026-12-06'], 'iPhone all-day: local days, end inclusive');
+const tint = (color: string | null) => inboundEvents([{ ...raw('c', '1', t(2026, 12, 2, 10), t(2026, 12, 2, 11)), color }], new Set(), shownCalendars(ac, ['1']), 'android')[0].color;
+eq([tint(null), tint('#00000000'), tint('#0B804300'), tint('#D50000')], ['#039be5', '#039be5', '#0B8043', '#D50000'], 'an event without a colour of its own takes its calendar’s, never a see-through one');
 const days = byDay(list, new Date(2026, 11, 1, 12), new Date(2026, 11, 6, 12));
 eq([...days.keys()].sort(), ['2026-12-02', '2026-12-04', '2026-12-05', '2026-12-06'], 'by day, inside the range only');
 

@@ -24,7 +24,7 @@ import { isHe, tr } from '../lib/i18n';
 import type { MyEvent, Settings } from '../lib/store';
 import { Icon } from './Icon';
 import { dayName } from './dayinfo';
-import { usePhoneEvents } from '../lib/phonecal';
+import { calendarAvailable, usePhoneEvents } from '../lib/phonecal';
 import { dayHillulot, hillulaLine } from '../lib/hillulot';
 
 interface Props {
@@ -79,6 +79,9 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
 
   // the phone calendar's events (Google Calendar), when shown: read-only, marked with a ring
   const phone = usePhoneEvents(gridStart, gridEnd, settings);
+  // cells may get event dots: their line is kept free in all of them, so the grid's height doesn't change
+  // when the phone's events arrive
+  const dots = myEvents.length > 0 || (settings.calIn && calendarAvailable());
 
   const [dir, setDir] = useState<'f' | 'b' | ''>('');
   const move = (d: number) => {
@@ -167,7 +170,7 @@ export function MonthTab({ anchor, selected, now, mode, city, settings, myEvents
             ))}
           </div>
           <div
-            className={`grid rows-${total / 7} slide-${dir}`}
+            className={`grid rows-${total / 7} slide-${dir}${dots ? ' dots' : ''}`}
             key={monthId}
             role="grid"
             onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}

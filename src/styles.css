@@ -1352,10 +1352,16 @@ button.tl-body:hover {
   opacity: 0.4;
 }
 .c-dots {
+  position: absolute;
+  bottom: 4px;
+  inset-inline-start: 6px;
   display: flex;
   gap: 2px;
-  margin-top: auto;
-  padding-top: 2px;
+}
+/* the dots' line is kept free from the start, in every cell: the phone calendar's events are read after the
+   month is on screen, and must not make its weeks taller */
+.grid.dots .cell {
+  padding-bottom: 12px;
 }
 .c-dots i {
   width: 6px;
@@ -1498,6 +1504,13 @@ button.tl-body:hover {
   }
   .cell {
     padding: 8px 10px;
+  }
+  .grid.dots .cell {
+    padding-bottom: 16px;
+  }
+  .c-dots {
+    bottom: 8px;
+    inset-inline-start: 10px;
   }
   .c-big {
     font-size: 1.5rem;
